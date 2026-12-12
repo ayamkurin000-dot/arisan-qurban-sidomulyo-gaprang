@@ -669,6 +669,14 @@ const PERIODS = [
 ];
 const MASEHI = {1440:2019,1441:2020,1442:2021,1443:2022,1444:2023,1445:2024,1446:2025,1447:2026,1448:2027,1449:2028,1450:2029,1451:2030,1452:2031,1453:2032,1454:2033,1455:2034};
 const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const BLN_FULL = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+/* Idul Adha (10 Dzulhijjah) menurut ketetapan pemerintah RI: [tahun, bulan(1-12), tanggal] */
+const IDUL = {1440:[2019,8,11],1441:[2020,7,31],1442:[2021,7,20],1443:[2022,7,10],1444:[2023,6,29],1445:[2024,6,17],1446:[2025,6,6],1447:[2026,5,27]};
+function tglMasehi(y, full) {
+  const d = IDUL[y];
+  if (!d) return MASEHI[y] ? "±" + MASEHI[y] : "";
+  return d[2] + " " + (full ? BLN_FULL : BLN)[d[1] - 1] + " " + d[0];
+}
 
 /* ============ helpers ============ */
 const $ = id => document.getElementById(id);
@@ -747,7 +755,7 @@ function detailHTML(g, r) {
     const txt = c.status === "lunas" ? "Lunas" : c.status === "kurang" ? "Kurang " + rp(TARGET - c.paid) : "Belum bayar";
     return `<div><span>Periode ${p.y}H</span><span>${txt}</span></div>`;
   }).join("");
-  const qurban = r.qy ? `${r.qy <= P ? "Qurban" : "Giliran qurban"} tahun ${r.qy}H / ${MASEHI[r.qy] || ""} (Bethok ${r.m.bethok})` : "Belum mendapat giliran qurban";
+  const qurban = r.qy ? `${r.qy <= P ? "Qurban" : "Giliran qurban"} tahun ${r.qy}H / ${tglMasehi(r.qy, true)} (Bethok ${r.m.bethok})` : "Belum mendapat giliran qurban";
   return `<div class="detail">
     <h3>Pembayaran ${P}H</h3><ul>${lines}</ul>
     <h3>Qurban</h3><p style="margin:0">${qurban}</p>
@@ -767,7 +775,7 @@ function renderList() {
   $("list").innerHTML = items.map(({ g, r }) => {
     const key = g.id + "-" + r.m.n, open = state.open.has(key);
     const tag = r.sudah
-      ? `<span class="badge">BETHOK ${r.m.bethok}</span><span>${r.tahunIni ? "qurban tahun ini" : "qurban " + r.qy + "H"}</span>`
+      ? `<span class="badge">BETHOK ${r.m.bethok}</span><span>${r.tahunIni ? "qurban tahun ini" : "qurban " + r.qy + "H"}</span>${r.tahunIni ? "" : `<span style="white-space:nowrap">${tglMasehi(r.qy)}</span>`}`
       : `<span>Belum qurban</span>`;
     return `<li class="item ${r.sudah ? "done" : ""}">
       <button type="button" class="row" data-k="${key}" aria-expanded="${open}">
