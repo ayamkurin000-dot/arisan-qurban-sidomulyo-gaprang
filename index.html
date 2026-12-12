@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arisan Qurban Gaprang</title>
+<meta name="claude:search" content="Halaman status arisan qurban Musholla Mamba'ul Huda dan Jl. Sidomulyo, Gaprang. Anggota membuka tab kelompok 1 sampai 5, melihat siapa yang sudah lunas, kurang atau belum bayar, dan urutan bethok qurban per tahun Hijriah. Tampilan hijau tua untuk HP, bisa dicari berdasarkan nama. Mirip tabel rekap arisan di Excel.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: masthead hijau tua (judul + periode + tab kelompok, tab menempel di atas), lalu ringkasan kelompok, lalu daftar anggota yang bisa dibuka. */
+:root{
+  --bg:#f0f5f1; --surface:#ffffff; --ink:#10241a; --muted:#566b5e; --line:#d6e2da;
+  --hero:#0f3d2a; --hero-ink:#ecf6ef; --hero-soft:#9fc4ae; --hero-line:#25593f;
+  --lunas:#17703f; --lunas-bg:#dcf2e4;
+  --kurang:#8f5200; --kurang-bg:#fcebc8;
+  --belum:#4d5f54; --belum-bg:#e6ece8;
+  --bethok:#a4231b; --bethok-bg:#fbe4e1;
+  --focus:#0b63c8;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1511; --surface:#13211a; --ink:#e5f1e9; --muted:#8fa699; --line:#233629;
+    --hero:#092619; --hero-ink:#e5f1e9; --hero-soft:#86ad96; --hero-line:#1e4a35;
+    --lunas:#62d494; --lunas-bg:#143a26;
+    --kurang:#f1b650; --kurang-bg:#3b2c0d;
+    --belum:#a1b2a8; --belum-bg:#1d2b24;
+    --bethok:#ff918a; --bethok-bg:#3a1b19;
+    --focus:#6cb0ff; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1511; --surface:#13211a; --ink:#e5f1e9; --muted:#8fa699; --line:#233629;
+  --hero:#092619; --hero-ink:#e5f1e9; --hero-soft:#86ad96; --hero-line:#1e4a35;
+  --lunas:#62d494; --lunas-bg:#143a26;
+  --kurang:#f1b650; --kurang-bg:#3b2c0d;
+  --belum:#a1b2a8; --belum-bg:#1d2b24;
+  --bethok:#ff918a; --bethok-bg:#3a1b19;
+  --focus:#6cb0ff; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;padding-block:0 32px;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hero);z-index:10}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.num{font-variant-numeric:tabular-nums}
+
+/* masthead */
+.mast{background:var(--hero);color:var(--hero-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
+.mast .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--hero-soft)}
+.mast h1{margin:6px 0 0;font-size:24px;line-height:1.15;font-weight:800;text-wrap:balance}
+.mast .where{margin:6px 0 0;font-size:13.5px;color:var(--hero-soft)}
+.periods{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px;padding:4px;border:1px solid var(--hero-line);border-radius:12px}
+.periods button{border:0;background:transparent;color:var(--hero-soft);border-radius:9px;padding:9px 8px;min-height:48px;text-align:left;cursor:pointer}
+.periods button b{display:block;font-size:15px;font-weight:800;color:inherit}
+.periods button span{display:block;font-size:12px;opacity:.9}
+.periods button[aria-pressed="true"]{background:var(--hero-ink);color:var(--hero)}
+.idul{margin:10px 0 0;font-size:12.5px;color:var(--hero-soft)}
+
+/* tabs */
+.tabsbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hero);padding-block:14px 12px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tab{border:1px solid var(--hero-line);background:transparent;color:var(--hero-soft);border-radius:12px;padding:7px 2px 6px;min-height:56px;cursor:pointer;text-align:center;line-height:1.15}
+.tab small{display:block;font-size:11px;font-weight:600;letter-spacing:.04em}
+.tab strong{display:block;font-size:20px;font-weight:800;margin-top:1px}
+.tab em{display:block;font-style:normal;font-size:11px;font-weight:600;opacity:.9}
+.tab[aria-selected="true"]{background:var(--hero-ink);border-color:var(--hero-ink);color:var(--hero)}
+
+/* summary */
+.summary{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.summary h2{margin:0;font-size:19px;font-weight:800}
+.summary .sub{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.money{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:14px}
+.money strong{font-size:28px;font-weight:800;letter-spacing:-.01em}
+.money span{font-size:13.5px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:10px}
+.seg i{display:block;height:10px;border-radius:3px;background:var(--belum-bg)}
+.counts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.pill.lunas{background:var(--lunas-bg);color:var(--lunas)}
+.pill.kurang{background:var(--kurang-bg);color:var(--kurang)}
+.pill.belum{background:var(--belum-bg);color:var(--belum)}
+.pill.bethok{background:var(--bethok-bg);color:var(--bethok)}
+.bethokbox{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px}
+.bethokbox p{margin:0}
+.bethokbox p + p{margin-top:6px}
+.bethokbox .lbl{color:var(--muted)}
+.bethokbox b{font-weight:700}
+.empty-note{margin:12px 0 0;font-size:13px;color:var(--muted)}
+
+/* tools */
+.tools{margin-top:16px;display:grid;gap:10px}
+.search{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;min-height:48px}
+.search::placeholder{color:var(--muted)}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--hero);border-color:var(--hero);color:var(--hero-ink)}
+
+/* list */
+.list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item.done{background:var(--bethok-bg);border-color:color-mix(in srgb,var(--bethok) 30%,var(--line))}
+.row{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border:0;background:transparent;text-align:left;cursor:pointer;min-height:64px}
+.idx{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--belum-bg);color:var(--belum)}
+.item.done .idx{background:var(--bethok);color:var(--surface)}
+.who{min-width:0}
+.who b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.who .tag{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:3px;font-size:12.5px;color:var(--muted)}
+.badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;letter-spacing:.04em;background:var(--bethok);color:var(--surface)}
+.stat{text-align:right;display:grid;justify-items:end;gap:3px}
+.stat .pill{font-size:12px;padding:3px 10px}
+.stat small{font-size:12px;color:var(--muted)}
+.grp{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;background:var(--belum-bg);color:var(--belum)}
+.detail{padding:0 12px 14px 52px;font-size:13.5px;border-top:1px dashed var(--line)}
+.detail h3{margin:12px 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.detail ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.detail li{display:flex;justify-content:space-between;gap:12px}
+.detail li span:last-child{font-weight:700}
+.detail .none{color:var(--muted)}
+.hist{display:grid;gap:3px}
+.hist div{display:flex;justify-content:space-between;gap:12px}
+.zero{padding:28px 12px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px}
+
+/* footer */
+.legend{margin-top:24px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--muted)}
+.legend h2{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.legend p{margin:0}
+.legend p + p{margin-top:6px}
+.legend .pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.updated{margin:14px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
+@media (min-width:480px){ .mast h1{font-size:28px} .tab strong{font-size:22px} }
+@media (prefers-reduced-motion:no-preference){ .item,.chip,.tab,.periods button{transition:background-color .15s,border-color .15s} }
+</style>
+
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <div class="eyebrow">Arisan Qurban</div>
+    <h1>Musholla Mamba'ul Huda &amp; Jl. Sidomulyo</h1>
+    <p class="where">Gaprang, Kanigoro, Blitar</p>
+    <div class="periods" id="periods" role="group" aria-label="Pilih periode"></div>
+    <p class="idul" id="idul"></p>
+  </div>
+</header>
+
+<div class="tabsbar">
+  <div class="wrap">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Pilih kelompok"></div>
+  </div>
+</div>
+
+<main class="wrap" id="main">
+  <section class="summary" id="summary" aria-live="polite"></section>
+
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="Cari nama anggota di semua kelompok" autocomplete="off" aria-label="Cari nama anggota">
+    <div class="filters" id="filters" role="group" aria-label="Saring daftar"></div>
+  </div>
+
+  <ul class="list" id="list"></ul>
+
+  <section class="legend" aria-label="Keterangan">
+    <h2>Keterangan</h2>
+    <div class="pills">
+      <span class="pill lunas">LUNAS</span>
+      <span class="pill kurang">KURANG</span>
+      <span class="pill belum">BELUM BAYAR</span>
+      <span class="pill bethok">SUDAH QURBAN</span>
+    </div>
+    <p><b>Bethok</b> adalah urutan giliran qurban hasil undian setiap Idul Adha. Bethok 1 berarti giliran pertama dalam satu putaran, dan satu putaran berisi 10 giliran selama 10 tahun.</p>
+    <p>Iuran Rp 300.000 per anggota setiap tahun. Anggota yang sudah mendapat giliran tetap membayar sampai putaran selesai.</p>
+    <p>Ketuk nama untuk melihat tanggal pembayaran dan riwayat.</p>
+  </section>
+  <p class="updated" id="updated"></p>
+</main>
+
+<script>
+/* ============ DATA: ubah di sini saat ada pembayaran / undian baru ============
+   pay      : { periodeHijriah: [ ["YYYY-MM-DD", jumlah], ... ] }
+   bethok   : nomor giliran qurban (1-10), null jika belum qurban
+   prepaidUntil : (opsional) isi tahun Hijriah terakhir yang sudah dilunasi di muka, mis. 1449
+   start    : tahun Hijriah giliran pertama kelompok */
+const DATA = [
+ {
+  "id": 1,
+  "start": 1440,
+  "members": [
+   {
+    "n": 1,
+    "name": "Ibu Siti Muhsinah",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-11",
+       150000
+      ],
+      [
+       "2026-05-06",
+       150000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 2,
+    "name": "Ibu Siti Mukoyimah",
+    "bethok": 7,
+    "pay": {
+     "1447": [
+      [
+       "2025-07-27",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 3,
+    "name": "Ibu Wiji Utami",
+    "bethok": 5,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-05",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 4,
+    "name": "Bp. Mujiadi",
+    "bethok": 6,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-05",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 5,
+    "name": "Ibu Siti Azizah (Riau)",
+    "bethok": 2,
+    "pay": {
+     "1447": [
+      [
+       "2019-02-19",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 6,
+    "name": "Bp. Supardi",
+    "bethok": 4,
+    "pay": {
+     "1447": [
+      [
+       "2022-09-03",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 7,
+    "name": "Ibu Sriamah",
+    "bethok": 3,
+    "pay": {
+     "1447": [
+      [
+       "2021-09-09",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 8,
+    "name": "Bp. M. Najib (1440H)",
+    "bethok": 1,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-02",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 9,
+    "name": "Arwani Ma'ruf",
+    "bethok": 8,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-17",
+       150000
+      ],
+      [
+       "2026-05-04",
+       150000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 10,
+    "name": "Siti Khotimatun",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-17",
+       150000
+      ],
+      [
+       "2026-05-04",
+       150000
+      ]
+     ],
+     "1448": []
+    }
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "start": 1442,
+  "members": [
+   {
+    "n": 1,
+    "name": "Bp. Abdul Azis",
+    "bethok": 5,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-10",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 2,
+    "name": "Bp. Suwondo",
+    "bethok": 2,
+    "pay": {
+     "1447": [
+      [
+       "2025-10-25",
+       150000
+      ],
+      [
+       "2026-04-18",
+       150000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 3,
+    "name": "Bp. Tugas Prayitno",
+    "bethok": 6,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-20",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 4,
+    "name": "Bp. Taukidi",
+    "bethok": 3,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-25",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 5,
+    "name": "Bp. Imam Mawardi",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-04",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 6,
+    "name": "Bp. Ratri Setiawan",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-30",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 7,
+    "name": "Bp. Winanto",
+    "bethok": 1,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-01",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 8,
+    "name": "Ibu Etik Badriyah",
+    "bethok": 4,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-04",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 9,
+    "name": "Bp. Heri Wijanarso",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-11",
+       150000
+      ],
+      [
+       "2026-05-06",
+       150000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 10,
+    "name": "Ibu Semi",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-17",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "start": 1442,
+  "members": [
+   {
+    "n": 1,
+    "name": "Bp. Miftahul Huda",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-03",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 2,
+    "name": "Bp. Yuifa (Rini)",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-03",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 3,
+    "name": "Ibu Emi Winarmi / P. Dwi Santoso",
+    "bethok": 5,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-05",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 4,
+    "name": "Bp. Imam Hambali",
+    "bethok": 2,
+    "pay": {
+     "1447": [
+      [
+       "2026-03-03",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 5,
+    "name": "Ibu Diana Ma'ruf",
+    "bethok": 4,
+    "pay": {
+     "1447": [
+      [
+       "2026-03-03",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 6,
+    "name": "Viandry Aqiellana",
+    "bethok": 6,
+    "pay": {
+     "1447": [
+      [
+       "2026-03-03",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 7,
+    "name": "Sahia Dewi Mahira",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-03-03",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 8,
+    "name": "Bp. Tomo",
+    "bethok": 1,
+    "pay": {
+     "1447": [
+      [
+       "2021-07-02",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 9,
+    "name": "Ibu Siti Boinem",
+    "bethok": 3,
+    "pay": {
+     "1447": [
+      [
+       "2023-05-29",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 10,
+    "name": "Ibu Siti Mubayidah",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-05",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "start": 1445,
+  "members": [
+   {
+    "n": 1,
+    "name": "Ibu Apriliani Nofita Ningrum",
+    "bethok": 3,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-03",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 2,
+    "name": "Bp. Darmadji Arofah",
+    "bethok": 2,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-04",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 3,
+    "name": "Bp. Heru Margono",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2025-07-27",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 4,
+    "name": "Bp. Rolin / Ibu Lina",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-03",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 5,
+    "name": "Bp. Wika 'Is Atur Rofiq",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-06",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 6,
+    "name": "Apsari Chantika Siwi",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-04",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 7,
+    "name": "Ibu Iis Zuliana",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-04",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 8,
+    "name": "Ibu Ulfa Nur Hasanah",
+    "bethok": 1,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-06",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 9,
+    "name": "Ibu Aram Lasono",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-01-05",
+       200000
+      ],
+      [
+       "2026-04-21",
+       100000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 10,
+    "name": "Ibu Binti Charisya",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-10",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "start": 1446,
+  "members": [
+   {
+    "n": 1,
+    "name": "Bp. Imam Satoyan",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-18",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 2,
+    "name": "Sdr. Heri Cahyono",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-03",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 3,
+    "name": "Adik Qaliya Milana Saputri",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-04",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 4,
+    "name": "Bp. Rofiq Ashari",
+    "bethok": 2,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-22",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 5,
+    "name": "Ibu Rahma Nur Latifah",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-20",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 6,
+    "name": "Bp. Muhammad Ali Nurdin",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-04-20",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 7,
+    "name": "Faisal Septiyan Tri Cahyo",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-06",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 8,
+    "name": "Dini Nanda Saputri",
+    "bethok": 1,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-06",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 9,
+    "name": "Ibu Musritah",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2025-07-27",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   },
+   {
+    "n": 10,
+    "name": "Bpk. Toyani",
+    "bethok": null,
+    "pay": {
+     "1447": [
+      [
+       "2026-05-02",
+       300000
+      ]
+     ],
+     "1448": []
+    }
+   }
+  ]
+ }
+];
+const UPDATED = "2026-12-12";
+const TARGET = 300000;
+const PERIODS = [
+  {y:1448, tgl:"Mei 2027", label:"Berjalan", idul:"Idul Adha 1448H diperkirakan sekitar 16–17 Mei 2027 (menunggu ketetapan pemerintah)."},
+  {y:1447, tgl:"27 Mei 2026", label:"Selesai", idul:"Idul Adha 1447H jatuh pada 27 Mei 2026."}
+];
+const MASEHI = {1440:2019,1441:2020,1442:2021,1443:2022,1444:2023,1445:2024,1446:2025,1447:2026,1448:2027,1449:2028,1450:2029,1451:2030,1452:2031,1453:2032,1454:2033,1455:2034};
+const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+
+/* ============ helpers ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp = n => "Rp " + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const tgl = s => { const [y,m,d] = s.split("-").map(Number); return d + " " + BLN[m-1] + " " + y; };
+const qYear = (g, m) => m.bethok ? g.start + m.bethok - 1 : null;
+
+let state = { period: 1448, group: 1, filter: "semua", q: "", open: new Set() };
+try { const p = Number(localStorage.getItem("aq-period")); if (PERIODS.some(x => x.y === p)) state.period = p; } catch(e) {}
+const fromHash = () => { const m = /^#kelompok-([1-5])$/.exec(location.hash); if (m) state.group = Number(m[1]); };
+fromHash();
+
+function calc(g, m, P) {
+  const pays = (m.pay && m.pay[P]) || [];
+  const prepaid = !!(m.prepaidUntil && m.prepaidUntil >= P);
+  const paid = prepaid ? TARGET : pays.reduce((s, p) => s + p[1], 0);
+  const status = paid >= TARGET ? "lunas" : paid > 0 ? "kurang" : "belum";
+  const qy = qYear(g, m);
+  return { pays, prepaid, paid, status, qy, sudah: qy !== null && qy <= P, tahunIni: qy === P };
+}
+function groupStats(g, P) {
+  const rows = g.members.map(m => ({ m, ...calc(g, m, P) }));
+  return {
+    rows,
+    lunas: rows.filter(r => r.status === "lunas").length,
+    kurang: rows.filter(r => r.status === "kurang").length,
+    belum: rows.filter(r => r.status === "belum").length,
+    total: rows.reduce((s, r) => s + Math.min(r.paid, TARGET), 0)
+  };
+}
+
+/* ============ render ============ */
+function renderMast() {
+  $("periods").innerHTML = PERIODS.map(p =>
+    `<button type="button" data-p="${p.y}" aria-pressed="${p.y === state.period}"><b>${p.y}H</b><span>${esc(p.tgl)} · ${p.label}</span></button>`).join("");
+  $("idul").textContent = PERIODS.find(p => p.y === state.period).idul;
+}
+function renderTabs() {
+  $("tabs").innerHTML = DATA.map(g => {
+    const s = groupStats(g, state.period);
+    return `<button type="button" class="tab" role="tab" data-g="${g.id}" aria-selected="${g.id === state.group && !state.q}"><small>KEL.</small><strong>${g.id}</strong><em class="num">${s.lunas}/10</em></button>`;
+  }).join("");
+}
+function renderSummary() {
+  const el = $("summary");
+  if (state.q) { el.hidden = true; return; }
+  el.hidden = false;
+  const g = DATA.find(x => x.id === state.group), P = state.period;
+  const s = groupStats(g, P);
+  const end = g.start + 9;
+  const pool = s.rows.filter(r => !r.sudah);
+  const tahunIni = s.rows.filter(r => r.tahunIni);
+  const done = s.rows.filter(r => r.sudah).length;
+  const seg = s.rows.map(r => {
+    if (r.status === "lunas") return `<i style="background:var(--lunas)"></i>`;
+    if (r.status === "kurang") { const pct = Math.round(r.paid / TARGET * 100); return `<i style="background:linear-gradient(90deg,var(--kurang) ${pct}%,var(--belum-bg) ${pct}%)"></i>`; }
+    return `<i></i>`;
+  }).join("");
+  const nothing = s.rows.every(r => r.paid === 0);
+  let bet = "";
+  if (tahunIni.length) bet += `<p><span class="lbl">Bethok ${P}H:</span> <b>${tahunIni.map(r => esc(r.m.name) + " (Bethok " + r.m.bethok + ")").join(", ")}</b></p>`;
+  else bet += `<p><span class="lbl">Bethok ${P}H:</span> <b>belum diundi</b></p>`;
+  if (pool.length) bet += `<p><span class="lbl">Belum qurban (${pool.length}):</span> <b>${pool.map(r => esc(r.m.name)).join(", ")}</b></p>`;
+  else bet += `<p><span class="lbl">Semua anggota sudah mendapat giliran qurban.</span></p>`;
+  el.innerHTML = `
+    <h2>Kelompok ${g.id}</h2>
+    <p class="sub">Putaran ${g.start}H–${end}H (${MASEHI[g.start]}–${MASEHI[end]}) · ${done} dari 10 sudah qurban</p>
+    <div class="money"><strong class="num">${rp(s.total)}</strong><span class="num">dari ${rp(TARGET * g.members.length)} · periode ${P}H</span></div>
+    <div class="seg" aria-hidden="true">${seg}</div>
+    <div class="counts">
+      <span class="pill lunas">${s.lunas} lunas</span>
+      <span class="pill kurang">${s.kurang} kurang</span>
+      <span class="pill belum">${s.belum} belum bayar</span>
+    </div>
+    ${nothing ? `<p class="empty-note">Belum ada pembayaran periode ${P}H yang tercatat.</p>` : ""}
+    <div class="bethokbox">${bet}</div>`;
+}
+function renderFilters() {
+  const f = [["semua","Semua"],["belum","Belum lunas"],["sudah","Sudah qurban"],["pool","Belum qurban"]];
+  $("filters").innerHTML = f.map(([k, t]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${state.filter === k}">${t}</button>`).join("");
+}
+function matchFilter(r) {
+  if (state.filter === "belum") return r.status !== "lunas";
+  if (state.filter === "sudah") return r.sudah;
+  if (state.filter === "pool") return !r.sudah;
+  return true;
+}
+function statusPill(r) {
+  if (r.status === "lunas") return `<span class="pill lunas">LUNAS</span>${r.prepaid ? `<small>lunas s/d ${r.m.prepaidUntil}H</small>` : `<small class="num">${rp(r.paid)}</small>`}`;
+  if (r.status === "kurang") return `<span class="pill kurang">KURANG</span><small class="num">kurang ${rp(TARGET - r.paid)}</small>`;
+  return `<span class="pill belum">BELUM BAYAR</span><small class="num">${rp(TARGET)}</small>`;
+}
+function detailHTML(g, r) {
+  const P = state.period;
+  const lines = r.prepaid
+    ? `<li><span>Dilunasi di muka sampai ${r.m.prepaidUntil}H</span><span class="num">${rp(TARGET)}</span></li>`
+    : r.pays.length
+      ? r.pays.map(p => `<li><span>${tgl(p[0])}</span><span class="num">${rp(p[1])}</span></li>`).join("")
+      : `<li class="none"><span>Belum ada pembayaran tercatat</span></li>`;
+  const hist = PERIODS.filter(p => p.y !== P).map(p => {
+    const c = calc(g, r.m, p.y);
+    const txt = c.status === "lunas" ? "Lunas" : c.status === "kurang" ? "Kurang " + rp(TARGET - c.paid) : "Belum bayar";
+    return `<div><span>Periode ${p.y}H</span><span>${txt}</span></div>`;
+  }).join("");
+  const qurban = r.qy ? `${r.qy <= P ? "Qurban" : "Giliran qurban"} tahun ${r.qy}H / ${MASEHI[r.qy] || ""} (Bethok ${r.m.bethok})` : "Belum mendapat giliran qurban";
+  return `<div class="detail">
+    <h3>Pembayaran ${P}H</h3><ul>${lines}</ul>
+    <h3>Qurban</h3><p style="margin:0">${qurban}</p>
+    <h3>Periode lain</h3><div class="hist">${hist}</div>
+  </div>`;
+}
+function renderList() {
+  const P = state.period, q = state.q.trim().toLowerCase();
+  let items = [];
+  if (q) {
+    DATA.forEach(g => groupStats(g, P).rows.forEach(r => { if (r.m.name.toLowerCase().includes(q)) items.push({ g, r }); }));
+  } else {
+    const g = DATA.find(x => x.id === state.group);
+    items = groupStats(g, P).rows.filter(matchFilter).map(r => ({ g, r }));
+  }
+  if (!items.length) { $("list").innerHTML = `<li class="zero">${q ? "Nama tidak ditemukan. Coba ejaan lain." : "Tidak ada anggota pada saringan ini."}</li>`; return; }
+  $("list").innerHTML = items.map(({ g, r }) => {
+    const key = g.id + "-" + r.m.n, open = state.open.has(key);
+    const tag = r.sudah
+      ? `<span class="badge">BETHOK ${r.m.bethok}</span><span>${r.tahunIni ? "qurban tahun ini" : "qurban " + r.qy + "H"}</span>`
+      : `<span>Belum qurban</span>`;
+    return `<li class="item ${r.sudah ? "done" : ""}">
+      <button type="button" class="row" data-k="${key}" aria-expanded="${open}">
+        <span class="idx num">${r.m.n}</span>
+        <span class="who"><b>${esc(r.m.name)}</b><span class="tag">${q ? `<span class="grp">Kelompok ${g.id}</span>` : ""}${tag}</span></span>
+        <span class="stat">${statusPill(r)}</span>
+      </button>
+      ${open ? detailHTML(g, r) : ""}
+    </li>`;
+  }).join("");
+}
+function renderAll() {
+  renderMast(); renderTabs(); renderSummary(); renderFilters(); renderList();
+  $("updated").textContent = "Data diperbarui " + tgl(UPDATED);
+}
+
+/* ============ events ============ */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.p) {
+    state.period = Number(t.dataset.p);
+    try { localStorage.setItem("aq-period", String(state.period)); } catch(err) {}
+    renderAll();
+  } else if (t.dataset.g) {
+    state.group = Number(t.dataset.g); state.q = ""; $("q").value = "";
+    if (location.hash !== "#kelompok-" + state.group) location.hash = "kelompok-" + state.group;
+    renderAll();
+  } else if (t.dataset.f) {
+    state.filter = t.dataset.f; renderFilters(); renderList();
+  } else if (t.dataset.k) {
+    state.open.has(t.dataset.k) ? state.open.delete(t.dataset.k) : state.open.add(t.dataset.k);
+    renderList();
+  }
+});
+$("q").addEventListener("input", e => { state.q = e.target.value; renderTabs(); renderSummary(); renderList(); });
+window.addEventListener("hashchange", () => { fromHash(); renderAll(); });
+renderAll();
+</script>
+
+</body>
+</html>
