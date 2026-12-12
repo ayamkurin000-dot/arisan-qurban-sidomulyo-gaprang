@@ -186,6 +186,11 @@ button,input{font:inherit;color:inherit}
 .row{grid-template-columns:46px minmax(0,1fr) auto;gap:12px;padding:10px 16px 10px 10px;min-height:68px}
 .idx,.item.done .idx{width:46px;height:46px;font-size:17px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.6),rgba(255,255,255,0) 46%),var(--bd);box-shadow:0 0 0 4px color-mix(in srgb,#fff 55%,transparent),0 0 0 5px color-mix(in srgb,#000 14%,transparent),0 3px 6px rgba(0,0,0,.3),inset 0 -3px 5px rgba(0,0,0,.22)}
 .detail{padding:0 16px 14px 68px}
+.item{position:relative}
+.corner{position:absolute;top:9px;right:18px;z-index:1;display:flex;align-items:center;gap:6px;pointer-events:none;white-space:nowrap}
+.corner .badge{font-size:10.5px;padding:1px 8px;line-height:1.5}
+.corner .qfr{font-size:10.5px;font-weight:600;line-height:1.5;padding:0 8px;border:1px solid color-mix(in srgb,var(--ink) 35%,var(--surface));border-radius:6px;color:var(--muted)}
+.item.done .row{padding-top:30px}
 </style>
 
 </head>
@@ -811,9 +816,10 @@ function renderList() {
   $("list").innerHTML = items.map(({ g, r }) => {
     const key = g.id + "-" + r.m.n, open = state.open.has(key);
     const tag = r.sudah
-      ? `<span class="badge">BETHOK ${r.m.bethok}</span><span>${r.tahunIni ? "qurban tahun ini" : "qurban " + r.qy + "H"}</span>${r.tahunIni ? "" : `<span style="white-space:nowrap">${tglMasehi(r.qy)}</span>`}`
+      ? ""
       : `<span>Belum qurban</span>`;
     return `<li class="item st-${r.status} ${r.sudah ? "done" : ""}">
+      ${r.sudah ? `<span class="corner"><span class="qfr">${r.tahunIni ? "Qurban tahun ini" : r.qy + "H / " + tglMasehi(r.qy)}</span><span class="badge">BETHOK ${r.m.bethok}</span></span>` : ""}
       <button type="button" class="row" data-k="${key}" aria-expanded="${open}">
         <span class="idx num">${r.m.n}</span>
         <span class="who"><b>${esc(r.m.name)}</b><span class="tag">${q ? `<span class="grp">Kelompok ${g.id}</span>` : ""}${tag}</span></span>
