@@ -53,6 +53,10 @@ button,input{font:inherit;color:inherit}
 .mast h1{margin:6px 0 0;font-size:24px;line-height:1.15;font-weight:800;text-wrap:balance}
 .mast .where{margin:6px 0 0;font-size:13.5px;color:var(--hero-soft)}
 .periods{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px;padding:4px;border:1px solid var(--hero-line);border-radius:12px}
+.periods.single{grid-template-columns:1fr}
+.periods .cur{padding:9px 10px;min-height:48px;border-radius:9px;background:var(--hero-ink);color:var(--hero)}
+.periods .cur b{display:block;font-size:15px;font-weight:800}
+.periods .cur span{display:block;font-size:12px}
 .periods button{border:0;background:transparent;color:var(--hero-soft);border-radius:9px;padding:9px 8px;min-height:48px;text-align:left;cursor:pointer}
 .periods button b{display:block;font-size:15px;font-weight:800;color:inherit}
 .periods button span{display:block;font-size:12px;opacity:.9}
@@ -194,16 +198,6 @@ const DATA = [
     "name": "Ibu Siti Muhsinah",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-04-11",
-       150000
-      ],
-      [
-       "2026-05-06",
-       150000
-      ]
-     ],
      "1448": []
     }
    },
@@ -212,12 +206,6 @@ const DATA = [
     "name": "Ibu Siti Mukoyimah",
     "bethok": 7,
     "pay": {
-     "1447": [
-      [
-       "2025-07-27",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -226,12 +214,6 @@ const DATA = [
     "name": "Ibu Wiji Utami",
     "bethok": 5,
     "pay": {
-     "1447": [
-      [
-       "2026-04-05",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -240,12 +222,6 @@ const DATA = [
     "name": "Bp. Mujiadi",
     "bethok": 6,
     "pay": {
-     "1447": [
-      [
-       "2026-04-05",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -254,12 +230,6 @@ const DATA = [
     "name": "Ibu Siti Azizah (Riau)",
     "bethok": 2,
     "pay": {
-     "1447": [
-      [
-       "2019-02-19",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -268,12 +238,6 @@ const DATA = [
     "name": "Bp. Supardi",
     "bethok": 4,
     "pay": {
-     "1447": [
-      [
-       "2022-09-03",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -282,12 +246,6 @@ const DATA = [
     "name": "Ibu Sriamah",
     "bethok": 3,
     "pay": {
-     "1447": [
-      [
-       "2021-09-09",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -296,12 +254,6 @@ const DATA = [
     "name": "Bp. M. Najib (1440H)",
     "bethok": 1,
     "pay": {
-     "1447": [
-      [
-       "2026-05-02",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -310,16 +262,6 @@ const DATA = [
     "name": "Arwani Ma'ruf",
     "bethok": 8,
     "pay": {
-     "1447": [
-      [
-       "2026-04-17",
-       150000
-      ],
-      [
-       "2026-05-04",
-       150000
-      ]
-     ],
      "1448": []
     }
    },
@@ -328,16 +270,6 @@ const DATA = [
     "name": "Siti Khotimatun",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-04-17",
-       150000
-      ],
-      [
-       "2026-05-04",
-       150000
-      ]
-     ],
      "1448": []
     }
    }
@@ -352,12 +284,6 @@ const DATA = [
     "name": "Bp. Abdul Azis",
     "bethok": 5,
     "pay": {
-     "1447": [
-      [
-       "2026-05-10",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -366,16 +292,6 @@ const DATA = [
     "name": "Bp. Suwondo",
     "bethok": 2,
     "pay": {
-     "1447": [
-      [
-       "2025-10-25",
-       150000
-      ],
-      [
-       "2026-04-18",
-       150000
-      ]
-     ],
      "1448": []
     }
    },
@@ -384,12 +300,6 @@ const DATA = [
     "name": "Bp. Tugas Prayitno",
     "bethok": 6,
     "pay": {
-     "1447": [
-      [
-       "2026-04-20",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -398,12 +308,6 @@ const DATA = [
     "name": "Bp. Taukidi",
     "bethok": 3,
     "pay": {
-     "1447": [
-      [
-       "2026-04-25",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -412,12 +316,6 @@ const DATA = [
     "name": "Bp. Imam Mawardi",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-04",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -426,12 +324,6 @@ const DATA = [
     "name": "Bp. Ratri Setiawan",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-04-30",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -440,12 +332,6 @@ const DATA = [
     "name": "Bp. Winanto",
     "bethok": 1,
     "pay": {
-     "1447": [
-      [
-       "2026-05-01",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -454,12 +340,6 @@ const DATA = [
     "name": "Ibu Etik Badriyah",
     "bethok": 4,
     "pay": {
-     "1447": [
-      [
-       "2026-04-04",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -468,16 +348,6 @@ const DATA = [
     "name": "Bp. Heri Wijanarso",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-04-11",
-       150000
-      ],
-      [
-       "2026-05-06",
-       150000
-      ]
-     ],
      "1448": []
     }
    },
@@ -486,12 +356,6 @@ const DATA = [
     "name": "Ibu Semi",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-04-17",
-       300000
-      ]
-     ],
      "1448": []
     }
    }
@@ -506,12 +370,6 @@ const DATA = [
     "name": "Bp. Miftahul Huda",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-03",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -520,12 +378,6 @@ const DATA = [
     "name": "Bp. Yuifa (Rini)",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-03",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -534,12 +386,6 @@ const DATA = [
     "name": "Ibu Emi Winarmi / P. Dwi Santoso",
     "bethok": 5,
     "pay": {
-     "1447": [
-      [
-       "2026-05-05",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -548,12 +394,6 @@ const DATA = [
     "name": "Bp. Imam Hambali",
     "bethok": 2,
     "pay": {
-     "1447": [
-      [
-       "2026-03-03",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -562,12 +402,6 @@ const DATA = [
     "name": "Ibu Diana Ma'ruf",
     "bethok": 4,
     "pay": {
-     "1447": [
-      [
-       "2026-03-03",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -576,12 +410,6 @@ const DATA = [
     "name": "Viandry Aqiellana",
     "bethok": 6,
     "pay": {
-     "1447": [
-      [
-       "2026-03-03",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -590,12 +418,6 @@ const DATA = [
     "name": "Sahia Dewi Mahira",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-03-03",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -604,12 +426,6 @@ const DATA = [
     "name": "Bp. Tomo",
     "bethok": 1,
     "pay": {
-     "1447": [
-      [
-       "2021-07-02",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -618,12 +434,6 @@ const DATA = [
     "name": "Ibu Siti Boinem",
     "bethok": 3,
     "pay": {
-     "1447": [
-      [
-       "2023-05-29",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -632,12 +442,6 @@ const DATA = [
     "name": "Ibu Siti Mubayidah",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-05",
-       300000
-      ]
-     ],
      "1448": []
     }
    }
@@ -652,12 +456,6 @@ const DATA = [
     "name": "Ibu Apriliani Nofita Ningrum",
     "bethok": 3,
     "pay": {
-     "1447": [
-      [
-       "2026-05-03",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -666,12 +464,6 @@ const DATA = [
     "name": "Bp. Darmadji Arofah",
     "bethok": 2,
     "pay": {
-     "1447": [
-      [
-       "2026-05-04",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -680,12 +472,6 @@ const DATA = [
     "name": "Bp. Heru Margono",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2025-07-27",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -694,12 +480,6 @@ const DATA = [
     "name": "Bp. Rolin / Ibu Lina",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-03",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -708,12 +488,6 @@ const DATA = [
     "name": "Bp. Wika 'Is Atur Rofiq",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-06",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -722,12 +496,6 @@ const DATA = [
     "name": "Apsari Chantika Siwi",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-04-04",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -736,12 +504,6 @@ const DATA = [
     "name": "Ibu Iis Zuliana",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-04",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -750,12 +512,6 @@ const DATA = [
     "name": "Ibu Ulfa Nur Hasanah",
     "bethok": 1,
     "pay": {
-     "1447": [
-      [
-       "2026-05-06",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -764,16 +520,6 @@ const DATA = [
     "name": "Ibu Aram Lasono",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-01-05",
-       200000
-      ],
-      [
-       "2026-04-21",
-       100000
-      ]
-     ],
      "1448": []
     }
    },
@@ -782,12 +528,6 @@ const DATA = [
     "name": "Ibu Binti Charisya",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-10",
-       300000
-      ]
-     ],
      "1448": []
     }
    }
@@ -802,12 +542,6 @@ const DATA = [
     "name": "Bp. Imam Satoyan",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-18",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -816,12 +550,6 @@ const DATA = [
     "name": "Sdr. Heri Cahyono",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-03",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -830,12 +558,6 @@ const DATA = [
     "name": "Adik Qaliya Milana Saputri",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-04",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -844,12 +566,6 @@ const DATA = [
     "name": "Bp. Rofiq Ashari",
     "bethok": 2,
     "pay": {
-     "1447": [
-      [
-       "2026-04-22",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -858,12 +574,6 @@ const DATA = [
     "name": "Ibu Rahma Nur Latifah",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-04-20",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -872,12 +582,6 @@ const DATA = [
     "name": "Bp. Muhammad Ali Nurdin",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-04-20",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -886,12 +590,6 @@ const DATA = [
     "name": "Faisal Septiyan Tri Cahyo",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-06",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -900,12 +598,6 @@ const DATA = [
     "name": "Dini Nanda Saputri",
     "bethok": 1,
     "pay": {
-     "1447": [
-      [
-       "2026-05-06",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -914,12 +606,6 @@ const DATA = [
     "name": "Ibu Musritah",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2025-07-27",
-       300000
-      ]
-     ],
      "1448": []
     }
    },
@@ -928,12 +614,6 @@ const DATA = [
     "name": "Bpk. Toyani",
     "bethok": null,
     "pay": {
-     "1447": [
-      [
-       "2026-05-02",
-       300000
-      ]
-     ],
      "1448": []
     }
    }
@@ -943,8 +623,7 @@ const DATA = [
 const UPDATED = "2026-12-12";
 const TARGET = 300000;
 const PERIODS = [
-  {y:1448, tgl:"Mei 2027", label:"Berjalan", idul:"Idul Adha 1448H diperkirakan sekitar 16–17 Mei 2027 (menunggu ketetapan pemerintah)."},
-  {y:1447, tgl:"27 Mei 2026", label:"Selesai", idul:"Idul Adha 1447H jatuh pada 27 Mei 2026."}
+  {y:1448, tgl:"Mei 2027", label:"Periode berjalan", idul:"Idul Adha 1448H diperkirakan sekitar 16–17 Mei 2027 (menunggu ketetapan pemerintah)."}
 ];
 const MASEHI = {1440:2019,1441:2020,1442:2021,1443:2022,1444:2023,1445:2024,1446:2025,1447:2026,1448:2027,1449:2028,1450:2029,1451:2030,1452:2031,1453:2032,1454:2033,1455:2034};
 const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
@@ -982,8 +661,10 @@ function groupStats(g, P) {
 
 /* ============ render ============ */
 function renderMast() {
-  $("periods").innerHTML = PERIODS.map(p =>
-    `<button type="button" data-p="${p.y}" aria-pressed="${p.y === state.period}"><b>${p.y}H</b><span>${esc(p.tgl)} · ${p.label}</span></button>`).join("");
+  $("periods").className = "periods" + (PERIODS.length === 1 ? " single" : "");
+  $("periods").innerHTML = PERIODS.map(p => PERIODS.length === 1
+    ? `<div class="cur"><b>Periode ${p.y}H</b><span>${esc(p.tgl)} · ${p.label}</span></div>`
+    : `<button type="button" data-p="${p.y}" aria-pressed="${p.y === state.period}"><b>${p.y}H</b><span>${esc(p.tgl)} · ${p.label}</span></button>`).join("");
   $("idul").textContent = PERIODS.find(p => p.y === state.period).idul;
 }
 function renderTabs() {
@@ -1039,7 +720,7 @@ function matchFilter(r) {
 function statusPill(r) {
   if (r.status === "lunas") return `<span class="pill lunas">LUNAS</span>${r.prepaid ? `<small>lunas s/d ${r.m.prepaidUntil}H</small>` : `<small class="num">${rp(r.paid)}</small>`}`;
   if (r.status === "kurang") return `<span class="pill kurang">KURANG</span><small class="num">kurang ${rp(TARGET - r.paid)}</small>`;
-  return `<span class="pill belum">BELUM BAYAR</span><small class="num">${rp(TARGET)}</small>`;
+  return `<span class="pill belum">BELUM BAYAR</span><small class="num">${rp(0)}</small>`;
 }
 function detailHTML(g, r) {
   const P = state.period;
@@ -1057,7 +738,7 @@ function detailHTML(g, r) {
   return `<div class="detail">
     <h3>Pembayaran ${P}H</h3><ul>${lines}</ul>
     <h3>Qurban</h3><p style="margin:0">${qurban}</p>
-    <h3>Periode lain</h3><div class="hist">${hist}</div>
+    ${hist ? `<h3>Periode lain</h3><div class="hist">${hist}</div>` : ""}
   </div>`;
 }
 function renderList() {
