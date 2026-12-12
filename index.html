@@ -165,6 +165,7 @@ button,input{font:inherit;color:inherit}
 .detail .none{color:var(--muted)}
 .hist{display:grid;gap:3px}
 .hist div{display:flex;justify-content:space-between;gap:12px}
+.hist .hsub{padding-left:14px;font-size:12px;color:var(--muted)}
 .zero{padding:28px 12px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px}
 
 /* footer */
@@ -764,10 +765,12 @@ function detailHTML(g, r) {
     : r.pays.length
       ? r.pays.map(p => `<li><span>${tgl(p[0])}</span><span class="num">${rp(p[1])}</span></li>`).join("")
       : `<li class="none"><span>Belum ada pembayaran tercatat</span></li>`;
-  const hist = PERIODS.filter(p => p.y !== P).map(p => {
+  const hist = PERIODS.filter(p => p.y !== P && p.y <= g.start + 9).map(p => {
     const c = calc(g, r.m, p.y);
     const txt = c.status === "lunas" ? "Lunas" : c.status === "kurang" ? "Kurang " + rp(TARGET - c.paid) : "Belum bayar";
-    return `<div><span>Periode ${p.y}H</span><span>${txt}</span></div>`;
+    const sub = c.prepaid ? `<div class="hsub"><span>Dilunasi di muka sampai ${r.m.prepaidUntil}H</span><span class="num">${rp(TARGET)}</span></div>`
+      : c.pays.map(x => `<div class="hsub"><span>${tgl(x[0])}</span><span class="num">${rp(x[1])}</span></div>`).join("");
+    return `<div><span>Periode ${p.y}H</span><span>${txt}</span></div>${sub}`;
   }).join("");
   const qurban = r.qy ? `${r.qy <= P ? "Qurban" : "Giliran qurban"} tahun ${r.qy}H / ${tglMasehi(r.qy, true)} (Bethok ${r.m.bethok})` : "Belum mendapat giliran qurban";
   return `<div class="detail">
