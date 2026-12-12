@@ -106,6 +106,12 @@ button,input{font:inherit;color:inherit}
 /* summary */
 .summary{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .summary h2{margin:0;font-size:19px;font-weight:800}
+.summary .pklbl{margin:0 0 5px;font-size:11px;color:var(--muted)}
+.summary .pkrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.summary .pk{min-width:0;padding:5px 0 4px;min-height:36px;line-height:1.15;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font-size:11px;font-weight:700;letter-spacing:-.03em;cursor:pointer;text-align:center}
+.summary .pk span,.summary .pk small{display:block}
+.summary .pk small{font-size:9px;font-weight:600;letter-spacing:-.02em;opacity:.8}
+.summary .pk[aria-pressed="true"]{background:var(--hero);border-color:var(--hero);color:var(--hero-ink)}
 .summary .terkumpul{margin:0;font-size:15px;color:var(--muted)}
 .summary .terkumpul b{color:var(--ink)}
 .summary .sub{margin:2px 0 0;font-size:13px;color:var(--muted)}
@@ -665,7 +671,14 @@ const DEFAULT_THEME = "Bawaan"; /* ganti dengan nama tema di atas bila ingin tem
 const UPDATED = "2026-12-12";
 const TARGET = 300000;
 const PERIODS = [
-  {y:1448, tgl:"Mei 2027", label:"Periode berjalan"}
+  {y:1448, tgl:"Mei 2027", label:"Periode berjalan"},
+  {y:1449, tgl:"Mei 2028", label:"Mendatang"},
+  {y:1450, tgl:"Apr 2029", label:"Mendatang"},
+  {y:1451, tgl:"Apr 2030", label:"Mendatang"},
+  {y:1452, tgl:"Apr 2031", label:"Mendatang"},
+  {y:1453, tgl:"Mar 2032", label:"Mendatang"},
+  {y:1454, tgl:"Mar 2033", label:"Mendatang"},
+  {y:1455, tgl:"Mar 2034", label:"Mendatang"}
 ];
 const MASEHI = {1440:2019,1441:2020,1442:2021,1443:2022,1444:2023,1445:2024,1446:2025,1447:2026,1448:2027,1449:2028,1450:2029,1451:2030,1452:2031,1453:2032,1454:2033,1455:2034};
 const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
@@ -726,7 +739,8 @@ function renderSummary() {
   const s = groupStats(g, P);
   const rpd = n => "Rp. " + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   const jt = (TARGET * g.members.length / 1e6).toString().replace(".", ",");
-  el.innerHTML = `<p class="terkumpul">Terkumpul <b>${rpd(s.total)}</b> dari Rp. ${jt}jt.</p>`;
+  const pk = PERIODS.map(p => `<button type="button" class="pk" data-p="${p.y}" aria-pressed="${p.y === P}" aria-label="Periode ${p.y}H, ${MASEHI[p.y]} Masehi"><span>${p.y}</span><small>${MASEHI[p.y]}</small></button>`).join("");
+  el.innerHTML = `<p class="pklbl">Periode (Hijriah / Masehi)</p><div class="pkrow" role="group" aria-label="Pilih periode">${pk}</div><p class="terkumpul">Terkumpul <b>${rpd(s.total)}</b> dari Rp. ${jt}jt.</p>`;
 }
 function renderFilters() {
   const f = [["semua","Semua"],["belum","Belum lunas"],["sudah","Sudah qurban"],["pool","Belum qurban"]];
