@@ -106,6 +106,8 @@ button,input{font:inherit;color:inherit}
 /* summary */
 .summary{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .summary h2{margin:0;font-size:19px;font-weight:800}
+.summary .terkumpul{margin:0;font-size:15px;color:var(--muted)}
+.summary .terkumpul b{color:var(--ink)}
 .summary .sub{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .money{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:14px}
 .money strong{font-size:28px;font-weight:800;letter-spacing:-.01em}
@@ -714,33 +716,9 @@ function renderSummary() {
   el.hidden = false;
   const g = DATA.find(x => x.id === state.group), P = state.period;
   const s = groupStats(g, P);
-  const end = g.start + 9;
-  const pool = s.rows.filter(r => !r.sudah);
-  const tahunIni = s.rows.filter(r => r.tahunIni);
-  const done = s.rows.filter(r => r.sudah).length;
-  const seg = s.rows.map(r => {
-    if (r.status === "lunas") return `<i style="background:var(--lunas-solid)"></i>`;
-    if (r.status === "kurang") { const pct = Math.round(r.paid / TARGET * 100); return `<i style="background:linear-gradient(90deg,var(--kurang-solid) ${pct}%,var(--belum-bg) ${pct}%)"></i>`; }
-    return `<i></i>`;
-  }).join("");
-  const nothing = s.rows.every(r => r.paid === 0);
-  let bet = "";
-  if (tahunIni.length) bet += `<p><span class="lbl">Bethok ${P}H:</span> <b>${tahunIni.map(r => esc(r.m.name) + " (Bethok " + r.m.bethok + ")").join(", ")}</b></p>`;
-  else bet += `<p><span class="lbl">Bethok ${P}H:</span> <b>belum diundi</b></p>`;
-  if (pool.length) bet += `<p><span class="lbl">Belum qurban (${pool.length}):</span> <b>${pool.map(r => esc(r.m.name)).join(", ")}</b></p>`;
-  else bet += `<p><span class="lbl">Semua anggota sudah mendapat giliran qurban.</span></p>`;
-  el.innerHTML = `
-    <h2>Kelompok ${g.id}</h2>
-    <p class="sub">${done} dari 10 sudah qurban</p>
-    <div class="money"><strong class="num">${rp(s.total)}</strong><span class="num">dari ${rp(TARGET * g.members.length)} · periode ${P}H</span></div>
-    <div class="seg" aria-hidden="true">${seg}</div>
-    <div class="counts">
-      <span class="pill lunas">${s.lunas} lunas</span>
-      <span class="pill kurang">${s.kurang} kurang</span>
-      <span class="pill belum">${s.belum} belum bayar</span>
-    </div>
-    ${nothing ? `<p class="empty-note">Belum ada pembayaran periode ${P}H yang tercatat.</p>` : ""}
-    <div class="bethokbox">${bet}</div>`;
+  const rpd = n => "Rp. " + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const jt = (TARGET * g.members.length / 1e6).toString().replace(".", ",");
+  el.innerHTML = `<p class="terkumpul">Terkumpul <b>${rpd(s.total)}</b> dari Rp. ${jt}jt.</p>`;
 }
 function renderFilters() {
   const f = [["semua","Semua"],["belum","Belum lunas"],["sudah","Sudah qurban"],["pool","Belum qurban"]];
