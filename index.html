@@ -753,7 +753,7 @@ function renderSummary() {
   el.innerHTML = `<p class="pklbl">Periode (Hijriah / Masehi)</p><div class="pkrow" role="group" aria-label="Pilih periode">${pk}</div><p class="terkumpul">Terkumpul <b>${rpd(s.total)}</b> dari Rp. ${jt}jt.</p>`;
 }
 function renderFilters() {
-  const f = [["semua","Semua"],["belum","Belum lunas"],["lunas","Sudah lunas"],["sudah","Sudah qurban"],["pool","Belum qurban"]];
+  const f = [["semua","Semua"],["lunas","Sudah lunas"],["pool","Belum qurban"]];
   $("filters").innerHTML = f.map(([k, t]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${state.filter === k}">${t}</button>`).join("");
 }
 function matchFilter(r) {
