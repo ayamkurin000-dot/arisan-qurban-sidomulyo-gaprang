@@ -177,6 +177,15 @@ button,input{font:inherit;color:inherit}
 .updated{margin:14px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
 @media (min-width:480px){ .mast h1{font-size:28px} .tab{font-size:15px;min-height:50px} }
 @media (prefers-reduced-motion:no-preference){ .item,.chip,.periods button{transition:background-color .15s,border-color .15s} .tab{transition:transform .18s ease,box-shadow .18s ease} }
+/* ===== kartu anggota: gaya pil mengkilap dengan lencana bulat ===== */
+.item{--bd:color-mix(in srgb,var(--ink) 50%,var(--surface));border-radius:30px;border:1px solid color-mix(in srgb,var(--ink) 14%,var(--surface));background:linear-gradient(180deg,color-mix(in srgb,#fff 38%,var(--surface)) 0%,var(--surface) 55%,color-mix(in srgb,#000 6%,var(--surface)) 100%);box-shadow:0 1px 0 color-mix(in srgb,#fff 70%,transparent) inset,0 6px 14px -6px rgba(0,0,0,.35)}
+.item.st-lunas{--bd:var(--lunas-solid)}
+.item.st-kurang{--bd:var(--kurang-solid)}
+.item.st-belum{--bd:color-mix(in srgb,var(--ink) 55%,var(--surface))}
+.item.done{background:linear-gradient(180deg,color-mix(in srgb,#fff 38%,var(--surface)) 0%,var(--surface) 55%,color-mix(in srgb,#000 6%,var(--surface)) 100%);border-color:color-mix(in srgb,var(--ink) 14%,var(--surface))}
+.row{grid-template-columns:46px minmax(0,1fr) auto;gap:12px;padding:10px 16px 10px 10px;min-height:68px}
+.idx,.item.done .idx{width:46px;height:46px;font-size:17px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.6),rgba(255,255,255,0) 46%),var(--bd);box-shadow:0 0 0 4px color-mix(in srgb,#fff 55%,transparent),0 0 0 5px color-mix(in srgb,#000 14%,transparent),0 3px 6px rgba(0,0,0,.3),inset 0 -3px 5px rgba(0,0,0,.22)}
+.detail{padding:0 16px 14px 68px}
 </style>
 
 </head>
@@ -804,7 +813,7 @@ function renderList() {
     const tag = r.sudah
       ? `<span class="badge">BETHOK ${r.m.bethok}</span><span>${r.tahunIni ? "qurban tahun ini" : "qurban " + r.qy + "H"}</span>${r.tahunIni ? "" : `<span style="white-space:nowrap">${tglMasehi(r.qy)}</span>`}`
       : `<span>Belum qurban</span>`;
-    return `<li class="item ${r.sudah ? "done" : ""}">
+    return `<li class="item st-${r.status} ${r.sudah ? "done" : ""}">
       <button type="button" class="row" data-k="${key}" aria-expanded="${open}">
         <span class="idx num">${r.m.n}</span>
         <span class="who"><b>${esc(r.m.name)}</b><span class="tag">${q ? `<span class="grp">Kelompok ${g.id}</span>` : ""}${tag}</span></span>
