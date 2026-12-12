@@ -15,7 +15,7 @@
   --lunas:#17703f; --lunas-bg:#dcf2e4;
   --kurang:#8f5200; --kurang-bg:#fcebc8;
   --belum:#4d5f54; --belum-bg:#e6ece8;
-  --bethok:#a4231b; --bethok-bg:#fbe4e1;
+  --bethok:#a4231b; --bethok-bg:#fbe4e1; --on-bethok:#ffffff;
   --focus:#0b63c8;
   --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
@@ -26,7 +26,7 @@
     --lunas:#62d494; --lunas-bg:#143a26;
     --kurang:#f1b650; --kurang-bg:#3b2c0d;
     --belum:#a1b2a8; --belum-bg:#1d2b24;
-    --bethok:#ff918a; --bethok-bg:#3a1b19;
+    --bethok:#ff918a; --bethok-bg:#3a1b19; --on-bethok:#2a0f0d;
     --focus:#6cb0ff; color-scheme:dark;
   }
 }
@@ -36,7 +36,7 @@
   --lunas:#62d494; --lunas-bg:#143a26;
   --kurang:#f1b650; --kurang-bg:#3b2c0d;
   --belum:#a1b2a8; --belum-bg:#1d2b24;
-  --bethok:#ff918a; --bethok-bg:#3a1b19;
+  --bethok:#ff918a; --bethok-bg:#3a1b19; --on-bethok:#2a0f0d;
   --focus:#6cb0ff; color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -62,6 +62,25 @@ button,input{font:inherit;color:inherit}
 .periods button span{display:block;font-size:12px;opacity:.9}
 .periods button[aria-pressed="true"]{background:var(--hero-ink);color:var(--hero)}
 .idul{margin:10px 0 0;font-size:12.5px;color:var(--hero-soft)}
+
+/* theme picker */
+.mast .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.themebtn{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--hero-line);background:transparent;color:var(--hero-ink);border-radius:999px;padding:8px 14px;min-height:40px;font-size:13px;font-weight:700;cursor:pointer}
+.themebtn i{display:block;width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--hero-ink),var(--hero-soft),var(--hero-ink));border:1px solid var(--hero-line)}
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
+.sheet[hidden]{display:none}
+.panel{width:100%;max-width:640px;max-height:78%;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.35)}
+.panel header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.panel h2{margin:0;font-size:17px;font-weight:800}
+.panel header button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;min-height:40px;font-weight:700;cursor:pointer}
+.panel .hint{margin:0;padding:0 max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));font-size:12.5px;color:var(--muted)}
+.swatches{flex:1 1 auto;min-height:0;grid-auto-rows:max-content;align-content:start;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:2px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overscroll-behavior:contain}
+@media (min-width:480px){.swatches{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sw{display:block;border:0;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;box-shadow:0 0 0 1px var(--line);background:transparent}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--focus)}
+.sw .a{display:block;padding:8px 10px;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw .b{display:block;padding:8px 10px 10px;font-size:12.5px;font-weight:600}
+.sw .b em{font-style:normal;font-weight:800}
 
 /* tabs */
 .tabsbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hero);padding-block:14px 12px}
@@ -109,11 +128,11 @@ button,input{font:inherit;color:inherit}
 .item.done{background:var(--bethok-bg);border-color:color-mix(in srgb,var(--bethok) 30%,var(--line))}
 .row{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border:0;background:transparent;text-align:left;cursor:pointer;min-height:64px}
 .idx{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--belum-bg);color:var(--belum)}
-.item.done .idx{background:var(--bethok);color:var(--surface)}
+.item.done .idx{background:var(--bethok);color:var(--on-bethok)}
 .who{min-width:0}
 .who b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
 .who .tag{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:3px;font-size:12.5px;color:var(--muted)}
-.badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;letter-spacing:.04em;background:var(--bethok);color:var(--surface)}
+.badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;letter-spacing:.04em;background:var(--bethok);color:var(--on-bethok)}
 .stat{text-align:right;display:grid;justify-items:end;gap:3px}
 .stat .pill{font-size:12px;padding:3px 10px}
 .stat small{font-size:12px;color:var(--muted)}
@@ -143,7 +162,7 @@ button,input{font:inherit;color:inherit}
 <body>
 <header class="mast">
   <div class="wrap">
-    <div class="eyebrow">Arisan Qurban</div>
+    <div class="top"><div class="eyebrow">Arisan Qurban</div><button type="button" class="themebtn" id="themebtn" aria-haspopup="dialog" aria-expanded="false"><i></i><span id="themename">Tema</span></button></div>
     <h1>Musholla Mamba'ul Huda &amp; Jl. Sidomulyo</h1>
     <p class="where">Gaprang, Kanigoro, Blitar</p>
     <div class="periods" id="periods" role="group" aria-label="Pilih periode"></div>
@@ -181,6 +200,14 @@ button,input{font:inherit;color:inherit}
   </section>
   <p class="updated" id="updated"></p>
 </main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheettitle">
+    <header><h2 id="sheettitle">Pilih tema</h2><button type="button" id="sheetclose">Tutup</button></header>
+    <p class="hint">Tema hanya berubah di HP Anda sendiri.</p>
+    <div class="swatches" id="swatches"></div>
+  </div>
+</div>
 
 <script>
 /* ============ DATA: ubah di sini saat ada pembayaran / undian baru ============
@@ -625,6 +652,12 @@ const DATA = [
   ]
  }
 ];
+const THEMES = [{"n":"Amethyst","d":1,"bg":"#4c1c54","surface":"#582c60","ink":"#fcfcfc","muted":"#b6a2b9","line":"#6f4976","hero":"#240424","hi":"#ffffff","hs":"#b2a7b2","hl":"#543b54"},{"n":"Arctica","d":0,"bg":"#9ca4b4","surface":"#9199a8","ink":"#040404","muted":"#41444a","line":"#7e8491","hero":"#ccd4e4","hi":"#0a0a0a","hs":"#4e5156","hl":"#a1a8b4"},{"n":"Baby Jeans","d":0,"bg":"#dcc4ac","surface":"#cdb7a0","ink":"#040404","muted":"#5a5147","line":"#b19e8a","hero":"#445474","hi":"#ffffff","hs":"#bec3ce","hl":"#6d7a93"},{"n":"Bitter Lemon","d":0,"bg":"#c4dc5c","surface":"#b7cd56","ink":"#040404","muted":"#515a27","line":"#9eb14a","hero":"#d4f45c","hi":"#0a0a0a","hs":"#515c27","hl":"#a8c14a"},{"n":"Bloods","d":1,"bg":"#7c0424","surface":"#851533","ink":"#fcfcfc","muted":"#c999a6","line":"#96364f","hero":"#e4e4e4","hi":"#0a0a0a","hs":"#565656","hl":"#b4b4b4"},{"n":"Blue Martini","d":0,"bg":"#d4d4e4","surface":"#c8c8d7","ink":"#2c2c2c","muted":"#6f6f76","line":"#b2b2bf","hero":"#b4bcfc","hi":"#0a0a0a","hs":"#46485f","hl":"#8f95c7"},{"n":"Blueberry","d":1,"bg":"#3c246c","surface":"#383276","ink":"#04ecfc","muted":"#1a9cc2","line":"#314c89","hero":"#bc74fc","hi":"#0a0a0a","hs":"#482f5f","hl":"#955dc7"},{"n":"Blueberry And Cream","d":1,"bg":"#3c246c","surface":"#383276","ink":"#04ecfc","muted":"#1a9cc2","line":"#314c89","hero":"#84b4fc","hi":"#0a0a0a","hs":"#35465f","hl":"#698fc7"},{"n":"Blues","d":1,"bg":"#5c7cbc","surface":"#5674af","ink":"#040404","muted":"#27344e","line":"#4a6497","hero":"#1c2c64","hi":"#ffffff","hs":"#b0b5c9","hl":"#4e5a86"},{"n":"Bricks Set","d":1,"bg":"#247c34","surface":"#338542","ink":"#fcfcfc","muted":"#a6c9ac","line":"#4f965c","hero":"#0c8cfc","hi":"#0a0a0a","hs":"#0b385f","hl":"#0c6fc7"},{"n":"BubbleGum","d":0,"bg":"#b494d4","surface":"#a88ac5","ink":"#040404","muted":"#4a3e57","line":"#9177aa","hero":"#fca4ac","hi":"#0a0a0a","hs":"#5f4043","hl":"#c78288"},{"n":"Bullfrog","d":1,"bg":"#0c3404","surface":"#1d4215","ink":"#fcfcfc","muted":"#9cac99","line":"#3c5c36","hero":"#7ca404","hi":"#0a0a0a","hs":"#324008","hl":"#638205"},{"n":"Citrus","d":0,"bg":"#fc8c04","surface":"#eb8204","ink":"#040404","muted":"#673a04","line":"#ca7104","hero":"#e4e4e4","hi":"#0a0a0a","hs":"#565656","hl":"#b4b4b4"},{"n":"City Night","d":1,"bg":"#746c74","surface":"#7e767e","ink":"#fcfcfc","muted":"#c6c2c6","line":"#8f898f","hero":"#2c2c2c","hi":"#ffffff","hs":"#b5b5b5","hl":"#5a5a5a"},{"n":"Clover","d":1,"bg":"#247454","surface":"#337e60","ink":"#fcfcfc","muted":"#a6c6b9","line":"#4f8f76","hero":"#144c34","hi":"#ffffff","hs":"#adc0b8","hl":"#487361"},{"n":"Coagulated","d":1,"bg":"#241c1c","surface":"#2f2621","ink":"#bca464","muted":"#7f6e47","line":"#42372a","hero":"#440404","hi":"#ffffff","hs":"#bea7a7","hl":"#6d3b3b"},{"n":"Copper","d":1,"bg":"#7c440c","surface":"#85511d","ink":"#ffffff","muted":"#cbb49e","line":"#96693d","hero":"#c4ac9c","hi":"#0a0a0a","hs":"#4b433d","hl":"#9b887c"},{"n":"Default","d":1,"bg":"#1c3c7c","surface":"#2c4985","ink":"#fcfcfc","muted":"#a2afc9","line":"#496296","hero":"#e4e4ec","hi":"#0a0a0a","hs":"#565659","hl":"#b4b4ba"},{"n":"Donatello","d":1,"bg":"#d46c1c","surface":"#c5651a","ink":"#040404","muted":"#572e0e","line":"#aa5717","hero":"#ace46c","hi":"#0a0a0a","hs":"#43562c","hl":"#88b456"},{"n":"Dymunds","d":1,"bg":"#847484","surface":"#7b6c7b","ink":"#040404","muted":"#373137","line":"#6a5e6a","hero":"#fcdcc4","hi":"#0a0a0a","hs":"#5f544b","hl":"#c7ae9b"},{"n":"Emerald City","d":1,"bg":"#045454","surface":"#156060","ink":"#fcfcfc","muted":"#99b9b9","line":"#367676","hero":"#04fcfc","hi":"#0a0a0a","hs":"#085f5f","hl":"#05c7c7"},{"n":"Fort Knox","d":1,"bg":"#747444","surface":"#7e7e4f","ink":"#fcfcdc","muted":"#c6c69f","line":"#8f8f62","hero":"#bcbc74","hi":"#0a0a0a","hs":"#48482f","hl":"#95955d"},{"n":"Gold Rush","d":1,"bg":"#3c2c14","surface":"#493b1f","ink":"#fcfcb4","muted":"#afa974","line":"#625634","hero":"#fce474","hi":"#0a0a0a","hs":"#5f562f","hl":"#c7b45d"},{"n":"Good Ol' Winamp","d":1,"bg":"#040404","surface":"#041504","ink":"#04fc04","muted":"#049904","line":"#043604","hero":"#444464","hi":"#ffffff","hs":"#bebec9","hl":"#6d6d86"},{"n":"Grapefruit","d":1,"bg":"#643464","surface":"#6f416c","ink":"#fcf4d4","muted":"#bfa7a7","line":"#825a7a","hero":"#fcdc84","hi":"#0a0a0a","hs":"#5f5435","hl":"#c7ae69"},{"n":"Grapes","d":1,"bg":"#040404","surface":"#131015","ink":"#dcb4fc","muted":"#866e99","line":"#2f2736","hero":"#a464dc","hi":"#0a0a0a","hs":"#402a54","hl":"#8250ae"},{"n":"HaXb0x","d":0,"bg":"#74bc24","surface":"#6eb124","ink":"#242424","muted":"#446124","line":"#649e24","hero":"#343434","hi":"#ffffff","hs":"#b8b8b8","hl":"#616161"},{"n":"Halloween","d":0,"bg":"#fcac04","surface":"#eda206","ink":"#242424","muted":"#7a5a17","line":"#d1910a","hero":"#fcc404","hi":"#0a0a0a","hs":"#5f4b08","hl":"#c79b05"},{"n":"Jeans","d":1,"bg":"#4c1434","surface":"#562442","ink":"#dcf4fc","muted":"#a29aac","line":"#69415c","hero":"#3c4c6c","hi":"#ffffff","hs":"#bbc0cc","hl":"#67738c"},{"n":"Love Machine","d":1,"bg":"#bc2464","surface":"#c0336f","ink":"#fcfcfc","muted":"#e2a6bf","line":"#c94f82","hero":"#f40484","hi":"#0a0a0a","hs":"#5c0835","hl":"#c10569"},{"n":"MonoDark","d":1,"bg":"#040404","surface":"#151515","ink":"#fcfcfc","muted":"#999999","line":"#363636","hero":"#343434","hi":"#ffffff","hs":"#b8b8b8","hl":"#616161"},{"n":"MonoLite","d":1,"bg":"#5c5c5c","surface":"#676767","ink":"#fcfcfc","muted":"#bcbcbc","line":"#7c7c7c","hero":"#dcdcdc","hi":"#0a0a0a","hs":"#545454","hl":"#aeaeae"},{"n":"NightVision","d":1,"bg":"#148c9c","surface":"#2494a3","ink":"#ffffff","muted":"#a1d1d7","line":"#43a3b0","hero":"#343434","hi":"#ffffff","hs":"#b8b8b8","hl":"#616161"},{"n":"Peachy","d":1,"bg":"#8c543c","surface":"#946049","ink":"#fcfcfc","muted":"#cfb9af","line":"#a27662","hero":"#fcc48c","hi":"#0a0a0a","hs":"#5f4b38","hl":"#c79b6f"},{"n":"Popcorn","d":0,"bg":"#f4dcb4","surface":"#e9cea8","ink":"#5c1404","muted":"#99644a","line":"#d6b491","hero":"#ece4d4","hi":"#0a0a0a","hs":"#595651","hl":"#bab4a8"},{"n":"Powerpuff!","d":1,"bg":"#4c74bc","surface":"#597ec1","ink":"#ffffff","muted":"#b7c7e4","line":"#7090c9","hero":"#2cacfc","hi":"#0a0a0a","hs":"#16435f","hl":"#2588c7"},{"n":"Qwayke","d":1,"bg":"#2c1c04","surface":"#3b2c16","ink":"#ffffff","muted":"#aba49b","line":"#564936","hero":"#442404","hi":"#ffffff","hs":"#beb2a7","hl":"#6d543b"},{"n":"Rain Forest","d":1,"bg":"#042404","surface":"#143314","ink":"#ecfcec","muted":"#8fa68f","line":"#324f32","hero":"#04a41c","hi":"#0a0a0a","hs":"#084010","hl":"#058218"},{"n":"Raspberry Club","d":0,"bg":"#dc9c24","surface":"#d49225","ink":"#6c0c34","muted":"#99462e","line":"#c67f27","hero":"#9c144c","hi":"#ffffff","hs":"#dcadc0","hl":"#b24873"},{"n":"Rosemary","d":1,"bg":"#8c8484","surface":"#948d8d","ink":"#ffffff","muted":"#d1cece","line":"#a39d9d","hero":"#fcd4d4","hi":"#0a0a0a","hs":"#5f5151","hl":"#c7a8a8"},{"n":"Sunflower","d":0,"bg":"#fcbc54","surface":"#f1b04e","ink":"#5c1404","muted":"#9c5724","line":"#dc9a44","hero":"#fcdc74","hi":"#0a0a0a","hs":"#5f542f","hl":"#c7ae5d"},{"n":"Toxic","d":1,"bg":"#3c4404","surface":"#485113","ink":"#e4fcd4","muted":"#a1b281","line":"#5e692e","hero":"#6c7c04","hi":"#ffffff","hs":"#ccd1a7","hl":"#8c993b"},{"n":"Uranium","d":1,"bg":"#746c74","surface":"#7e767e","ink":"#ffffff","muted":"#c7c4c7","line":"#908990","hero":"#cceccc","hi":"#0a0a0a","hs":"#4e594e","hl":"#a1baa1"},{"n":"Varsity","d":1,"bg":"#646454","surface":"#6f6f5e","ink":"#fcfcdc","muted":"#bfbfa6","line":"#82826f","hero":"#6c0c14","hi":"#ffffff","hs":"#ccaaad","hl":"#8c4148"},{"n":"Classic","d":1,"bg":"#040404","surface":"#041504","ink":"#04fc04","muted":"#049904","line":"#043604","hero":"#343454","hi":"#ffffff","hs":"#b8b8c3","hl":"#61617a"},{"n":"Old Blue","d":1,"bg":"#041c1c","surface":"#072728","ink":"#2cb4cc","muted":"#1c7786","line":"#0c3a3f","hero":"#041c1c","hi":"#ffffff","hs":"#a7b0b0","hl":"#3b4e4e"},{"n":"Metal Silver","d":1,"bg":"#040404","surface":"#161616","ink":"#ffffff","muted":"#9b9b9b","line":"#363636","hero":"#cccccc","hi":"#0a0a0a","hs":"#4e4e4e","hl":"#a1a1a1"},{"n":"Cream Soft","d":0,"bg":"#dcdccc","surface":"#cecebf","ink":"#141414","muted":"#64645e","line":"#b4b4a7","hero":"#9c9ca4","hi":"#0a0a0a","hs":"#3d3d40","hl":"#7c7c82"},{"n":"Pretty Peach","d":0,"bg":"#fcfcfc","surface":"#ececec","ink":"#141414","muted":"#717171","line":"#cecece","hero":"#fcb42c","hi":"#0a0a0a","hs":"#5f4616","hl":"#c78f25"},{"n":"Midnight Amp","d":0,"bg":"#8c9cac","surface":"#8491a1","ink":"#14040c","muted":"#44414c","line":"#747e8c","hero":"#8c9cac","hi":"#0a0a0a","hs":"#383d43","hl":"#6f7c88"},{"n":"Stainless","d":1,"bg":"#948434","surface":"#9b8d42","ink":"#ffffff","muted":"#d4ceae","line":"#a99d5d","hero":"#948434","hi":"#0a0a0a","hs":"#3a3519","hl":"#76692b"},{"n":"Windows XP","d":0,"bg":"#c4dcfc","surface":"#b8ceec","ink":"#141414","muted":"#5a6471","line":"#a1b4ce","hero":"#5c74c4","hi":"#0a0a0a","hs":"#272f4b","hl":"#4a5d9b"},{"n":"AmpBoy","d":0,"bg":"#d4d4d4","surface":"#c5c5c5","ink":"#040404","muted":"#575757","line":"#aaaaaa","hero":"#d4d4d4","hi":"#0a0a0a","hs":"#515151","hl":"#a8a8a8"},{"n":"DeviantAmp","d":0,"bg":"#94a494","surface":"#9baa9b","ink":"#ffffff","muted":"#d4dbd4","line":"#a9b6a9","hero":"#94a494","hi":"#0a0a0a","hs":"#3a403a","hl":"#768276"},{"n":"CowAmp","d":0,"bg":"#bcc4a4","surface":"#afb799","ink":"#040404","muted":"#4e5144","line":"#979e84","hero":"#bcc4a4","hi":"#0a0a0a","hs":"#484b40","hl":"#959b82"},{"n":"DigisTalk","d":1,"bg":"#2c6c44","surface":"#3b7651","ink":"#ffffff","muted":"#abc4b4","line":"#568969","hero":"#5c8c44","hi":"#0a0a0a","hs":"#27381e","hl":"#4a6f37"},{"n":"GlowSoft","d":0,"bg":"#8c9cac","surface":"#8491a1","ink":"#14040c","muted":"#44414c","line":"#747e8c","hero":"#8c9cac","hi":"#0a0a0a","hs":"#383d43","hl":"#6f7c88"}];
+const DEFAULT_THEME = "Bawaan"; /* ganti dengan nama tema di atas bila ingin tema awal berbeda untuk semua anggota */
+const SEM = {
+  l:{lunas:"#17703f","lunas-bg":"#dcf2e4",kurang:"#8f5200","kurang-bg":"#fcebc8",belum:"#4d5f54","belum-bg":"#e6ece8",bethok:"#a4231b","bethok-bg":"#fbe4e1","on-bethok":"#ffffff",focus:"#0b63c8"},
+  d:{lunas:"#62d494","lunas-bg":"#143a26",kurang:"#f1b650","kurang-bg":"#3b2c0d",belum:"#a1b2a8","belum-bg":"#1d2b24",bethok:"#ff918a","bethok-bg":"#3a1b19","on-bethok":"#2a0f0d",focus:"#6cb0ff"}
+};
 const UPDATED = "2026-12-12";
 const TARGET = 300000;
 const PERIODS = [
@@ -776,9 +809,45 @@ function renderAll() {
   $("updated").textContent = "Data diperbarui " + tgl(UPDATED);
 }
 
+/* ============ tema ============ */
+const TKEYS = ["bg","surface","ink","muted","line","hero","hero-ink","hero-soft","hero-line"];
+function applyTheme(name) {
+  const st = document.documentElement.style;
+  [...TKEYS, ...Object.keys(SEM.l)].forEach(k => st.removeProperty("--" + k));
+  st.removeProperty("color-scheme");
+  const t = THEMES.find(x => x.n === name);
+  if (t) {
+    const v = { bg:t.bg, surface:t.surface, ink:t.ink, muted:t.muted, line:t.line, hero:t.hero, "hero-ink":t.hi, "hero-soft":t.hs, "hero-line":t.hl };
+    Object.entries(v).forEach(([k, val]) => st.setProperty("--" + k, val));
+    Object.entries(t.d ? SEM.d : SEM.l).forEach(([k, val]) => st.setProperty("--" + k, val));
+    st.setProperty("color-scheme", t.d ? "dark" : "light");
+  }
+  state.theme = t ? name : "Bawaan";
+  $("themename").textContent = state.theme === "Bawaan" ? "Tema" : state.theme;
+}
+function renderSwatches() {
+  const base = `<button type="button" class="sw" data-t="Bawaan" aria-pressed="${state.theme === "Bawaan"}"><span class="a" style="background:#0f3d2a;color:#ecf6ef">Bawaan</span><span class="b" style="background:#f0f5f1;color:#10241a">Ikut mode HP</span></button>`;
+  $("swatches").innerHTML = base + THEMES.map(t =>
+    `<button type="button" class="sw" data-t="${esc(t.n)}" aria-pressed="${state.theme === t.n}"><span class="a" style="background:${t.hero};color:${t.hi}">${esc(t.n)}</span><span class="b" style="background:${t.bg};color:${t.ink}"><em>Ibu Siti</em> <span style="color:${t.muted}">Lunas</span></span></button>`).join("");
+}
+function openSheet(open) {
+  $("sheet").hidden = !open;
+  $("themebtn").setAttribute("aria-expanded", String(open));
+  if (open) { renderSwatches(); const p = $("swatches").querySelector('[aria-pressed="true"]'); if (p) p.scrollIntoView({block:"center"}); $("sheetclose").focus(); }
+  else $("themebtn").focus();
+}
+
 /* ============ events ============ */
 document.addEventListener("click", e => {
+  if (e.target === $("sheet")) { openSheet(false); return; }
   const t = e.target.closest("button"); if (!t) return;
+  if (t.id === "themebtn") { openSheet(true); return; }
+  if (t.id === "sheetclose") { openSheet(false); return; }
+  if (t.dataset.t) {
+    applyTheme(t.dataset.t);
+    try { localStorage.setItem("aq-theme", state.theme); } catch(err) {}
+    renderSwatches(); return;
+  }
   if (t.dataset.p) {
     state.period = Number(t.dataset.p);
     try { localStorage.setItem("aq-period", String(state.period)); } catch(err) {}
@@ -795,7 +864,11 @@ document.addEventListener("click", e => {
   }
 });
 $("q").addEventListener("input", e => { state.q = e.target.value; renderTabs(); renderSummary(); renderList(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) openSheet(false); });
 window.addEventListener("hashchange", () => { fromHash(); renderAll(); });
+let savedTheme = DEFAULT_THEME;
+try { savedTheme = localStorage.getItem("aq-theme") || DEFAULT_THEME; } catch(e) {}
+applyTheme(savedTheme);
 renderAll();
 </script>
 
