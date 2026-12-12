@@ -88,6 +88,20 @@ button,input{font:inherit;color:inherit}
 .sw .dots i{display:block;width:16px;height:8px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.5)}
 
 .caption{background:var(--hero);color:var(--hero-soft);text-align:center;font-size:11.5px;line-height:1.4;padding-block:10px 0}
+/* kas belum terpakai */
+.kasrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding-top:2px;margin-bottom:8px;text-align:right}
+.kasrow .kl{font-size:10.5px;line-height:1.2;color:var(--hero-soft)}
+.kasrow .ka{display:block;font-size:17px;line-height:1.2;font-weight:800;color:var(--hero-ink);letter-spacing:-.01em}
+.kasbtn{flex:none;border:1px solid var(--hero-line);background:transparent;color:var(--hero-ink);border-radius:999px;padding:6px 14px;min-height:40px;font-size:13px;font-weight:700;cursor:pointer}
+.kaspanel{max-height:86%}
+.kasbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.kastotal{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 14px;border-radius:12px;background:var(--lunas-bg);color:var(--lunas);font-weight:800;margin-bottom:6px}
+.kastotal strong{font-size:20px}
+.kasg{margin:16px 0 6px;display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kasm{padding:10px 0;border-top:1px dashed var(--line);font-size:14px}
+.kasm .t{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.kasm .d{margin-top:2px;font-size:12.5px;color:var(--muted);display:grid;gap:1px}
+.kasnote{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
 /* tabs */
 .tabsbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hero);padding-block:16px 18px}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -201,7 +215,9 @@ button,input{font:inherit;color:inherit}
 </head>
 <body>
 
-<div class="caption"><div class="wrap">Arisan Qurban Musholla Mamba'ul Huda &amp; Jl. Sidomulyo<br>Gaprang, Kanigoro, Blitar.</div></div>
+<div class="caption"><div class="wrap">
+  <div class="kasrow"><div><span class="kl">Kas belum terpakai</span><span class="ka num" id="kasamt">Rp 0</span></div><button type="button" class="kasbtn" id="kasbtn">Detail</button></div>
+  Arisan Qurban Musholla Mamba'ul Huda &amp; Jl. Sidomulyo<br>Gaprang, Kanigoro, Blitar.</div></div>
 
 <div class="tabsbar">
   <div class="wrap">
@@ -221,6 +237,13 @@ button,input{font:inherit;color:inherit}
 
   <p class="updated" id="updated"></p>
 </main>
+
+<div class="sheet" id="kassheet" hidden>
+  <div class="panel kaspanel" role="dialog" aria-modal="true" aria-labelledby="kastitle">
+    <header><h2 id="kastitle">Rincian kas belum terpakai</h2><button type="button" id="kasclose">Tutup</button></header>
+    <div class="kasbody" id="kasbody"></div>
+  </div>
+</div>
 
 <div class="sheet" id="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheettitle">
@@ -739,6 +762,49 @@ function groupStats(g, P) {
   };
 }
 
+/* ============ kas belum terpakai ============
+   Uang yang sudah masuk tetapi melebihi kewajiban periode berjalan (PERIODS[0]):
+   - dilunasi di muka untuk periode setelah periode berjalan (prepaidUntil)
+   - pembayaran yang tercatat pada periode setelah periode berjalan
+   - kelebihan bayar pada periode berjalan */
+const CURRENT = PERIODS[0].y;
+function kasMember(m) {
+  const items = [];
+  if (m.prepaidUntil && m.prepaidUntil > CURRENT) {
+    const n = m.prepaidUntil - CURRENT;
+    items.push({ txt: `Dilunasi di muka ${CURRENT + 1}H${n > 1 ? "–" + m.prepaidUntil + "H" : ""} (${n} periode × ${rp(TARGET)})`, amt: n * TARGET });
+  }
+  Object.keys(m.pay || {}).forEach(k => {
+    const y = Number(k), sum = m.pay[k].reduce((a, x) => a + x[1], 0);
+    if (m.prepaidUntil && m.prepaidUntil >= y) return;
+    if (y > CURRENT && sum > 0) items.push({ txt: `Pembayaran periode ${y}H (di muka)`, amt: sum });
+    else if (y === CURRENT && sum > TARGET) items.push({ txt: `Kelebihan bayar periode ${y}H`, amt: sum - TARGET });
+  });
+  return { items, total: items.reduce((a, i) => a + i.amt, 0) };
+}
+function kasAll() {
+  const groups = DATA.map(g => {
+    const members = g.members.map(m => ({ m, ...kasMember(m) })).filter(x => x.total > 0);
+    return { g, members, total: members.reduce((a, x) => a + x.total, 0) };
+  });
+  return { groups, total: groups.reduce((a, x) => a + x.total, 0) };
+}
+function renderKas() {
+  const k = kasAll();
+  $("kasamt").textContent = rp(k.total);
+  const body = k.groups.filter(x => x.members.length).map(x =>
+    `<div class="kasg"><span>Kelompok ${x.g.id}</span><span class="num">${rp(x.total)}</span></div>` +
+    x.members.map(r => `<div class="kasm"><div class="t"><span>${esc(r.m.name)}</span><span class="num">${rp(r.total)}</span></div><div class="d">${r.items.map(i => `<span>${esc(i.txt)}${r.items.length > 1 ? " · " + rp(i.amt) : ""}</span>`).join("")}</div></div>`).join("")
+  ).join("");
+  $("kasbody").innerHTML = `<div class="kastotal"><span>Total kas belum terpakai</span><strong class="num">${rp(k.total)}</strong></div>` +
+    (body || `<p class="kasnote">Belum ada uang di muka.</p>`) +
+    `<p class="kasnote">Dihitung dari uang yang sudah masuk dikurangi kewajiban periode berjalan (${CURRENT}H / ${MASEHI[CURRENT]}). Sisanya adalah pembayaran di muka untuk periode berikutnya.</p>`;
+}
+function openKas(open) {
+  $("kassheet").hidden = !open;
+  if (open) { renderKas(); $("kasclose").focus(); }
+}
+
 /* ============ render ============ */
 function renderMast() {}
 function renderTabs() {
@@ -823,7 +889,7 @@ function renderList() {
   }).join("");
 }
 function renderAll() {
-  renderMast(); renderTabs(); renderSummary(); renderFilters(); renderList();
+  renderKas(); renderMast(); renderTabs(); renderSummary(); renderFilters(); renderList();
   $("updated").textContent = "Data diperbarui " + tgl(UPDATED);
 }
 
@@ -856,7 +922,10 @@ function openSheet(open) {
 /* ============ events ============ */
 document.addEventListener("click", e => {
   if (e.target === $("sheet")) { openSheet(false); return; }
+  if (e.target === $("kassheet")) { openKas(false); return; }
   const t = e.target.closest("button"); if (!t) return;
+  if (t.id === "kasbtn") { openKas(true); return; }
+  if (t.id === "kasclose") { openKas(false); return; }
   if (t.id === "themebtn") { openSheet(true); return; }
   if (t.id === "sheetclose") { openSheet(false); return; }
   if (t.dataset.t) {
@@ -879,7 +948,7 @@ document.addEventListener("click", e => {
     renderList();
   }
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) openSheet(false); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("sheet").hidden) openSheet(false); if (!$("kassheet").hidden) openKas(false); });
 window.addEventListener("hashchange", () => { fromHash(); renderAll(); });
 let savedTheme = DEFAULT_THEME;
 try { savedTheme = localStorage.getItem("aq-theme") || DEFAULT_THEME; } catch(e) {}
