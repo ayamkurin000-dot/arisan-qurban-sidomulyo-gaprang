@@ -195,7 +195,6 @@ button,input{font:inherit;color:inherit}
   <section class="summary" id="summary" aria-live="polite"></section>
 
   <div class="tools">
-    <input class="search" id="q" type="search" placeholder="Cari nama anggota di semua kelompok" autocomplete="off" aria-label="Cari nama anggota">
     <div class="filters" id="filters" role="group" aria-label="Saring daftar"></div>
   </div>
 
@@ -744,11 +743,12 @@ function renderSummary() {
   el.innerHTML = `<p class="pklbl">Periode (Hijriah / Masehi)</p><div class="pkrow" role="group" aria-label="Pilih periode">${pk}</div><p class="terkumpul">Terkumpul <b>${rpd(s.total)}</b> dari Rp. ${jt}jt.</p>`;
 }
 function renderFilters() {
-  const f = [["semua","Semua"],["belum","Belum lunas"],["sudah","Sudah qurban"],["pool","Belum qurban"]];
+  const f = [["semua","Semua"],["belum","Belum lunas"],["lunas","Sudah lunas"],["sudah","Sudah qurban"],["pool","Belum qurban"]];
   $("filters").innerHTML = f.map(([k, t]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${state.filter === k}">${t}</button>`).join("");
 }
 function matchFilter(r) {
   if (state.filter === "belum") return r.status !== "lunas";
+  if (state.filter === "lunas") return r.status === "lunas";
   if (state.filter === "sudah") return r.sudah;
   if (state.filter === "pool") return !r.sudah;
   return true;
@@ -851,7 +851,7 @@ document.addEventListener("click", e => {
     try { localStorage.setItem("aq-period", String(state.period)); } catch(err) {}
     renderAll();
   } else if (t.dataset.g) {
-    state.group = Number(t.dataset.g); state.q = ""; $("q").value = "";
+    state.group = Number(t.dataset.g); state.q = "";
     if (location.hash !== "#kelompok-" + state.group) location.hash = "kelompok-" + state.group;
     renderAll();
   } else if (t.dataset.f) {
@@ -861,7 +861,6 @@ document.addEventListener("click", e => {
     renderList();
   }
 });
-$("q").addEventListener("input", e => { state.q = e.target.value; renderTabs(); renderSummary(); renderList(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) openSheet(false); });
 window.addEventListener("hashchange", () => { fromHash(); renderAll(); });
 let savedTheme = DEFAULT_THEME;
