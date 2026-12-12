@@ -97,6 +97,10 @@ button,input{font:inherit;color:inherit}
 .kasbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .kastotal{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 14px;border-radius:12px;background:var(--lunas-bg);color:var(--lunas);font-weight:800;margin-bottom:6px}
 .kastotal strong{font-size:20px}
+.kassum{display:grid;gap:4px;padding:6px 2px 0;font-size:13.5px}
+.kassum div{display:flex;justify-content:space-between;gap:12px}
+.kassum small{color:var(--muted);font-size:11.5px}
+.kassum div span:last-child{font-weight:700}
 .kasg{margin:16px 0 6px;display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .kasm{padding:10px 0;border-top:1px dashed var(--line);font-size:14px}
 .kasm .t{display:flex;justify-content:space-between;gap:12px;font-weight:700}
@@ -216,7 +220,7 @@ button,input{font:inherit;color:inherit}
 <body>
 
 <div class="caption"><div class="wrap">
-  <div class="kasrow"><div><span class="kl">Kas belum terpakai</span><span class="ka num" id="kasamt">Rp 0</span></div><button type="button" class="kasbtn" id="kasbtn">Detail</button></div>
+  <div class="kasrow"><div><span class="kl" id="kaslbl">Kas belum terpakai</span><span class="ka num" id="kasamt">Rp 0</span></div><button type="button" class="kasbtn" id="kasbtn">Detail</button></div>
   Arisan Qurban Musholla Mamba'ul Huda &amp; Jl. Sidomulyo<br>Gaprang, Kanigoro, Blitar.</div></div>
 
 <div class="tabsbar">
@@ -710,6 +714,8 @@ const THEMES = [{"n":"Amethyst","d":1,"bg":"#4c1c54","surface":"#582c60","ink":"
 const DEFAULT_THEME = "Bawaan"; /* ganti dengan nama tema di atas bila ingin tema awal berbeda untuk semua anggota */
 const UPDATED = "2026-12-12";
 const TARGET = 300000;
+const SALDO_OPERASIONAL = 3745000;
+const SALDO_OPERASIONAL_KET = "per Juni 2026 (1447H)"; /* sisa saldo operasional (Rp) dari sheet KAS; ubah angka ini saat ada perubahan. Bila 0, baris tidak ditampilkan */
 const PERIODS = [
   {y:1448, tgl:"Mei 2027", label:"Periode berjalan"},
   {y:1449, tgl:"Mei 2028", label:"Mendatang"},
@@ -790,13 +796,17 @@ function kasAll() {
   return { groups, total: groups.reduce((a, x) => a + x.total, 0) };
 }
 function renderKas() {
-  const k = kasAll();
-  $("kasamt").textContent = rp(k.total);
+  const k = kasAll(), op = SALDO_OPERASIONAL, grand = k.total + op;
+  $("kasamt").textContent = rp(grand);
+  $("kaslbl").textContent = op > 0 ? "Total kas" : "Kas belum terpakai";
   const body = k.groups.filter(x => x.members.length).map(x =>
     `<div class="kasg"><span>Kelompok ${x.g.id}</span><span class="num">${rp(x.total)}</span></div>` +
     x.members.map(r => `<div class="kasm"><div class="t"><span>${esc(r.m.name)}</span><span class="num">${rp(r.total)}</span></div><div class="d">${r.items.map(i => `<span>${esc(i.txt)}${r.items.length > 1 ? " · " + rp(i.amt) : ""}</span>`).join("")}</div></div>`).join("")
   ).join("");
-  $("kasbody").innerHTML = `<div class="kastotal"><span>Total kas belum terpakai</span><strong class="num">${rp(k.total)}</strong></div>` +
+  const sum = op > 0
+    ? `<div class="kassum"><div><span>Iuran di muka (belum terpakai)</span><span class="num">${rp(k.total)}</span></div><div><span>Saldo operasional <small>${SALDO_OPERASIONAL_KET}</small></span><span class="num">${rp(op)}</span></div></div>`
+    : "";
+  $("kasbody").innerHTML = `<div class="kastotal"><span>${op > 0 ? "Total kas" : "Total kas belum terpakai"}</span><strong class="num">${rp(grand)}</strong></div>` + sum +
     (body || `<p class="kasnote">Belum ada uang di muka.</p>`) +
     `<p class="kasnote">Dihitung dari uang yang sudah masuk dikurangi kewajiban periode berjalan (${CURRENT}H / ${MASEHI[CURRENT]}). Sisanya adalah pembayaran di muka untuk periode berikutnya.</p>`;
 }
