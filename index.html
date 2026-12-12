@@ -171,14 +171,6 @@ button,input{font:inherit;color:inherit}
 
 </head>
 <body>
-<header class="mast">
-  <div class="wrap">
-    <div class="top"><div class="eyebrow">Arisan Qurban</div><button type="button" class="themebtn" id="themebtn" aria-haspopup="dialog" aria-expanded="false"><i></i><span id="themename">Tema</span></button></div>
-    <h1>Musholla Mamba'ul Huda &amp; Jl. Sidomulyo</h1>
-    <p class="where">Gaprang, Kanigoro, Blitar</p>
-    <div class="periods" id="periods" role="group" aria-label="Pilih periode"></div>
-  </div>
-</header>
 
 <div class="caption"><div class="wrap">Arisan Qurban Musholla Mamba'ul Huda &amp; Jl. Sidomulyo<br>Gaprang, Kanigoro, Blitar.</div></div>
 
@@ -706,12 +698,7 @@ function groupStats(g, P) {
 }
 
 /* ============ render ============ */
-function renderMast() {
-  $("periods").className = "periods" + (PERIODS.length === 1 ? " single" : "");
-  $("periods").innerHTML = PERIODS.map(p => PERIODS.length === 1
-    ? `<div class="cur"><b>Periode ${p.y}H</b><span>${esc(p.tgl)} · ${p.label}</span></div>`
-    : `<button type="button" data-p="${p.y}" aria-pressed="${p.y === state.period}"><b>${p.y}H</b><span>${esc(p.tgl)} · ${p.label}</span></button>`).join("");
-}
+function renderMast() {}
 function renderTabs() {
   $("tabs").innerHTML = DATA.map(g => {
     return `<button type="button" class="tab" role="tab" data-g="${g.id}" aria-selected="${g.id === state.group && !state.q}">Kel. ${g.id}</button>`;
@@ -830,7 +817,6 @@ function applyTheme(name) {
     st.setProperty("color-scheme", t.d ? "dark" : "light");
   }
   state.theme = t ? name : "Bawaan";
-  $("themename").textContent = state.theme === "Bawaan" ? "Tema" : state.theme;
 }
 function renderSwatches() {
   const base = `<button type="button" class="sw" data-t="Bawaan" aria-pressed="${state.theme === "Bawaan"}"><span class="a" style="background:#0f3d2a;color:#ecf6ef">Bawaan</span><span class="b" style="background:#f0f5f1;color:#10241a">Ikut mode HP</span></button>`;
@@ -839,9 +825,7 @@ function renderSwatches() {
 }
 function openSheet(open) {
   $("sheet").hidden = !open;
-  $("themebtn").setAttribute("aria-expanded", String(open));
   if (open) { renderSwatches(); const p = $("swatches").querySelector('[aria-pressed="true"]'); if (p) p.scrollIntoView({block:"center"}); $("sheetclose").focus(); }
-  else $("themebtn").focus();
 }
 
 /* ============ events ============ */
