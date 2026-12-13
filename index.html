@@ -248,6 +248,10 @@ button,input{font:inherit;color:inherit}
 /* cetak / simpan PDF rincian kas */
 .kasaksi{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .kascetak{width:100%;min-height:48px;border:0;border-radius:12px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;text-shadow:0 1px 1px rgba(0,0,0,.4);background:linear-gradient(180deg,#f8463a,#d3160a 55%,#a80a02);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 0 #6e0500,0 6px 10px rgba(0,0,0,.3);margin-bottom:4px}
+.kaslanjut{width:100%;min-height:48px;border:0;border-radius:12px;font-size:15px;font-weight:800;letter-spacing:.06em;color:#fff;cursor:pointer;text-shadow:0 1px 1px rgba(0,0,0,.4);background:linear-gradient(180deg,#5aa6ff,#1f6fe0 55%,#144fb0);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 0 #0b2f70,0 6px 10px rgba(0,0,0,.3);margin-bottom:10px}
+.kaslanjut:active{transform:translateY(3px);box-shadow:0 1px 0 #0b2f70}
+.kaslanjut[hidden]{display:none}
+#pinsheet{z-index:40}
 .kascetak:active{transform:translateY(3px);box-shadow:0 1px 0 #6e0500}
 .cetakjudul{display:none}
 @media print{
@@ -331,7 +335,7 @@ button,input{font:inherit;color:inherit}
 
 <div class="sheet pinsheet" id="pinsheet" hidden>
   <div class="pinbox" role="dialog" aria-modal="true" aria-labelledby="pintitle">
-    <h2 id="pintitle">Masukkan kode kas</h2>
+    <h2 id="pintitle">Masukkan kode Kas Lanjut</h2>
     <input id="pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-describedby="pinpesan">
     <p id="pinpesan" aria-live="polite"></p>
     <button type="button" id="pinbatal">Batal</button>
@@ -342,7 +346,7 @@ button,input{font:inherit;color:inherit}
   <div class="panel kaspanel" role="dialog" aria-modal="true" aria-labelledby="kastitle">
     <header><h2 id="kastitle">Rincian Uang Kas</h2><button type="button" id="kasclose">Tutup</button></header>
     <div class="kasbody" id="kasbody"></div>
-    <div class="kasaksi"><button type="button" class="kascetak" id="kascetak">🖨 Cetak / Simpan PDF</button></div>
+    <div class="kasaksi"><button type="button" class="kaslanjut" id="kaslanjut">KAS LANJUT</button><button type="button" class="kascetak" id="kascetak">🖨 Cetak / Simpan PDF</button></div>
   </div>
 </div>
 
@@ -909,8 +913,10 @@ function kasAll() {
   });
   return { groups, total: groups.reduce((a, x) => a + x.total, 0) };
 }
-function renderKas() {
-  const k = kasAll(), op = SALDO_OPERASIONAL, grand = k.total + op;
+let kasMode = "kas";
+function renderKas(mode) {
+  mode = kasMode = mode || kasMode;
+  const k = kasAll(), op = SALDO_OPERASIONAL;
   const num = v => v < 0 ? "(" + (-v).toLocaleString("id-ID") + ")" : v.toLocaleString("id-ID");
   const acc = v => `<span class="acc"><span>Rp</span><span>${num(v)}</span></span>`;
   const row = (cls, label, v) => `<div class="kr ${cls}"><div class="l">${label}</div>${acc(v)}</div>`;
@@ -925,22 +931,29 @@ function renderKas() {
     x.members.map((r, n) => row("km", `<b>${n + 1}. ${esc(r.m.name)}</b>${r.items.map(i => `<small>${esc(i.txt)}${r.items.length > 1 ? " = " + rp(i.amt) : ""}</small>`).join("")}`, r.total)).join("") +
     row("sub", `Jumlah Kelompok ${x.g.id}`, x.total)
   ).join("");
-  $("kasbody").innerHTML =
-    `<div class="cetakjudul">Arisan Qurban Musholla Mamba'ul Huda &amp; Jl. Sidomulyo<br>Gaprang, Kanigoro, Blitar<br><i>Dicetak ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</i></div>` +
-    `<div class="kasutama"><span>Jumlah uang kas</span><strong class="num">${rp(grand)}</strong></div>` +
-    `<div class="kasbox solo">` +
-    row("km", "<b>① Sisa uang kegiatan qurban</b><small>Saldo operasional " + SALDO_OPERASIONAL_KET + "</small>", op) +
-    row("km", "<b>② Titipan iuran dibayar di muka</b><small>Untuk periode yang akan datang</small>", k.total) +
-    row("grand", "TOTAL ① + ②", grand) + `</div>` +
-    head("① Sisa uang kegiatan qurban") + `<div class="kasbox">` +
+  const cetakjudul = `<div class="cetakjudul">Arisan Qurban Musholla Mamba'ul Huda &amp; Jl. Sidomulyo<br>Gaprang, Kanigoro, Blitar<br><i>Dicetak ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</i></div>`;
+  const riwayat = head("Sisa kas tahun-tahun sebelumnya") + `<div class="kasbox">` +
+    KAS_RIWAYAT.map(([t, v]) => row("km", `<b>${t}</b>`, v)).join("") + `</div>`;
+  if (mode === "lanjut") {
+    $("kastitle").textContent = "Kas Lanjut";
+    $("kaslanjut").hidden = true;
+    $("kasbody").innerHTML = cetakjudul +
+      `<div class="kasutama"><span>Iuran dibayar di muka</span><strong class="num">${rp(k.total)}</strong></div>` +
+      head("Siapa yang sudah bayar di muka") + `<div class="kasbox">` +
+      (muka ? muka + row("grand", "JUMLAH", k.total) : `<div class="kr">Belum ada uang di muka.</div>`) + `</div>` +
+      `<p class="kasnote">Uang ini titipan untuk periode yang akan datang dan belum dijumlahkan dengan saldo kas.</p>`;
+    return;
+  }
+  $("kastitle").textContent = "Rincian Uang Kas";
+  $("kaslanjut").hidden = false;
+  $("kasbody").innerHTML = cetakjudul +
+    `<div class="kasutama"><span>Jumlah uang kas</span><strong class="num">${rp(op)}</strong><span>${SALDO_OPERASIONAL_KET}</span></div>` +
+    head("Sisa uang kegiatan qurban").replace("kashead", "kashead first") + `<div class="kasbox">` +
     row("km", "<b>Sisa tahun lalu</b><small>Saldo akhir 1446H</small>", KAS_AWAL) +
     lipat("➕ Uang masuk", masuk, daftar(KAS_MASUK)) +
     lipat("➖ Uang keluar", keluar, daftar(KAS_KELUAR)) +
     row("grand", "SISA SEKARANG", op) + `</div>` +
-    head("② Siapa yang sudah bayar di muka") + `<div class="kasbox">` +
-    (muka ? muka + row("grand", "JUMLAH ②", k.total) : `<div class="kr">Belum ada uang di muka.</div>`) + `</div>` +
-    head("Sisa kas tahun-tahun sebelumnya") + `<div class="kasbox">` +
-    KAS_RIWAYAT.map(([t, v]) => row("km", `<b>${t}</b>`, v)).join("") + `</div>`;
+    riwayat;
 }
 const JUDUL_HALAMAN = document.title;
 function siapkanCetak() {
@@ -960,16 +973,16 @@ function openPin(open) {
 }
 $("pin").addEventListener("input", () => {
   const v = $("pin").value;
-  if (v === KODE_KAS) { $("pin").blur(); openPin(false); openKas(true); return; }
+  if (v === KODE_KAS) { $("pin").blur(); openPin(false); openKas(true, "lanjut"); return; }
   $("pinpesan").textContent = v.length >= KODE_KAS.length ? "Kode salah, coba lagi." : "";
   if (v.length >= KODE_KAS.length) $("pin").value = "";
 });
 $("pinbatal").addEventListener("click", () => openPin(false));
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pinsheet").hidden) openPin(false); });
-function openKas(open) {
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pinsheet").hidden) { openPin(false); e.stopImmediatePropagation(); } });
+function openKas(open, mode) {
   $("kassheet").hidden = !open;
-  if (!open) { document.body.classList.remove("cetak-kas"); document.title = JUDUL_HALAMAN; }
-  if (open) { renderKas(); $("kasclose").focus(); }
+  if (!open) { document.body.classList.remove("cetak-kas"); document.title = JUDUL_HALAMAN; kasMode = "kas"; }
+  if (open) { renderKas(mode); $("kasclose").focus(); }
 }
 
 /* ============ render ============ */
@@ -1110,7 +1123,8 @@ document.addEventListener("click", e => {
   if (e.target === $("sheet")) { openSheet(false); return; }
   if (e.target === $("kassheet")) { openKas(false); return; }
   const t = e.target.closest("button"); if (!t) return;
-  if (t.id === "kasbtn") { openPin(true); return; }
+  if (t.id === "kasbtn") { openKas(true, "kas"); return; }
+  if (t.id === "kaslanjut") { openPin(true); return; }
   if (t.id === "kasclose") { openKas(false); return; }
   if (t.id === "themebtn") { openSheet(true); return; }
   if (t.id === "sheetclose") { openSheet(false); return; }
