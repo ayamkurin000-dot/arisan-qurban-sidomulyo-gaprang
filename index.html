@@ -1237,7 +1237,11 @@ function csvParse(t) {
   return rows;
 }
 const csvObj = t => { const [h, ...b] = csvParse(t); const k = h.map(x => x.trim().toLowerCase()); return b.filter(r => r.some(x => x.trim() !== "")).map(r => Object.fromEntries(k.map((n, i) => [n, (r[i] || "").trim()]))); };
-const angka = v => { const n = parseInt(String(v).replace(/[^\d-]/g, ""), 10); return isNaN(n) ? 0 : n; };
+const angka = v => {
+  const t = String(v).trim(), neg = /^\(.*\)$/.test(t) || /^[-\u2212]/.test(t);
+  const n = parseInt(t.replace(/[^\d]/g, ""), 10);
+  return isNaN(n) ? 0 : (neg ? -n : n);
+};
 const angkaOrNull = v => String(v).trim() === "" ? null : angka(v);
 function tglIso(v) {
   v = String(v).trim(); let m;
