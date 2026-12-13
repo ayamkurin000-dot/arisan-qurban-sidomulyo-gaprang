@@ -141,10 +141,10 @@ button,input{font:inherit;color:inherit}
   background:linear-gradient(180deg,color-mix(in srgb,var(--hero-ink) 24%,var(--hero)),color-mix(in srgb,var(--hero-ink) 8%,var(--hero)));
   box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 35%,transparent),0 4px 0 var(--edge),0 7px 10px rgba(0,0,0,.28);
   transform:translateY(0)}
-.tab{container-type:inline-size;padding:6px 0;line-height:1.25}
+.tab{container-type:inline-size;padding:2px 0;line-height:1.15;min-height:0}
 .tab b,.tab small{display:block;white-space:nowrap}
 .tab b{font-size:min(26cqw,17px);font-weight:800}
-.tab small{font-size:min(17.5cqw,12px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tab small{font-size:min(10.5cqw,7.2px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tab:active{transform:translateY(3px);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 25%,transparent),0 1px 0 var(--edge),0 2px 4px rgba(0,0,0,.25)}
 .tab[aria-selected="true"]{--edge:color-mix(in srgb,#000 30%,var(--hero-ink));color:var(--hero);
   background:linear-gradient(180deg,color-mix(in srgb,#fff 55%,var(--hero-ink)) -40%,var(--hero-ink) 45%,color-mix(in srgb,#000 12%,var(--hero-ink)));
@@ -281,6 +281,8 @@ button,input{font:inherit;color:inherit}
 .item .corner{top:5px}
 .item .stat .pill{padding-top:2px;padding-bottom:2px}
 .item{border-radius:22px}
+.corner .badge.blm{background:#1565d8;color:#fff;letter-spacing:.02em}
+.tabs .tab{min-height:36px}
 .rekap{margin-top:3px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;font-weight:800}
 .rekap h2{margin:0;padding:8px 14px;background:var(--hero);color:var(--hero-ink);font-size:14px;text-align:center}
 .rekap div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px}
@@ -1009,7 +1011,7 @@ function renderList() {
     const key = g.id + "-" + r.m.n, open = state.open.has(key);
     const tag = r.sudah
       ? ""
-      : `<span class="qfr">Belum qurban</span>`;
+      : `<span class="badge blm">Belum qurban</span>`;
     return `<li class="item st-${r.status} ${r.sudah ? "done" : ""}">
       <span class="corner">${q ? `<span class="grp">Kelompok ${g.id}</span>` : ""}${r.sudah ? `<span class="qfr">${r.tahunIni ? "Qurban tahun ini" : r.qy + "H / " + tglMasehi(r.qy)}</span><span class="badge">BETHOK ${r.m.bethok}</span>` : tag}</span>
       <button type="button" class="row" data-k="${key}" aria-expanded="${open}">
