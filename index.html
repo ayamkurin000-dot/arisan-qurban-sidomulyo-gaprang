@@ -90,7 +90,11 @@ button,input{font:inherit;color:inherit}
 .caption{background:var(--hero);color:var(--hero-soft);text-align:center;font-size:11.5px;line-height:1.4;padding-block:10px 0}
 /* kas belum terpakai */
 .kasstrip{background:var(--hero);padding-bottom:12px}
-.kasstrip .wrap{display:flex;justify-content:flex-end}
+.kasstrip .wrap{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.berjalan{margin:0;color:var(--hero-ink);line-height:1.35}
+.berjalan b{display:block;font-size:14px;font-weight:800}
+.berjalan span{display:block;font-size:12px;color:var(--hero-soft)}
+#summary,#main .tools{display:none}
 .kasbtn{position:relative;border:0;border-radius:6px;min-width:46px;min-height:22px;padding:3px 11px;line-height:1.2;font-size:10px;font-weight:800;letter-spacing:.12em;color:#fff;cursor:pointer;text-shadow:0 1px 1px rgba(0,0,0,.45);
   background:linear-gradient(180deg,#ff6b5e 0%,#f0180c 48%,#b80b02 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 3px rgba(0,0,0,.22),0 3px 0 #6e0500,0 4px 6px rgba(0,0,0,.45),0 0 8px 1px rgba(255,45,30,.75)}
@@ -241,6 +245,26 @@ button,input{font:inherit;color:inherit}
 .item.done .idx{transform:translateY(-10px)}
 .detail{padding-left:58px}
 .stat .pill.lunas{background:linear-gradient(180deg,color-mix(in srgb,#fff 28%,var(--lunas-solid)),var(--lunas-solid));color:#fff;font-weight:800;font-size:13px;letter-spacing:.06em;padding:4px 14px;text-shadow:0 1px 1px rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px color-mix(in srgb,#000 18%,var(--lunas-solid)),0 0 0 3px color-mix(in srgb,var(--lunas-solid) 28%,transparent),0 2px 6px color-mix(in srgb,var(--lunas-solid) 55%,transparent)}
+/* cetak / simpan PDF rincian kas */
+.kasaksi{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.kascetak{width:100%;min-height:48px;border:0;border-radius:12px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;text-shadow:0 1px 1px rgba(0,0,0,.4);background:linear-gradient(180deg,#f8463a,#d3160a 55%,#a80a02);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 0 #6e0500,0 6px 10px rgba(0,0,0,.3);margin-bottom:4px}
+.kascetak:active{transform:translateY(3px);box-shadow:0 1px 0 #6e0500}
+.cetakjudul{display:none}
+@media print{
+  @page{margin:12mm}
+  body.cetak-kas{background:#fff!important;padding:0!important}
+  body.cetak-kas::before,body.cetak-kas>*:not(#kassheet){display:none!important}
+  body.cetak-kas #kassheet{--ink:#10241a!important;--muted:#46594e!important;--line:#c5d3ca!important;--surface:#fff!important;--hero:#0f3d2a!important;--hero-ink:#fff!important;--lunas:#17703f!important;--lunas-bg:#dcf2e4!important;--belum-bg:#e6ece8!important;--kurang-bg:#fcebc8!important;
+    position:static!important;display:block!important;background:#fff!important;color:#10241a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.cetak-kas .kaspanel{max-height:none!important;display:block;box-shadow:none;border-radius:0;max-width:640px;margin:0 auto}
+  body.cetak-kas .kasbody{overflow:visible;padding:0}
+  body.cetak-kas .kaspanel header{justify-content:center;padding:0 0 4px}
+  body.cetak-kas #kasclose,body.cetak-kas .kasaksi,body.cetak-kas .lipat>summary small{display:none!important}
+  body.cetak-kas .cetakjudul{display:block;text-align:center;font-size:12px;margin-bottom:12px}
+  body.cetak-kas .kasbox{overflow:visible}
+  body.cetak-kas .kr,body.cetak-kas .kasutama,body.cetak-kas .lipat>summary{break-inside:avoid}
+  body.cetak-kas .kashead,body.cetak-kas .kg,body.cetak-kas .lipat>summary{break-after:avoid}
+}
 </style>
 
 </head>
@@ -256,6 +280,8 @@ button,input{font:inherit;color:inherit}
 </div>
 
 <div class="kasstrip"><div class="wrap">
+  <!-- Ganti tiap selesai Idul Adha. Perkiraan: KHGT Muhammadiyah 16 Mei, kalender Kemenag 17 Mei 2027. -->
+  <p class="berjalan"><b>Periode berjalan 1448H</b><span>Perkiraan Idul Adha: 16–17 Mei 2027</span></p>
   <button type="button" class="kasbtn" id="kasbtn" aria-haspopup="dialog">KAS</button>
 </div></div>
 
@@ -275,6 +301,7 @@ button,input{font:inherit;color:inherit}
   <div class="panel kaspanel" role="dialog" aria-modal="true" aria-labelledby="kastitle">
     <header><h2 id="kastitle">Rincian Uang Kas</h2><button type="button" id="kasclose">Tutup</button></header>
     <div class="kasbody" id="kasbody"></div>
+    <div class="kasaksi"><button type="button" class="kascetak" id="kascetak">🖨 Cetak / Simpan PDF</button></div>
   </div>
 </div>
 
@@ -858,6 +885,7 @@ function renderKas() {
     row("sub", `Jumlah Kelompok ${x.g.id}`, x.total)
   ).join("");
   $("kasbody").innerHTML =
+    `<div class="cetakjudul">Arisan Qurban Musholla Mamba'ul Huda &amp; Jl. Sidomulyo<br>Gaprang, Kanigoro, Blitar<br><i>Dicetak ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</i></div>` +
     `<div class="kasutama"><span>Jumlah uang kas</span><strong class="num">${rp(grand)}</strong></div>` +
     `<div class="kasbox solo">` +
     row("km", "<b>① Sisa uang kegiatan qurban</b><small>Saldo operasional " + SALDO_OPERASIONAL_KET + "</small>", op) +
@@ -873,8 +901,18 @@ function renderKas() {
     head("Sisa kas tahun-tahun sebelumnya") + `<div class="kasbox">` +
     KAS_RIWAYAT.map(([t, v]) => row("km", `<b>${t}</b>`, v)).join("") + `</div>`;
 }
+const JUDUL_HALAMAN = document.title;
+function siapkanCetak() {
+  if ($("kassheet").hidden) return;
+  document.querySelectorAll("#kasbody details").forEach(d => d.open = true);
+  document.body.classList.add("cetak-kas");
+  document.title = "Rincian Kas Arisan Qurban Gaprang"; /* jadi nama file PDF */
+}
+window.addEventListener("beforeprint", siapkanCetak);
+$("kascetak").addEventListener("click", () => { siapkanCetak(); window.print(); });
 function openKas(open) {
   $("kassheet").hidden = !open;
+  if (!open) { document.body.classList.remove("cetak-kas"); document.title = JUDUL_HALAMAN; }
   if (open) { renderKas(); $("kasclose").focus(); }
 }
 
