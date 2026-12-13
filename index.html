@@ -251,7 +251,7 @@ button,input{font:inherit;color:inherit}
 .kascetak:active{transform:translateY(3px);box-shadow:0 1px 0 #6e0500}
 .cetakjudul{display:none}
 @media print{
-  @page{margin:12mm}
+  @page{size:215mm 330mm;margin:12mm} /* kertas F4 */
   body.cetak-kas{background:#fff!important;padding:0!important}
   body.cetak-kas::before,body.cetak-kas>*:not(#kassheet){display:none!important}
   body.cetak-kas #kassheet{--ink:#10241a!important;--muted:#46594e!important;--line:#c5d3ca!important;--surface:#fff!important;--hero:#0f3d2a!important;--hero-ink:#fff!important;--lunas:#17703f!important;--lunas-bg:#dcf2e4!important;--belum-bg:#e6ece8!important;--kurang-bg:#fcebc8!important;
