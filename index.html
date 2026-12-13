@@ -265,6 +265,13 @@ button,input{font:inherit;color:inherit}
   body.cetak-kas .kr,body.cetak-kas .kasutama,body.cetak-kas .lipat>summary{break-inside:avoid}
   body.cetak-kas .kashead,body.cetak-kas .kg,body.cetak-kas .lipat>summary{break-after:avoid}
 }
+/* kartu anggota: nomor + nama satu baris, status di bawah rata tengah */
+.item .row,.item.done .row{grid-template-columns:34px minmax(0,1fr);grid-template-areas:"idx who" "stat stat";align-items:center;gap:8px 10px;padding:34px 14px 12px}
+.item .idx,.item.done .idx{grid-area:idx;transform:none}
+.item .who{grid-area:who;min-width:0}
+.item .who b{font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden}
+.item .stat{grid-area:stat;justify-self:stretch;justify-items:center;text-align:center}
+.corner .grp{font-size:10.5px}
 </style>
 
 </head>
@@ -985,18 +992,29 @@ function renderList() {
     const key = g.id + "-" + r.m.n, open = state.open.has(key);
     const tag = r.sudah
       ? ""
-      : `<span>Belum qurban</span>`;
+      : `<span class="qfr">Belum qurban</span>`;
     return `<li class="item st-${r.status} ${r.sudah ? "done" : ""}">
-      ${r.sudah ? `<span class="corner"><span class="qfr">${r.tahunIni ? "Qurban tahun ini" : r.qy + "H / " + tglMasehi(r.qy)}</span><span class="badge">BETHOK ${r.m.bethok}</span></span>` : ""}
+      <span class="corner">${q ? `<span class="grp">Kelompok ${g.id}</span>` : ""}${r.sudah ? `<span class="qfr">${r.tahunIni ? "Qurban tahun ini" : r.qy + "H / " + tglMasehi(r.qy)}</span><span class="badge">BETHOK ${r.m.bethok}</span>` : tag}</span>
       <button type="button" class="row" data-k="${key}" aria-expanded="${open}">
         <span class="idx num">${r.m.n}</span>
-        <span class="who"><b>${esc(r.m.name)}</b><span class="tag">${q ? `<span class="grp">Kelompok ${g.id}</span>` : ""}${tag}</span></span>
+        <span class="who"><b>${esc(r.m.name)}</b></span>
         <span class="stat">${statusPill(r)}</span>
       </button>
       ${open ? detailHTML(g, r) : ""}
     </li>`;
   }).join("");
+  pasNama();
 }
+/* shrink to fit: nama selalu satu baris */
+function pasNama() {
+  document.querySelectorAll("#list .who b").forEach(el => {
+    el.style.fontSize = "";
+    let ukuran = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && ukuran > 9) el.style.fontSize = (ukuran -= .5) + "px";
+  });
+}
+window.addEventListener("resize", pasNama);
+if (document.fonts) document.fonts.ready.then(pasNama);
 function renderAll() {
   renderKas(); renderMast(); renderTabs(); renderSummary(); renderFilters(); renderList();
   $("updated").textContent = "Data diperbarui " + tgl(UPDATED);
