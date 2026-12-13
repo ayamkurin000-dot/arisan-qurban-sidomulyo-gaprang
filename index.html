@@ -281,6 +281,14 @@ button,input{font:inherit;color:inherit}
 .item .corner{top:5px}
 .item .stat .pill{padding-top:2px;padding-bottom:2px}
 .item{border-radius:22px}
+.rekap{margin-top:3px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;font-weight:800}
+.rekap h2{margin:0;padding:8px 14px;background:var(--hero);color:var(--hero-ink);font-size:14px;text-align:center}
+.rekap div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px}
+.rekap .acc{width:124px}
+.rekap .bayar{background:var(--lunas-bg);color:var(--lunas)}
+.rekap .sisa{background:var(--kurang-bg);color:var(--kurang)}
+.rekap .jml{font-size:13.5px;color:var(--muted)}
+.rekap .jml .acc{border-top:1.5px solid currentColor;border-bottom:4px double currentColor;padding-block:2px}
 </style>
 
 </head>
@@ -1011,8 +1019,18 @@ function renderList() {
       </button>
       ${open ? detailHTML(g, r) : ""}
     </li>`;
-  }).join("");
+  }).join("") + (q ? "" : rekapKelompok());
   pasNama();
+}
+/* rekap di bawah kartu terakhir: terbayar dan kurang untuk periode berjalan */
+function rekapKelompok() {
+  const g = DATA.find(x => x.id === state.group), st = groupStats(g, state.period);
+  const target = st.rows.length * TARGET;
+  const baris = (cls, label, v) => `<div class="${cls}"><span>${label}</span><span class="acc"><span>Rp</span><span>${v.toLocaleString("id-ID")}</span></span></div>`;
+  return `<li class="rekap"><h2>Kelompok ${g.id} · ${state.period}H</h2>` +
+    baris("bayar", "Sudah terbayar", st.total) +
+    baris("sisa", "Kurang", target - st.total) +
+    baris("jml", `Total (${st.rows.length} anggota)`, target) + `</li>`;
 }
 /* shrink to fit: nama selalu satu baris */
 function pasNama() {
