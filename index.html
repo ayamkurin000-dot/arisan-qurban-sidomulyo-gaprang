@@ -118,6 +118,17 @@ button,input{font:inherit;color:inherit}
 .kasbox .sub .acc{border-top:1.5px solid var(--ink);padding-top:3px;font-style:normal}
 .grand{background:var(--lunas-bg);color:var(--lunas);font-weight:800;font-size:16px;border-top:1px solid var(--line);padding-block:12px}
 .grand .acc{width:128px;border-top:1.5px solid currentColor;border-bottom:4px double currentColor;padding-block:2px}
+.kasutama{text-align:center;padding:14px;border-radius:14px;background:var(--hero);color:var(--hero-ink);margin-bottom:10px}
+.kasutama span{display:block;font-size:13px}
+.kasutama strong{display:block;font-size:30px;font-weight:800}
+.kasbox.solo{border-top:1px solid var(--line);border-radius:10px}
+.lipat{border-top:1px solid var(--line)}
+.lipat>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;cursor:pointer;list-style:none;font-size:14px;background:var(--kurang-bg);color:var(--ink)}
+.lipat>summary::-webkit-details-marker{display:none}
+.lipat>summary .l b{display:block}
+.lipat>summary small{display:block;font-size:12px;text-decoration:underline;color:var(--muted)}
+.lipat>summary small::after{content:" ▾"}
+.lipat[open]>summary small::after{content:" ▴"}
 .kasnote{margin:14px 0 0;font-size:12.5px;font-style:italic;color:var(--muted)}
 /* tabs */
 .tabsbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hero);padding-block:16px 8px}
@@ -260,7 +271,7 @@ button,input{font:inherit;color:inherit}
 
 <div class="sheet" id="kassheet" hidden>
   <div class="panel kaspanel" role="dialog" aria-modal="true" aria-labelledby="kastitle">
-    <header><h2 id="kastitle">Rincian Kas</h2><button type="button" id="kasclose">Tutup</button></header>
+    <header><h2 id="kastitle">Rincian Uang Kas</h2><button type="button" id="kasclose">Tutup</button></header>
     <div class="kasbody" id="kasbody"></div>
   </div>
 </div>
@@ -730,8 +741,25 @@ const THEMES = [{"n":"Amethyst","d":1,"bg":"#4c1c54","surface":"#582c60","ink":"
 const DEFAULT_THEME = "Bawaan"; /* ganti dengan nama tema di atas bila ingin tema awal berbeda untuk semua anggota */
 const UPDATED = "2026-12-12";
 const TARGET = 300000;
-const SALDO_OPERASIONAL = 3745000;
-const SALDO_OPERASIONAL_KET = "per Juni 2026 (1447H)"; /* sisa saldo operasional (Rp) dari sheet KAS; ubah angka ini saat ada perubahan. Bila 0, baris tidak ditampilkan */
+/* Buku kas 1447H, disalin dari sheet "KAS o" Arisan_Qurban.xlsx. Saldo dihitung otomatis. */
+const SALDO_OPERASIONAL_KET = "per Juni 2026 (1447H)";
+const KAS_AWAL = 2874000;
+const KAS_MASUK = [
+  ["Uang arisan qurban", [["50 iuran × Rp 300.000", 15000000]]],
+  ["Iuran yang berqurban (mbethok)", [["Bp. Arwani", 150000], ["Bp. Tugas Prayitno", 150000], ["Sdr. Viandry Aqiellana", 200000], ["Bp. Rofiq Ashari", 150000]]],
+  ["Titip qurban", [["Lek Wiji (2 kambing)", 150000], ["Mbak Tia Laras (1 kambing)", 150000]]],
+  ["Sedekah", [["Bakul Bakso Arema", 8000]]]
+];
+const KAS_KELUAR = [
+  ["Beli kambing", [["5 kambing di Purworejo × Rp 2.800.000", 14000000]]],
+  ["Rapat kopyokan", [["Bakso 24 × Rp 7.000", 168000], ["Aqua", 35000]]],
+  ["Peralatan", [["Kresek 3 buah", 21000], ["Gil Goal Klik 3 buah", 30000], ["Gil Goal 10 pak", 175000], ["Rokok 5 pak", 85000], ["Sabun Wing 4 pak", 8000], ["Rokok 2 pak", 34000], ["Tali tampar 8 buah", 40000]]],
+  ["Konsumsi / dapur", [["Gula 2 kg", 35000], ["Marjan", 22000], ["Cup gelas", 26000], ["Timun", 20500], ["Semangka", 99000], ["Ayam 3 kg", 96000], ["Air galon", 25000], ["Kelapa", 20000], ["Bumbu (brambang, bawang, dll.)", 57500], ["Dikurangi nilai sisa bahan", -10000]]],
+  ["Jagal / penyembelihan", [["Bp. Eka", 100000]]]
+];
+const KAS_RIWAYAT = [["1443H (2022)", 279000], ["1444H (2023)", 1304000], ["1445H (2024)", 1709000], ["1446H (2025)", 2874000]];
+const jumlahKas = list => list.reduce((a, g) => a + g[1].reduce((c, i) => c + i[1], 0), 0);
+const SALDO_OPERASIONAL = KAS_AWAL + jumlahKas(KAS_MASUK) - jumlahKas(KAS_KELUAR);
 const PERIODS = [
   {y:1448, tgl:"Mei 2027", label:"Periode berjalan"},
   {y:1449, tgl:"Mei 2028", label:"Mendatang"},
@@ -813,22 +841,35 @@ function kasAll() {
 }
 function renderKas() {
   const k = kasAll(), op = SALDO_OPERASIONAL, grand = k.total + op;
-  const acc = v => `<span class="acc"><span>Rp</span><span>${v.toLocaleString("id-ID")}</span></span>`;
+  const num = v => v < 0 ? "(" + (-v).toLocaleString("id-ID") + ")" : v.toLocaleString("id-ID");
+  const acc = v => `<span class="acc"><span>Rp</span><span>${num(v)}</span></span>`;
   const row = (cls, label, v) => `<div class="kr ${cls}"><div class="l">${label}</div>${acc(v)}</div>`;
-  const body = k.groups.filter(x => x.members.length).map(x =>
+  const head = t => `<div class="kashead">${t}</div>`;
+  const lipat = (label, total, isi) => `<details class="lipat"><summary><span class="l"><b>${label}</b><small>Ketuk untuk rincian</small></span>${acc(total)}</summary>${isi}</details>`;
+  const daftar = list => list.map(([judul, items]) =>
+    `<div class="kg">${judul}</div>` + items.map(([n, v]) => row("km", `<b>${n}</b>`, v)).join("") +
+    (items.length > 1 ? row("sub", "Jumlah", jumlahKas([[judul, items]])) : "")).join("");
+  const masuk = jumlahKas(KAS_MASUK), keluar = jumlahKas(KAS_KELUAR);
+  const muka = k.groups.filter(x => x.members.length).map(x =>
     `<div class="kg">Kelompok ${x.g.id}</div>` +
     x.members.map((r, n) => row("km", `<b>${n + 1}. ${esc(r.m.name)}</b>${r.items.map(i => `<small>${esc(i.txt)}${r.items.length > 1 ? " = " + rp(i.amt) : ""}</small>`).join("")}`, r.total)).join("") +
-    row("sub", `Subtotal Kelompok ${x.g.id}`, x.total)
+    row("sub", `Jumlah Kelompok ${x.g.id}`, x.total)
   ).join("");
-  const sum =
-    `<div class="kashead first">Ringkasan</div><div class="kasbox">` +
-    row("km", "<b>A. Iuran di muka</b><small>Belum terpakai, rincian di bawah</small>", k.total) +
-    (op > 0 ? row("km", `<b>B. Saldo operasional</b><small>${SALDO_OPERASIONAL_KET}</small>`, op) : "") +
-    row("grand", op > 0 ? "TOTAL KAS (A + B)" : "TOTAL KAS", grand) + `</div>`;
-  const rinci = `<div class="kashead">A. Rincian iuran di muka</div><div class="kasbox">` +
-    (body ? body + row("grand", "JUMLAH A", k.total) : `<div class="kr">Belum ada uang di muka.</div>`) + `</div>`;
-  $("kasbody").innerHTML = sum + rinci +
-    `<p class="kasnote">Dihitung dari uang yang sudah masuk dikurangi kewajiban periode berjalan (${CURRENT}H / ${MASEHI[CURRENT]}). Sisanya adalah pembayaran di muka untuk periode berikutnya.</p>`;
+  $("kasbody").innerHTML =
+    `<div class="kasutama"><span>Jumlah uang kas</span><strong class="num">${rp(grand)}</strong></div>` +
+    `<div class="kasbox solo">` +
+    row("km", "<b>① Sisa uang kegiatan qurban</b><small>Saldo operasional " + SALDO_OPERASIONAL_KET + "</small>", op) +
+    row("km", "<b>② Titipan iuran dibayar di muka</b><small>Untuk periode yang akan datang</small>", k.total) +
+    row("grand", "TOTAL ① + ②", grand) + `</div>` +
+    head("① Sisa uang kegiatan qurban") + `<div class="kasbox">` +
+    row("km", "<b>Sisa tahun lalu</b><small>Saldo akhir 1446H</small>", KAS_AWAL) +
+    lipat("➕ Uang masuk", masuk, daftar(KAS_MASUK)) +
+    lipat("➖ Uang keluar", keluar, daftar(KAS_KELUAR)) +
+    row("grand", "SISA SEKARANG", op) + `</div>` +
+    head("② Siapa yang sudah bayar di muka") + `<div class="kasbox">` +
+    (muka ? muka + row("grand", "JUMLAH ②", k.total) : `<div class="kr">Belum ada uang di muka.</div>`) + `</div>` +
+    head("Sisa kas tahun-tahun sebelumnya") + `<div class="kasbox">` +
+    KAS_RIWAYAT.map(([t, v]) => row("km", `<b>${t}</b>`, v)).join("") + `</div>`;
 }
 function openKas(open) {
   $("kassheet").hidden = !open;
