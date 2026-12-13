@@ -133,11 +133,14 @@ button,input{font:inherit;color:inherit}
 /* tabs */
 .tabsbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hero);padding-block:16px 8px}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.tabrange{margin:8px 0 0;text-align:center;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--hero-soft)}
 .tab{--edge:color-mix(in srgb,#000 38%,var(--hero));position:relative;border:0;border-radius:12px;padding:0 2px;min-height:46px;cursor:pointer;text-align:center;white-space:nowrap;font-size:14px;font-weight:800;letter-spacing:.01em;color:var(--hero-ink);
   background:linear-gradient(180deg,color-mix(in srgb,var(--hero-ink) 24%,var(--hero)),color-mix(in srgb,var(--hero-ink) 8%,var(--hero)));
   box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 35%,transparent),0 4px 0 var(--edge),0 7px 10px rgba(0,0,0,.28);
   transform:translateY(0)}
+.tab{container-type:inline-size;padding:6px 0;line-height:1.25}
+.tab b,.tab small{display:block;white-space:nowrap}
+.tab b{font-size:min(26cqw,17px);font-weight:800}
+.tab small{font-size:min(17.5cqw,12px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tab:active{transform:translateY(3px);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 25%,transparent),0 1px 0 var(--edge),0 2px 4px rgba(0,0,0,.25)}
 .tab[aria-selected="true"]{--edge:color-mix(in srgb,#000 30%,var(--hero-ink));color:var(--hero);
   background:linear-gradient(180deg,color-mix(in srgb,#fff 55%,var(--hero-ink)) -40%,var(--hero-ink) 45%,color-mix(in srgb,#000 12%,var(--hero-ink)));
@@ -249,8 +252,7 @@ button,input{font:inherit;color:inherit}
 <div class="tabsbar">
   <div class="wrap">
     <div class="tabs" id="tabs" role="tablist" aria-label="Pilih kelompok"></div>
-    <p class="tabrange" id="tabrange"></p>
-  </div>
+      </div>
 </div>
 
 <div class="kasstrip"><div class="wrap">
@@ -880,10 +882,8 @@ function openKas(open) {
 function renderMast() {}
 function renderTabs() {
   $("tabs").innerHTML = DATA.map(g => {
-    return `<button type="button" class="tab" role="tab" data-g="${g.id}" aria-selected="${g.id === state.group && !state.q}">Kel. ${g.id}</button>`;
+    return `<button type="button" class="tab" role="tab" data-g="${g.id}" aria-selected="${g.id === state.group && !state.q}"><small>${g.start}–${g.start + 9}</small><b>Kel. ${g.id}</b><small>${MASEHI[g.start]}–${MASEHI[g.start + 9]}</small></button>`;
   }).join("");
-  const cg = DATA.find(x => x.id === state.group);
-  if (cg) { const ce = cg.start + 9; $("tabrange").textContent = `Kel. ${cg.id} · Putaran ${cg.start}H–${ce}H (${MASEHI[cg.start]}–${MASEHI[ce]})`; }
 }
 function renderSummary() {
   const el = $("summary");
