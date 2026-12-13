@@ -89,10 +89,14 @@ button,input{font:inherit;color:inherit}
 
 .caption{background:var(--hero);color:var(--hero-soft);text-align:center;font-size:11.5px;line-height:1.4;padding-block:10px 0}
 /* kas belum terpakai */
-.kasrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding-top:2px;margin-bottom:8px;text-align:right}
-.kasrow .kl{font-size:10.5px;line-height:1.2;color:var(--hero-soft)}
-.kasrow .ka{display:block;font-size:17px;line-height:1.2;font-weight:800;color:var(--hero-ink);letter-spacing:-.01em}
-.kasbtn{flex:none;border:1px solid var(--hero-line);background:transparent;color:var(--hero-ink);border-radius:999px;padding:6px 14px;min-height:40px;font-size:13px;font-weight:700;cursor:pointer}
+.kasstrip{background:var(--hero);padding-bottom:16px}
+.kasstrip .wrap{display:flex;justify-content:flex-end}
+.kasbtn{border:0;border-radius:12px;min-width:92px;min-height:44px;padding:8px 22px;font-size:17px;font-weight:800;letter-spacing:.12em;color:#fff;cursor:pointer;text-shadow:0 2px 2px rgba(0,0,0,.45);
+  background:linear-gradient(180deg,#ff6b5e 0%,#f0180c 48%,#b80b02 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -3px 6px rgba(0,0,0,.22),0 5px 0 #6e0500,0 8px 12px rgba(0,0,0,.45),0 0 16px 2px rgba(255,45,30,.75)}
+.kasbtn:active{transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 0 #6e0500,0 3px 6px rgba(0,0,0,.35),0 0 12px 1px rgba(255,45,30,.6)}
+@media (prefers-reduced-motion:no-preference){.kasbtn{animation:kasglow 1.8s ease-in-out infinite;transition:transform .12s}.kasbtn:active{animation:none}}
+@keyframes kasglow{50%{filter:brightness(1.18) drop-shadow(0 0 8px rgba(255,50,35,.95))}}
 .kaspanel{max-height:86%}
 .kasbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .kastotal{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 14px;border-radius:12px;background:var(--lunas-bg);color:var(--lunas);font-weight:800;margin-bottom:6px}
@@ -107,7 +111,7 @@ button,input{font:inherit;color:inherit}
 .kasm .d{margin-top:2px;font-size:12.5px;color:var(--muted);display:grid;gap:1px}
 .kasnote{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
 /* tabs */
-.tabsbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hero);padding-block:16px 18px}
+.tabsbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hero);padding-block:16px 8px}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .tabrange{margin:8px 0 0;text-align:center;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--hero-soft)}
 .tab{--edge:color-mix(in srgb,#000 38%,var(--hero));position:relative;border:0;border-radius:12px;padding:0 2px;min-height:46px;cursor:pointer;text-align:center;white-space:nowrap;font-size:14px;font-weight:800;letter-spacing:.01em;color:var(--hero-ink);
@@ -220,7 +224,6 @@ button,input{font:inherit;color:inherit}
 <body>
 
 <div class="caption"><div class="wrap">
-  <div class="kasrow"><div><span class="kl" id="kaslbl">Kas belum terpakai</span><span class="ka num" id="kasamt">Rp 0</span></div><button type="button" class="kasbtn" id="kasbtn">Detail</button></div>
   Arisan Qurban Musholla Mamba'ul Huda &amp; Jl. Sidomulyo<br>Gaprang, Kanigoro, Blitar.</div></div>
 
 <div class="tabsbar">
@@ -229,6 +232,10 @@ button,input{font:inherit;color:inherit}
     <p class="tabrange" id="tabrange"></p>
   </div>
 </div>
+
+<div class="kasstrip"><div class="wrap">
+  <button type="button" class="kasbtn" id="kasbtn" aria-haspopup="dialog">KAS</button>
+</div></div>
 
 <main class="wrap" id="main">
   <section class="summary" id="summary" aria-live="polite"></section>
@@ -797,8 +804,6 @@ function kasAll() {
 }
 function renderKas() {
   const k = kasAll(), op = SALDO_OPERASIONAL, grand = k.total + op;
-  $("kasamt").textContent = rp(grand);
-  $("kaslbl").textContent = op > 0 ? "Total kas" : "Kas belum terpakai";
   const body = k.groups.filter(x => x.members.length).map(x =>
     `<div class="kasg"><span>Kelompok ${x.g.id}</span><span class="num">${rp(x.total)}</span></div>` +
     x.members.map(r => `<div class="kasm"><div class="t"><span>${esc(r.m.name)}</span><span class="num">${rp(r.total)}</span></div><div class="d">${r.items.map(i => `<span>${esc(i.txt)}${r.items.length > 1 ? " · " + rp(i.amt) : ""}</span>`).join("")}</div></div>`).join("")
