@@ -1089,18 +1089,8 @@ function detailHTML(g, r) {
     : r.pays.length
       ? r.pays.map(p => `<li><span>${tgl(p[0])}</span><span class="num">${rp(p[1])}</span></li>`).join("")
       : `<li class="none"><span>Belum ada pembayaran tercatat</span></li>`;
-  const hist = PERIODS.filter(p => p.y !== P && p.y <= g.start + 9).map(p => {
-    const c = calc(g, r.m, p.y);
-    const txt = c.status === "lunas" ? "Lunas" : c.status === "kurang" ? "Kurang " + rp(TARGET - c.paid) : "Belum bayar";
-    const sub = c.prepaid ? `<div class="hsub"><span>Dilunasi di muka sampai ${r.m.prepaidUntil}H</span><span class="num">${rp(TARGET)}</span></div>`
-      : c.pays.map(x => `<div class="hsub"><span>${tgl(x[0])}</span><span class="num">${rp(x[1])}</span></div>`).join("");
-    return `<div><span>Periode ${p.y}H</span><span>${txt}</span></div>${sub}`;
-  }).join("");
-  const qurban = r.qy ? `${r.qy <= P ? "Qurban" : "Giliran qurban"} tahun ${r.qy}H / ${tglMasehi(r.qy, true)} (Bethok ${r.m.bethok})` : "Belum mendapat giliran qurban";
   return `<div class="detail">
     <h3>Pembayaran ${P}H</h3><ul>${lines}</ul>
-    <h3>Qurban</h3><p style="margin:0">${qurban}</p>
-    ${hist ? `<h3>Periode lain</h3><div class="hist">${hist}</div>` : ""}
   </div>`;
 }
 function renderList() {
