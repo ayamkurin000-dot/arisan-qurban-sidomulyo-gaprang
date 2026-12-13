@@ -99,17 +99,25 @@ button,input{font:inherit;color:inherit}
 @keyframes kasglow{50%{filter:brightness(1.18) drop-shadow(0 0 8px rgba(255,50,35,.95))}}
 .kaspanel{max-height:86%}
 .kasbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.kastotal{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 14px;border-radius:12px;background:var(--lunas-bg);color:var(--lunas);font-weight:800;margin-bottom:6px}
-.kastotal strong{font-size:20px}
-.kassum{display:grid;gap:4px;padding:6px 2px 0;font-size:13.5px}
-.kassum div{display:flex;justify-content:space-between;gap:12px}
-.kassum small{color:var(--muted);font-size:11.5px}
-.kassum div span:last-child{font-weight:700}
-.kasg{margin:16px 0 6px;display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.kasm{padding:10px 0;border-top:1px dashed var(--line);font-size:14px}
-.kasm .t{display:flex;justify-content:space-between;gap:12px;font-weight:700}
-.kasm .d{margin-top:2px;font-size:12.5px;color:var(--muted);display:grid;gap:1px}
-.kasnote{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+.acc{display:flex;justify-content:space-between;gap:6px;width:112px;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 10px}
+.kr>.l{min-width:0}
+.kr small{display:block;font-size:12px;font-style:italic;color:var(--muted)}
+.kashead{margin:18px 0 0;padding:9px 10px;border-radius:10px 10px 0 0;background:var(--hero);color:var(--hero-ink);font-size:14px;font-weight:800}
+.kasbox{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow:hidden}
+.kashead.first{margin-top:4px}
+.kg{background:var(--belum-bg);font-weight:800;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:6px 10px}
+.km{font-size:14px;border-top:1px solid var(--line)}
+.km{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px}
+.km .l{display:contents}
+.km .l b{grid-column:1;grid-row:1;font-weight:700}
+.km .acc{grid-column:2;grid-row:1}
+.km small{grid-column:1/-1}
+.kasbox .sub{font-size:13.5px;font-weight:700;font-style:italic}
+.kasbox .sub .acc{border-top:1.5px solid var(--ink);padding-top:3px;font-style:normal}
+.grand{background:var(--lunas-bg);color:var(--lunas);font-weight:800;font-size:16px;border-top:1px solid var(--line);padding-block:12px}
+.grand .acc{width:128px;border-top:1.5px solid currentColor;border-bottom:4px double currentColor;padding-block:2px}
+.kasnote{margin:14px 0 0;font-size:12.5px;font-style:italic;color:var(--muted)}
 /* tabs */
 .tabsbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hero);padding-block:16px 8px}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -251,7 +259,7 @@ button,input{font:inherit;color:inherit}
 
 <div class="sheet" id="kassheet" hidden>
   <div class="panel kaspanel" role="dialog" aria-modal="true" aria-labelledby="kastitle">
-    <header><h2 id="kastitle">Rincian kas belum terpakai</h2><button type="button" id="kasclose">Tutup</button></header>
+    <header><h2 id="kastitle">Rincian Kas</h2><button type="button" id="kasclose">Tutup</button></header>
     <div class="kasbody" id="kasbody"></div>
   </div>
 </div>
@@ -804,15 +812,21 @@ function kasAll() {
 }
 function renderKas() {
   const k = kasAll(), op = SALDO_OPERASIONAL, grand = k.total + op;
+  const acc = v => `<span class="acc"><span>Rp</span><span>${v.toLocaleString("id-ID")}</span></span>`;
+  const row = (cls, label, v) => `<div class="kr ${cls}"><div class="l">${label}</div>${acc(v)}</div>`;
   const body = k.groups.filter(x => x.members.length).map(x =>
-    `<div class="kasg"><span>Kelompok ${x.g.id}</span><span class="num">${rp(x.total)}</span></div>` +
-    x.members.map(r => `<div class="kasm"><div class="t"><span>${esc(r.m.name)}</span><span class="num">${rp(r.total)}</span></div><div class="d">${r.items.map(i => `<span>${esc(i.txt)}${r.items.length > 1 ? " · " + rp(i.amt) : ""}</span>`).join("")}</div></div>`).join("")
+    `<div class="kg">Kelompok ${x.g.id}</div>` +
+    x.members.map((r, n) => row("km", `<b>${n + 1}. ${esc(r.m.name)}</b>${r.items.map(i => `<small>${esc(i.txt)}${r.items.length > 1 ? " = " + rp(i.amt) : ""}</small>`).join("")}`, r.total)).join("") +
+    row("sub", `Subtotal Kelompok ${x.g.id}`, x.total)
   ).join("");
-  const sum = op > 0
-    ? `<div class="kassum"><div><span>Iuran di muka (belum terpakai)</span><span class="num">${rp(k.total)}</span></div><div><span>Saldo operasional <small>${SALDO_OPERASIONAL_KET}</small></span><span class="num">${rp(op)}</span></div></div>`
-    : "";
-  $("kasbody").innerHTML = `<div class="kastotal"><span>${op > 0 ? "Total kas" : "Total kas belum terpakai"}</span><strong class="num">${rp(grand)}</strong></div>` + sum +
-    (body || `<p class="kasnote">Belum ada uang di muka.</p>`) +
+  const sum =
+    `<div class="kashead first">Ringkasan</div><div class="kasbox">` +
+    row("km", "<b>A. Iuran di muka</b><small>Belum terpakai, rincian di bawah</small>", k.total) +
+    (op > 0 ? row("km", `<b>B. Saldo operasional</b><small>${SALDO_OPERASIONAL_KET}</small>`, op) : "") +
+    row("grand", op > 0 ? "TOTAL KAS (A + B)" : "TOTAL KAS", grand) + `</div>`;
+  const rinci = `<div class="kashead">A. Rincian iuran di muka</div><div class="kasbox">` +
+    (body ? body + row("grand", "JUMLAH A", k.total) : `<div class="kr">Belum ada uang di muka.</div>`) + `</div>`;
+  $("kasbody").innerHTML = sum + rinci +
     `<p class="kasnote">Dihitung dari uang yang sudah masuk dikurangi kewajiban periode berjalan (${CURRENT}H / ${MASEHI[CURRENT]}). Sisanya adalah pembayaran di muka untuk periode berikutnya.</p>`;
 }
 function openKas(open) {
