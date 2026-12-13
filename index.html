@@ -291,6 +291,12 @@ button,input{font:inherit;color:inherit}
 .rekap .sisa{background:var(--kurang-bg);color:var(--kurang)}
 .rekap .jml{font-size:13.5px;color:var(--muted)}
 .rekap .jml .acc{border-top:1.5px solid currentColor;border-bottom:4px double currentColor;padding-block:2px}
+.pinsheet{align-items:flex-start;padding:18vh 24px 0}
+.pinbox{width:100%;max-width:300px;background:var(--surface);color:var(--ink);border-radius:18px;padding:18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.pinbox h2{margin:0 0 12px;font-size:16px;font-weight:800}
+.pinbox input{width:120px;font-size:30px;font-weight:800;text-align:center;letter-spacing:.3em;padding:8px 0 8px .3em;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);-webkit-text-security:disc}
+.pinbox p{margin:8px 0;min-height:20px;font-size:13px;color:var(--bethok)}
+.pinbox button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 20px;min-height:40px;font-weight:700;cursor:pointer}
 </style>
 
 </head>
@@ -322,6 +328,15 @@ button,input{font:inherit;color:inherit}
 
   <p class="updated" id="updated"></p>
 </main>
+
+<div class="sheet pinsheet" id="pinsheet" hidden>
+  <div class="pinbox" role="dialog" aria-modal="true" aria-labelledby="pintitle">
+    <h2 id="pintitle">Masukkan kode kas</h2>
+    <input id="pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-describedby="pinpesan">
+    <p id="pinpesan" aria-live="polite"></p>
+    <button type="button" id="pinbatal">Batal</button>
+  </div>
+</div>
 
 <div class="sheet" id="kassheet" hidden>
   <div class="panel kaspanel" role="dialog" aria-modal="true" aria-labelledby="kastitle">
@@ -936,6 +951,21 @@ function siapkanCetak() {
 }
 window.addEventListener("beforeprint", siapkanCetak);
 $("kascetak").addEventListener("click", () => { siapkanCetak(); window.print(); });
+/* kode pembuka rincian kas. Hanya penghalang ringan: siapa pun yang membuka kode sumber bisa melihatnya. */
+const KODE_KAS = "21";
+function openPin(open) {
+  $("pinsheet").hidden = !open;
+  $("pin").value = ""; $("pinpesan").textContent = "";
+  if (open) $("pin").focus(); /* fokus langsung agar keyboard HP muncul */
+}
+$("pin").addEventListener("input", () => {
+  const v = $("pin").value;
+  if (v === KODE_KAS) { $("pin").blur(); openPin(false); openKas(true); return; }
+  $("pinpesan").textContent = v.length >= KODE_KAS.length ? "Kode salah, coba lagi." : "";
+  if (v.length >= KODE_KAS.length) $("pin").value = "";
+});
+$("pinbatal").addEventListener("click", () => openPin(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pinsheet").hidden) openPin(false); });
 function openKas(open) {
   $("kassheet").hidden = !open;
   if (!open) { document.body.classList.remove("cetak-kas"); document.title = JUDUL_HALAMAN; }
@@ -1080,7 +1110,7 @@ document.addEventListener("click", e => {
   if (e.target === $("sheet")) { openSheet(false); return; }
   if (e.target === $("kassheet")) { openKas(false); return; }
   const t = e.target.closest("button"); if (!t) return;
-  if (t.id === "kasbtn") { openKas(true); return; }
+  if (t.id === "kasbtn") { openPin(true); return; }
   if (t.id === "kasclose") { openKas(false); return; }
   if (t.id === "themebtn") { openSheet(true); return; }
   if (t.id === "sheetclose") { openSheet(false); return; }
