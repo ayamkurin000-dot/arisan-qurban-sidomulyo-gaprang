@@ -375,7 +375,7 @@ button,input{font:inherit;color:inherit}
    bethok   : nomor giliran qurban (1-10), null jika belum qurban
    prepaidUntil : (opsional) isi tahun Hijriah terakhir yang sudah dilunasi di muka, mis. 1449
    start    : tahun Hijriah giliran pertama kelompok */
-const DATA = [
+let DATA = [
  {
   "id": 1,
   "start": 1440,
@@ -876,27 +876,27 @@ function applyTexture(name) {
   state.tex = t[0];
 }
 const DEFAULT_THEME = "Bawaan"; /* ganti dengan nama tema di atas bila ingin tema awal berbeda untuk semua anggota */
-const UPDATED = "2026-12-12";
-const TARGET = 300000;
+let UPDATED = "2026-12-12";
+let TARGET = 300000;
 /* Buku kas 1447H, disalin dari sheet "KAS o" Arisan_Qurban.xlsx. Saldo dihitung otomatis. */
-const SALDO_OPERASIONAL_KET = "per Juni 2026 (1447H)";
-const KAS_AWAL = 2874000;
-const KAS_MASUK = [
+let SALDO_OPERASIONAL_KET = "per Juni 2026 (1447H)";
+let KAS_AWAL = 2874000;
+let KAS_MASUK = [
   ["Uang arisan qurban", [["50 iuran × Rp 300.000", 15000000]]],
   ["Iuran yang berqurban (mbethok)", [["Bp. Arwani", 150000], ["Bp. Tugas Prayitno", 150000], ["Sdr. Viandry Aqiellana", 200000], ["Bp. Rofiq Ashari", 150000]]],
   ["Titip qurban", [["Lek Wiji (2 kambing)", 150000], ["Mbak Tia Laras (1 kambing)", 150000]]],
   ["Sedekah", [["Bakul Bakso Arema", 8000]]]
 ];
-const KAS_KELUAR = [
+let KAS_KELUAR = [
   ["Beli kambing", [["5 kambing di Purworejo × Rp 2.800.000", 14000000]]],
   ["Rapat kopyokan", [["Bakso 24 × Rp 7.000", 168000], ["Aqua", 35000]]],
   ["Peralatan", [["Kresek 3 buah", 21000], ["Gil Goal Klik 3 buah", 30000], ["Gil Goal 10 pak", 175000], ["Rokok 5 pak", 85000], ["Sabun Wing 4 pak", 8000], ["Rokok 2 pak", 34000], ["Tali tampar 8 buah", 40000]]],
   ["Konsumsi / dapur", [["Gula 2 kg", 35000], ["Marjan", 22000], ["Cup gelas", 26000], ["Timun", 20500], ["Semangka", 99000], ["Ayam 3 kg", 96000], ["Air galon", 25000], ["Kelapa", 20000], ["Bumbu (brambang, bawang, dll.)", 57500], ["Dikurangi nilai sisa bahan", -10000]]],
   ["Jagal / penyembelihan", [["Bp. Eka", 100000]]]
 ];
-const KAS_RIWAYAT = [["1443H (2022)", 279000], ["1444H (2023)", 1304000], ["1445H (2024)", 1709000], ["1446H (2025)", 2874000]];
+let KAS_RIWAYAT = [["1443H (2022)", 279000], ["1444H (2023)", 1304000], ["1445H (2024)", 1709000], ["1446H (2025)", 2874000]];
 const jumlahKas = list => list.reduce((a, g) => a + g[1].reduce((c, i) => c + i[1], 0), 0);
-const SALDO_OPERASIONAL = KAS_AWAL + jumlahKas(KAS_MASUK) - jumlahKas(KAS_KELUAR);
+let SALDO_OPERASIONAL = KAS_AWAL + jumlahKas(KAS_MASUK) - jumlahKas(KAS_KELUAR);
 const PERIODS = [
   {y:1448, tgl:"Mei 2027", label:"Periode berjalan"},
   {y:1449, tgl:"Mei 2028", label:"Mendatang"},
@@ -1228,6 +1228,70 @@ let savedTex = "Polos";
 try { savedTex = localStorage.getItem(TEX_KEY) || "Polos"; } catch(e) {}
 applyTexture(savedTex);
 renderAll();
+/* ============ data dari Google Sheet ============
+   Isi SHEET_ID dengan ID file Google Sheet (bagian di antara /d/ dan /edit pada alamatnya).
+   File harus dibagikan: Bagikan > Siapa saja yang memiliki link > Pelihat.
+   Kosongkan ("") untuk memakai data cadangan di atas saja. Jika Sheet gagal dibaca, data cadangan dipakai. */
+const SHEET_ID = "";
+function csvParse(t) {
+  const rows = []; let r = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { r.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; r.push(f); f = ""; rows.push(r); r = []; }
+    else f += c;
+  }
+  if (f !== "" || r.length) { r.push(f); rows.push(r); }
+  return rows;
+}
+const csvObj = t => { const [h, ...b] = csvParse(t); const k = h.map(x => x.trim().toLowerCase()); return b.filter(r => r.some(x => x.trim() !== "")).map(r => Object.fromEntries(k.map((n, i) => [n, (r[i] || "").trim()]))); };
+const angka = v => { const n = parseInt(String(v).replace(/[^\d-]/g, ""), 10); return isNaN(n) ? 0 : n; };
+const angkaOrNull = v => String(v).trim() === "" ? null : angka(v);
+function tglIso(v) {
+  v = String(v).trim(); let m;
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v))) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  if ((m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(v))) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  return v;
+}
+const kelompokKas = rows => { const o = []; rows.forEach(r => { let g = o.find(x => x[0] === r.kategori); if (!g) o.push(g = [r.kategori, []]); g[1].push([r.uraian, angka(r.jumlah)]); }); return o; };
+async function muatSheet() {
+  if (!SHEET_ID) return;
+  const ambil = async tab => {
+    const res = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${tab}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(tab + " " + res.status);
+    return csvObj(await res.text());
+  };
+  try {
+    const [ang, byr, kel, masuk, keluar, riwayat, set] = await Promise.all(["Anggota", "Pembayaran", "Kelompok", "KasMasuk", "KasKeluar", "KasRiwayat", "Pengaturan"].map(ambil));
+    if (!ang.length || !kel.length) throw new Error("Sheet kosong");
+    const cfg = Object.fromEntries(set.map(r => [r.kunci, r.nilai]));
+    const baru = kel.map(k => ({ id: angka(k.kelompok), start: angka(k.mulai), members: [] })).sort((a, b) => a.id - b.id);
+    ang.forEach(r => {
+      const g = baru.find(x => x.id === angka(r.kelompok)); if (!g) return;
+      const m = { n: angka(r.no), name: r.nama, bethok: angkaOrNull(r.bethok), pay: {} };
+      const lp = angkaOrNull(r.lunas_sampai); if (lp) m.prepaidUntil = lp;
+      g.members.push(m);
+    });
+    baru.forEach(g => g.members.sort((a, b) => a.n - b.n));
+    byr.forEach(r => {
+      const g = baru.find(x => x.id === angka(r.kelompok)), m = g && g.members.find(x => x.n === angka(r.no)); if (!m) return;
+      const per = String(angka(r.periode)); (m.pay[per] = m.pay[per] || []).push([tglIso(r.tanggal), angka(r.jumlah)]);
+    });
+    baru.forEach(g => g.members.forEach(m => { const P = PERIODS[0].y; if (!m.pay[P]) m.pay[P] = []; }));
+    DATA = baru;
+    TARGET = angka(cfg.target_iuran) || TARGET;
+    KAS_AWAL = angka(cfg.kas_awal);
+    SALDO_OPERASIONAL_KET = cfg.keterangan_saldo || SALDO_OPERASIONAL_KET;
+    if (cfg.diperbarui) UPDATED = tglIso(cfg.diperbarui);
+    KAS_MASUK = kelompokKas(masuk); KAS_KELUAR = kelompokKas(keluar);
+    KAS_RIWAYAT = riwayat.map(r => [r.label, angka(r.jumlah)]);
+    SALDO_OPERASIONAL = KAS_AWAL + jumlahKas(KAS_MASUK) - jumlahKas(KAS_KELUAR);
+    renderAll();
+  } catch (err) { console.warn("Google Sheet tidak terbaca, memakai data cadangan:", err); }
+}
+muatSheet();
 </script>
 
 </body>
