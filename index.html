@@ -110,13 +110,13 @@ button,input{font:inherit;color:inherit}
 .kasbtn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ff8176,0 1px 0 #6e0500,0 2px 3px rgba(0,0,0,.35),0 0 6px 1px #ff2d1e}
 @media (prefers-reduced-motion:no-preference){.kasbtn{animation:kasglow 1.8s ease-in-out infinite;transition:transform .12s}.kasbtn:active{animation:none}}
 @keyframes kasglow{50%{filter:brightness(1.18) drop-shadow(0 0 4px #ff3223)}}
-.titipbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid var(--hero-line);border-radius:8px;min-height:30px;padding:3px 9px;line-height:1.15;color:var(--hero-ink);background:rgba(255,255,255,.08);cursor:pointer;text-align:center}
-.titipbtn b{font-size:10px;font-weight:800;letter-spacing:.1em}
-.titipbtn small{font-size:9.5px;color:var(--hero-soft)}
-.titipbtn::after{content:"";position:absolute;inset:-8px -3px}
-.titipbtn:active{transform:translateY(1px);background:rgba(255,255,255,.16)}
+.titipbtn{position:relative;border:0;border-radius:6px;min-height:22px;padding:3px 11px;line-height:1.2;font-size:10px;font-weight:800;letter-spacing:.1em;white-space:nowrap;color:#3d2c00;cursor:pointer;
+  background:linear-gradient(180deg,#ffe98a 0%,#ffc61a 48%,#e0a000 100%);
+  box-shadow:inset 0 1px 0 #fff3b8,inset 0 -2px 3px #c98f00,0 3px 0 #7a5600,0 4px 6px rgba(0,0,0,.45)}
+.titipbtn::after{content:"";position:absolute;inset:-11px -4px}
+.titipbtn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #fff0a8,0 1px 0 #7a5600,0 2px 3px rgba(0,0,0,.35)}
 .kasstrip .berjalan{min-width:0;flex:1 1 auto}
-@media (max-width:380px){.kasaksi2{gap:7px}.titipbtn{padding:3px 7px}}
+@media (max-width:380px){.kasaksi2{gap:7px}.titipbtn{padding:3px 8px;letter-spacing:.06em}}
 .kaspanel{max-height:86%}
 .kasbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .acc{display:flex;justify-content:space-between;gap:6px;width:112px;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -358,7 +358,7 @@ body::before{background:var(--hero)}
 <div class="kasstrip"><div class="wrap">
   <!-- Ganti tiap selesai Idul Adha. Perkiraan: KHGT Muhammadiyah 16 Mei, kalender Kemenag 17 Mei 2027. -->
   <p class="berjalan"><b>Periode berjalan 1448H</b><span>Perkiraan Idul Adha: 16–17 Mei 2027</span></p>
-  <div class="kasaksi2"><button type="button" class="themebtn" id="themebtn" aria-haspopup="dialog" aria-label="Pilih tema"><i></i></button><button type="button" class="titipbtn" id="titipbtn" aria-haspopup="dialog" aria-label="Daftar yang pernah titip qurban"><b>TITIP</b><small>Qurban</small></button><button type="button" class="kasbtn" id="kasbtn" aria-haspopup="dialog">KAS</button></div>
+  <div class="kasaksi2"><button type="button" class="themebtn" id="themebtn" aria-haspopup="dialog" aria-label="Pilih tema"><i></i></button><button type="button" class="titipbtn" id="titipbtn" aria-haspopup="dialog" aria-label="Daftar yang pernah titip qurban">TITIP QURBAN</button><button type="button" class="kasbtn" id="kasbtn" aria-haspopup="dialog">KAS</button></div>
 </div></div>
 
 <main class="wrap" id="main">
@@ -1068,12 +1068,22 @@ let TITIP_QURBAN = [
   { y: "1443H", m: "2022", list: [["Yu Is (Isti'anah)", "kambing"], ["Lasono + Saumi", "kambing"], ["Moh. Alfan bin Moh. Arwani", "kambing"]] }
 ];
 function renderTitip() {
+  /* Penitip periode berjalan yang sudah menyerahkan dana (tab DanaTitipan) tetapi belum tercatat di tab TITIP QURBAN. */
+  const cur = PERIODS[0].y + "H", nm = x => String(x).trim().toLowerCase();
+  const sudahTercatat = new Set(((TITIP_QURBAN.find(t => t.y === cur) || { list: [] }).list).map(x => nm(x[0])));
+  const menunggu = DANA_TITIP.filter(t => !sudahTercatat.has(nm(t.nama)));
   const jml = TITIP_QURBAN.reduce((a, t) => a + t.list.length, 0);
+  const kotak = (list, ketFn) => `<div class="kasbox">` + list.map((x, k) => `<div class="kr km" style="display:block"><b>${k + 1}. ${esc(x[0])}</b>${x[1] ? `<small>${esc(x[1])}</small>` : ""}</div>`).join("") + `</div>`;
+  const bagianMenunggu = menunggu.length
+    ? `<div class="kashead first">${cur} · ${MASEHI[PERIODS[0].y]} <span style="font-weight:600;opacity:.8">(${menunggu.length} penitip, menunggu penyembelihan)</span></div>` +
+      kotak(menunggu.map(t => [t.nama, t.harga === null ? "Sudah titip, kambing belum dibeli" : "Sudah titip, kambing sudah dibeli"]))
+    : "";
   $("titipbody").innerHTML =
-    `<div class="kasutama"><span>Total yang pernah titip qurban</span><strong class="num">${jml} penitip</strong><span>${TITIP_QURBAN.length} periode (${TITIP_QURBAN[TITIP_QURBAN.length - 1].y}–${TITIP_QURBAN[0].y})</span></div>` +
+    `<div class="kasutama"><span>Total yang pernah titip qurban</span><strong class="num">${jml} penitip</strong><span>${TITIP_QURBAN.length} periode (${TITIP_QURBAN[TITIP_QURBAN.length - 1].y}–${TITIP_QURBAN[0].y})${menunggu.length ? ` · ditambah ${menunggu.length} penitip ${cur} yang menunggu` : ""}</span></div>` +
+    bagianMenunggu +
     TITIP_QURBAN.map((t, i) =>
-      `<div class="kashead${i === 0 ? " first" : ""}">${t.y} · ${t.m} <span style="font-weight:600;opacity:.8">(${t.list.length} penitip)</span></div><div class="kasbox">` +
-      t.list.map(([n, ket], k) => `<div class="kr km" style="display:block"><b>${k + 1}. ${esc(n)}</b>${ket ? `<small>${esc(ket)}</small>` : ""}</div>`).join("") + `</div>`).join("");
+      `<div class="kashead${i === 0 && !menunggu.length ? " first" : ""}">${t.y} · ${t.m} <span style="font-weight:600;opacity:.8">(${t.list.length} penitip)</span></div>` +
+      kotak(t.list)).join("");
 }
 function openTitip(open) {
   $("titipsheet").hidden = !open;
@@ -1385,6 +1395,7 @@ async function muatDanaTitip() {
     DANA_TITIP = rows.filter(r => r.nama && angka(r.diterima) > 0).map(r => ({ nama: r.nama, diterima: angka(r.diterima), harga: angkaOrNull(r.harga_beli) }));
     SALDO_OPERASIONAL = hitungSaldo();
     renderAll();
+    if (!$("titipsheet").hidden) renderTitip();
   } catch (err) { console.warn("Tab DanaTitipan tidak terbaca:", err); }
 }
 muatSheet().then(muatDanaTitip);
