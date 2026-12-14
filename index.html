@@ -78,7 +78,7 @@ button,input{font:inherit;color:inherit}
 
 .caption{background:var(--hero);color:var(--hero-soft);text-align:center;font-size:11.5px;line-height:1.4;padding-block:10px 0}
 /* kas belum terpakai */
-.kasstrip{background:var(--hero);padding-bottom:12px}
+.kasstrip{background:var(--hero);padding-top:12px;padding-bottom:0}
 .kasstrip .wrap{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .berjalan{margin:0;color:var(--hero-ink);line-height:1.35}
 .berjalan b{display:block;font-size:14px;font-weight:800}
@@ -355,6 +355,7 @@ body::before{background:var(--hero)}
 .item .who b,.item .stat small,.item .detail,.item .detail h3,.item .detail .none,.corner .qfr,.corner .grp{color:inherit!important}
 .item .detail{border-top:1px dashed rgba(255,255,255,.5)!important}
 .corner .qfr{border-color:currentColor!important}
+.kasstrip{padding-top:12px!important;padding-bottom:0!important}
 </style>
 
 </head>
@@ -363,17 +364,17 @@ body::before{background:var(--hero)}
 <div class="caption"><div class="wrap">
   Arisan Qurban Musholla Mamba'ul Huda &amp; Jl. Sidomulyo<br>Gaprang, Kanigoro, Blitar.</div></div>
 
-<div class="tabsbar">
-  <div class="wrap">
-    <div class="tabs" id="tabs" role="tablist" aria-label="Pilih kelompok"></div>
-      </div>
-</div>
-
 <div class="kasstrip"><div class="wrap">
   <!-- Ganti tiap selesai Idul Adha. Perkiraan: KHGT Muhammadiyah 16 Mei, kalender Kemenag 17 Mei 2027. -->
   <p class="berjalan"><b>Periode berjalan 1448H</b><span>Perkiraan Idul Adha: 16–17 Mei 2027</span></p>
   <div class="kasaksi2"><button type="button" class="themebtn" id="themebtn" aria-haspopup="dialog" aria-label="Pengaturan tema"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button><button type="button" class="titipbtn" id="titipbtn" aria-haspopup="dialog" aria-label="Daftar yang pernah titip qurban">TITIP QURBAN</button><button type="button" class="kasbtn" id="kasbtn" aria-haspopup="dialog">KAS</button></div>
 </div></div>
+
+<div class="tabsbar">
+  <div class="wrap">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Pilih kelompok"></div>
+      </div>
+</div>
 
 <main class="wrap" id="main">
   <section class="summary" id="summary" aria-live="polite"></section>
@@ -1073,15 +1074,18 @@ $("kascetak").addEventListener("click", () => { siapkanCetak(); window.print(); 
 /* kode pembuka rincian kas. Hanya penghalang ringan: siapa pun yang membuka kode sumber bisa melihatnya. */
 const KODE_KAS = "21";
 let pinTujuan = "lanjut";
+const kodeSudah = () => { try { return localStorage.getItem("aq-kode") === KODE_KAS; } catch (e) { return false; } };
+const bukaTujuan = () => pinTujuan === "tema" ? openTema(true) : openKas(true, "lanjut");
 function openPin(open, tujuan) {
   if (tujuan) pinTujuan = tujuan;
+  if (open && kodeSudah()) { bukaTujuan(); return; }
   $("pinsheet").hidden = !open;
   $("pin").value = ""; $("pinpesan").textContent = "";
   if (open) $("pin").focus(); /* fokus langsung agar keyboard HP muncul */
 }
 $("pin").addEventListener("input", () => {
   const v = $("pin").value;
-  if (v === KODE_KAS) { $("pin").blur(); openPin(false); if (pinTujuan === "tema") openTema(true); else openKas(true, "lanjut"); return; }
+  if (v === KODE_KAS) { $("pin").blur(); openPin(false); try { localStorage.setItem("aq-kode", KODE_KAS); } catch (e) {} bukaTujuan(); return; }
   $("pinpesan").textContent = v.length >= KODE_KAS.length ? "Kode salah, coba lagi." : "";
   if (v.length >= KODE_KAS.length) $("pin").value = "";
 });
