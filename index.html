@@ -920,7 +920,14 @@ let KAS_KELUAR = [
 ];
 let KAS_RIWAYAT = [["1443H (2022)", 279000], ["1444H (2023)", 1304000], ["1445H (2024)", 1709000], ["1446H (2025)", 2874000]];
 const jumlahKas = list => list.reduce((a, g) => a + g[1].reduce((c, i) => c + i[1], 0), 0);
-let SALDO_OPERASIONAL = KAS_AWAL + jumlahKas(KAS_MASUK) - jumlahKas(KAS_KELUAR);
+/* Dana kambing titipan (bukan uang kas). Tab "DanaTitipan": nama | diterima | harga_beli.
+   harga_beli kosong = kambing belum dibeli, uang masih ditahan dan TIDAK masuk saldo.
+   harga_beli terisi = hanya selisih (diterima - harga_beli) yang masuk kas. */
+let DANA_TITIP = [];
+const titipDitahan = () => DANA_TITIP.filter(t => t.harga === null);
+const titipSisa = () => DANA_TITIP.filter(t => t.harga !== null).map(t => [`${t.nama} (diterima ${rp(t.diterima)}, kambing ${rp(t.harga)})`, t.diterima - t.harga]);
+const hitungSaldo = () => KAS_AWAL + jumlahKas(KAS_MASUK) - jumlahKas(KAS_KELUAR) + titipSisa().reduce((a, x) => a + x[1], 0);
+let SALDO_OPERASIONAL = hitungSaldo();
 const PERIODS = [
   {y:1448, tgl:"Mei 2027", label:"Periode berjalan"},
   {y:1449, tgl:"Mei 2028", label:"Mendatang"},
@@ -1012,7 +1019,15 @@ function renderKas(mode) {
   const daftar = list => list.map(([judul, items]) =>
     `<div class="kg">${judul}</div>` + items.map(([n, v]) => row("km", `<b>${n}</b>`, v)).join("") +
     (items.length > 1 ? row("sub", "Jumlah", jumlahKas([[judul, items]])) : "")).join("");
-  const masuk = jumlahKas(KAS_MASUK), keluar = jumlahKas(KAS_KELUAR);
+  const sisaT = titipSisa(), masukList = sisaT.length ? KAS_MASUK.concat([["Sisa dana kambing titipan", sisaT]]) : KAS_MASUK;
+  const masuk = jumlahKas(masukList), keluar = jumlahKas(KAS_KELUAR);
+  const tahan = titipDitahan(), tahanTotal = tahan.reduce((a, t) => a + t.diterima, 0);
+  const danaTitip = tahan.length
+    ? head("Dana titipan qurban (bukan uang kas)") + `<div class="kasbox">` +
+      tahan.map(t => row("km", `<b>${esc(t.nama)}</b><small>Dana kambing, belum dibelikan</small>`, t.diterima)).join("") +
+      row("grand", "JUMLAH DANA TITIPAN", tahanTotal) + `</div>` +
+      `<p class="kasnote">Uang ini milik penitip untuk membeli kambing qurban mereka, tidak dihitung sebagai uang kas.</p>`
+    : "";
   const muka = k.groups.filter(x => x.members.length).map(x =>
     `<div class="kg">Kelompok ${x.g.id}</div>` +
     x.members.map((r, n) => row("km", `<b>${n + 1}. ${esc(r.m.name)}</b>${r.items.map(i => `<small>${esc(i.txt)}${r.items.length > 1 ? " = " + rp(i.amt) : ""}</small>`).join("")}`, r.total)).join("") +
@@ -1037,9 +1052,10 @@ function renderKas(mode) {
     `<div class="kasutama"><span>Jumlah uang kas</span><strong class="num">${rp(op)}</strong><span>${SALDO_OPERASIONAL_KET}</span></div>` +
     head("Sisa uang kegiatan qurban").replace("kashead", "kashead first") + `<div class="kasbox">` +
     row("km", "<b>Sisa tahun lalu</b><small>Saldo akhir 1446H</small>", KAS_AWAL) +
-    lipat("➕ Uang masuk", masuk, daftar(KAS_MASUK)) +
+    lipat("➕ Uang masuk", masuk, daftar(masukList)) +
     lipat("➖ Uang keluar", keluar, daftar(KAS_KELUAR)) +
     row("grand", "SISA SEKARANG", op) + `</div>` +
+    danaTitip +
     riwayat;
 }
 /* ============ riwayat titip qurban ============
@@ -1330,11 +1346,10 @@ async function muatSheet() {
     if (cfg.diperbarui) UPDATED = tglIso(cfg.diperbarui);
     KAS_MASUK = kelompokKas(masuk); KAS_KELUAR = kelompokKas(keluar);
     KAS_RIWAYAT = riwayat.map(r => [r.label, angka(r.jumlah)]);
-    SALDO_OPERASIONAL = KAS_AWAL + jumlahKas(KAS_MASUK) - jumlahKas(KAS_KELUAR);
+    SALDO_OPERASIONAL = hitungSaldo();
     renderAll();
   } catch (err) { console.warn("Google Sheet tidak terbaca, memakai data cadangan:", err); }
 }
-muatSheet();
 /* Tab "TITIP QURBAN" di Google Sheet yang sama, dibaca lewat gid-nya (nama tab boleh diubah, gid tidak berubah).
    Kolom: A No | B Periode (H) | C Tahun (M) | D Nama Penitip | E Jenis Hewan | F Atas Nama Qurban | G Sumber.
    Hanya baris yang kolom B-nya berbentuk "1447H" dan kolom D-nya terisi yang dipakai, jadi judul, total, dan catatan diabaikan.
@@ -1359,6 +1374,21 @@ async function muatTitip() {
     if (!$("titipsheet").hidden) renderTitip();
   } catch (err) { console.warn("Tab TITIP QURBAN tidak terbaca, memakai data cadangan:", err); }
 }
+/* Tab "DanaTitipan": kolom nama | diterima | harga_beli. Terpisah dari muatSheet; bila tab belum ada atau gagal dibaca, dana titipan dianggap kosong.
+   Dipanggil setelah muatSheet selesai supaya saldo dihitung dari data terbaru. */
+async function muatDanaTitip() {
+  if (!SHEET_ID) return;
+  try {
+    const res = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=DanaTitipan`, { cache: "no-store" });
+    if (!res.ok) throw new Error("DanaTitipan " + res.status);
+    const rows = csvObj(await res.text());
+    if (!rows.length || !("diterima" in rows[0]) || !("nama" in rows[0])) return;
+    DANA_TITIP = rows.filter(r => r.nama && angka(r.diterima) > 0).map(r => ({ nama: r.nama, diterima: angka(r.diterima), harga: angkaOrNull(r.harga_beli) }));
+    SALDO_OPERASIONAL = hitungSaldo();
+    renderAll();
+  } catch (err) { console.warn("Tab DanaTitipan tidak terbaca:", err); }
+}
+muatSheet().then(muatDanaTitip);
 muatTitip();
 </script>
 
