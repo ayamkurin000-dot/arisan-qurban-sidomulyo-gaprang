@@ -68,8 +68,6 @@ button,input{font:inherit;color:inherit}
 
 /* theme picker */
 .mast .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.themebtn{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--hero-line);background:var(--hero);color:var(--hero-ink);border-radius:999px;padding:8px 14px;min-height:40px;font-size:13px;font-weight:700;cursor:pointer}
-.themebtn i{display:block;width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--hero-ink),var(--hero-soft),var(--hero-ink));border:1px solid var(--hero-line)}
 .sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:var(--scrim)}
 .sheet[hidden]{display:none}
 .panel{width:100%;max-width:640px;max-height:78%;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.35)}
@@ -77,19 +75,6 @@ button,input{font:inherit;color:inherit}
 .panel h2{margin:0;font-size:17px;font-weight:800}
 .panel header button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;min-height:40px;font-weight:700;cursor:pointer}
 .panel .hint{margin:0;padding:0 max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));font-size:12.5px;color:var(--muted)}
-.swatches{flex:1 1 auto;min-height:0;grid-auto-rows:max-content;align-content:start;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:2px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overscroll-behavior:contain}
-@media (min-width:480px){.swatches{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.sttabs{display:flex;gap:8px;padding:0 max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
-.sttabs button{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:40px;font-weight:800;cursor:pointer}
-.sttabs button[aria-pressed="true"]{background:var(--hero);color:var(--hero-ink);border-color:var(--hero)}
-.sw .b.tx{height:56px;display:block;background-color:var(--bg)}
-.sw{display:block;border:0;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;box-shadow:0 0 0 1px var(--line);background:var(--surface)}
-.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--focus)}
-.sw .a{display:block;padding:8px 10px;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sw .b{display:block;padding:8px 10px 10px;font-size:12.5px;font-weight:600}
-.sw .b em{font-style:normal;font-weight:800}
-.sw .dots{display:flex;gap:4px;margin-top:6px}
-.sw .dots i{display:block;width:16px;height:8px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--line)}
 
 .caption{background:var(--hero);color:var(--hero-soft);text-align:center;font-size:11.5px;line-height:1.4;padding-block:10px 0}
 /* kas belum terpakai */
@@ -100,9 +85,6 @@ button,input{font:inherit;color:inherit}
 .berjalan span{display:block;font-size:12px;color:var(--hero-soft)}
 #summary,#main .tools{display:none}
 .kasaksi2{display:flex;align-items:center;gap:10px;flex:none}
-.kasaksi2 .themebtn{position:relative;padding:0;min-height:0;width:22px;height:22px;justify-content:center;gap:0}
-.kasaksi2 .themebtn i{width:16px;height:16px}
-.kasaksi2 .themebtn::after{content:"";position:absolute;inset:-10px}
 .kasbtn{position:relative;border:0;border-radius:6px;min-width:46px;min-height:22px;padding:3px 11px;line-height:1.2;font-size:10px;font-weight:800;letter-spacing:.12em;color:#fff;cursor:pointer;text-shadow:0 1px 1px rgba(0,0,0,.45);
   background:linear-gradient(180deg,#ff6b5e 0%,#f0180c 48%,#b80b02 100%);
   box-shadow:inset 0 1px 0 #ff9a90,inset 0 -2px 3px #a80a02,0 3px 0 #6e0500,0 4px 6px rgba(0,0,0,.45),0 0 8px 1px #ff2d1e}
@@ -341,6 +323,19 @@ body::before{background:var(--hero)}
 .chip[aria-pressed="true"],.sttabs button[aria-pressed="true"]{background:var(--herograd)}
 .periods .cur{background:linear-gradient(180deg,var(--bb),var(--hero-ink))}
 .kashead{background:var(--herograd)}
+
+/* ===== tema tombol kapsul mengkilap (semua tombol) ===== */
+:root{--gold:#f2c230;--gold-d:#9a6c00;--gloss:linear-gradient(180deg,rgba(255,255,255,.55) 0,rgba(255,255,255,.08) 50%,transparent 51%)}
+.tab,.pk,.chip,.periods button,.panel header button,.kaslanjut,.kascetak,.pinbox button,.kasbtn,.titipbtn{
+  border:0!important;border-radius:999px!important;font-weight:800;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.55);transition:transform .12s;
+  background:var(--gloss),linear-gradient(180deg,#7bb8ff,#2a78ea 48%,#0b3fae)!important;
+  box-shadow:0 0 0 2px var(--gold),inset 0 -3px 4px rgba(0,20,90,.45),0 3px 0 2px var(--gold-d),0 6px 8px rgba(0,0,0,.4)!important}
+.tab b,.tab small,.pk span,.pk small,.periods button b,.periods button span{color:inherit!important}
+.tab[aria-selected="true"],.pk[aria-pressed="true"],.chip[aria-pressed="true"],.periods button[aria-pressed="true"],.kaslanjut{
+  background:var(--gloss),linear-gradient(180deg,#78e272,#1fae2b 48%,#0a6516)!important}
+.kasbtn{background:var(--gloss),linear-gradient(180deg,#ff7a6b,#e01208 48%,#9a0700)!important}
+.titipbtn{color:#3d2c00!important;text-shadow:0 1px 0 rgba(255,255,255,.5);background:var(--gloss),linear-gradient(180deg,#fff08a,#ffc61a 48%,#d89300)!important}
+.tab:active,.pk:active,.chip:active,.periods button:active,.panel header button:active,.kaslanjut:active,.kascetak:active,.pinbox button:active,.kasbtn:active,.titipbtn:active{transform:translateY(2px)}
 </style>
 
 </head>
@@ -358,7 +353,7 @@ body::before{background:var(--hero)}
 <div class="kasstrip"><div class="wrap">
   <!-- Ganti tiap selesai Idul Adha. Perkiraan: KHGT Muhammadiyah 16 Mei, kalender Kemenag 17 Mei 2027. -->
   <p class="berjalan"><b>Periode berjalan 1448H</b><span>Perkiraan Idul Adha: 16–17 Mei 2027</span></p>
-  <div class="kasaksi2"><button type="button" class="themebtn" id="themebtn" aria-haspopup="dialog" aria-label="Pilih tema"><i></i></button><button type="button" class="titipbtn" id="titipbtn" aria-haspopup="dialog" aria-label="Daftar yang pernah titip qurban">TITIP QURBAN</button><button type="button" class="kasbtn" id="kasbtn" aria-haspopup="dialog">KAS</button></div>
+  <div class="kasaksi2"><button type="button" class="titipbtn" id="titipbtn" aria-haspopup="dialog" aria-label="Daftar yang pernah titip qurban">TITIP QURBAN</button><button type="button" class="kasbtn" id="kasbtn" aria-haspopup="dialog">KAS</button></div>
 </div></div>
 
 <main class="wrap" id="main">
@@ -394,15 +389,6 @@ body::before{background:var(--hero)}
   <div class="panel kaspanel" role="dialog" aria-modal="true" aria-labelledby="titiptitle">
     <header><h2 id="titiptitle">Yang Pernah Titip Qurban</h2><button type="button" id="titipclose">Tutup</button></header>
     <div class="kasbody" id="titipbody"></div>
-  </div>
-</div>
-
-<div class="sheet" id="sheet" hidden>
-  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheettitle">
-    <header><h2 id="sheettitle">Pilih tema</h2><button type="button" id="sheetclose">Tutup</button></header>
-    <p class="hint">Warna dan tekstur hanya berubah di HP Anda sendiri.</p>
-    <div class="sttabs"><button type="button" data-st="warna">Warna</button><button type="button" data-st="tekstur">Tekstur</button></div>
-    <div class="swatches" id="swatches"></div>
   </div>
 </div>
 
@@ -859,47 +845,6 @@ let DATA = [
   ]
  }
 ];
-const THEMES = [{"n":"Mesin Cyan","d":1,"bg":"#050d0b","surface":"#1a2924","ink":"#d4e8de","muted":"#86a99a","line":"#43534d","hero":"#0c2622","hi":"#4de3ff","hs":"#36a1b2","hl":"#1a5053","lu":"#101010","lub":"#229f67","ku":"#101010","kub":"#d5ac30","be":"#bd4947","beb":"#3e302c","ob":"#ffffff","bl":"#a2b5ac","blb":"#34443e","fo":"#d4e8de","sc":"#020504","h2":"#050e0c","b1":"#5ae6ff","b2":"#1da3b8","b3":"#17788a","bs":"#0d4a58","bb":"#aaf3ff","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#13383c"},{"n":"Electric","d":1,"bg":"#04071a","surface":"#191f38","ink":"#d8deea","muted":"#8d9fcf","line":"#43495f","hero":"#0a1f5c","hi":"#5cc8ff","hs":"#3f8dc6","hl":"#1c4480","lu":"#101010","lub":"#1e9567","ku":"#101010","kub":"#d2a230","be":"#b93f47","beb":"#3c263b","ob":"#ffffff","bl":"#9fa5b5","blb":"#343a51","fo":"#d8deea","sc":"#02030a","h2":"#040818","b1":"#5aa8ff","b2":"#1a6bff","b3":"#0f48c4","bs":"#0a2b78","bb":"#a9ceff","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#0d2248"},{"n":"Zamrud","d":1,"bg":"#06110c","surface":"#1b2b24","ink":"#d6e9e0","muted":"#91b6a4","line":"#44554d","hero":"#113b28","hi":"#81f8c1","hs":"#5ab68b","hl":"#2a654a","lu":"#101010","lub":"#22a15c","ku":"#101010","kub":"#d5ae25","be":"#bd4b3c","beb":"#3f3229","ob":"#ffffff","bl":"#a4b6ae","blb":"#35463e","fo":"#d6e9e0","sc":"#020705","h2":"#06160f","b1":"#71f4b7","b2":"#1ee186","b3":"#16a763","bs":"#0e683e","bb":"#aaf8d4","b1t":"#0c0c0c","b3t":"#0c0c0c","bg2":"#143e2a"},{"n":"Samudra","d":1,"bg":"#060b11","surface":"#1b232c","ink":"#d6dfe9","muted":"#8fa2b8","line":"#444c56","hero":"#0f253d","hi":"#7eb9fc","hs":"#5785b9","hl":"#274667","lu":"#101010","lub":"#219666","ku":"#101010","kub":"#d5a32f","be":"#bc4046","beb":"#3e2932","ob":"#ffffff","bl":"#9ea7b0","blb":"#353d46","fo":"#d6dfe9","sc":"#020407","h2":"#060d16","b1":"#6eaef7","b2":"#217ee8","b3":"#1259ab","bs":"#0b376a","bb":"#a8cefa","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#13273f"},{"n":"Nebula","d":1,"bg":"#0b0611","surface":"#231b2b","ink":"#dfd6e9","muted":"#a291b6","line":"#4c4455","hero":"#25113b","hi":"#b97efc","hs":"#8558b8","hl":"#462965","lu":"#101010","lub":"#2d9066","ku":"#101010","kub":"#e09d2f","be":"#c83a46","beb":"#472231","ob":"#ffffff","bl":"#a79eb0","blb":"#3d3546","fo":"#dfd6e9","sc":"#040207","h2":"#0e0616","b1":"#ae6ef7","b2":"#7918e7","b3":"#5912ab","bs":"#370b6a","bb":"#cea8fa","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#2b193f"},{"n":"Rubi","d":1,"bg":"#110608","surface":"#2b1b1e","ink":"#e9d6d9","muted":"#b69197","line":"#554447","hero":"#3b1118","hi":"#fa7f94","hs":"#b75869","hl":"#652933","lu":"#101010","lub":"#368d54","ku":"#101010","kub":"#e99a1e","be":"#d13735","beb":"#502123","ob":"#ffffff","bl":"#b09ea1","blb":"#463538","fo":"#e9d6d9","sc":"#070203","h2":"#160609","b1":"#f66f86","b2":"#e41b3c","b3":"#a9142d","bs":"#690c1c","bb":"#f9a9b6","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#3e131b"},{"n":"Emas Hitam","d":1,"bg":"#0f0d08","surface":"#29251e","ink":"#e8e3d7","muted":"#b0a997","line":"#534f47","hero":"#362d17","hi":"#f8d781","hs":"#b49c5c","hl":"#61522e","lu":"#101010","lub":"#359b51","ku":"#101010","kub":"#e9a81b","be":"#d04532","beb":"#4e2c22","ob":"#ffffff","bl":"#b5b0a6","blb":"#444038","fo":"#e8e3d7","sc":"#060503","h2":"#141008","b1":"#f4cf71","b2":"#e1aa1e","b3":"#a77e16","bs":"#684e0e","bb":"#f8e2aa","b1t":"#0c0c0c","b3t":"#0c0c0c","bg2":"#3c3116"},{"n":"Senja","d":1,"bg":"#110a06","surface":"#2b211b","ink":"#e9ddd6","muted":"#b69e91","line":"#554a44","hero":"#3b2111","hi":"#fdac7c","hs":"#b97b57","hl":"#664029","lu":"#101010","lub":"#369450","ku":"#101010","kub":"#eaa11a","be":"#d13e31","beb":"#502720","ob":"#ffffff","bl":"#b0a59e","blb":"#463b35","fo":"#e9ddd6","sc":"#070402","h2":"#160c06","b1":"#f9a06c","b2":"#e96316","b3":"#ac4a10","bs":"#6b2e0a","bb":"#fbc6a7","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#3f2313"},{"n":"Sakura","d":1,"bg":"#10070c","surface":"#2b1c24","ink":"#e9d6e0","muted":"#b493a4","line":"#55454d","hero":"#391328","hi":"#f881c1","hs":"#b55b8b","hl":"#632b4a","lu":"#101010","lub":"#358d5c","ku":"#101010","kub":"#e99a25","be":"#d0373c","beb":"#4f2229","ob":"#ffffff","bl":"#b6a4ae","blb":"#46363e","fo":"#e9d6e0","sc":"#060305","h2":"#15070e","b1":"#f471b7","b2":"#e33090","b3":"#a71663","bs":"#680e3e","bb":"#f8aad4","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#3d152a"},{"n":"Tosca","d":1,"bg":"#061111","surface":"#1b2c2b","ink":"#d6e9e8","muted":"#8fb8b6","line":"#445655","hero":"#0f3d3b","hi":"#81f8f2","hs":"#59b7b2","hl":"#286663","lu":"#101010","lub":"#22a164","ku":"#101010","kub":"#d5ae2d","be":"#bd4b44","beb":"#3f3330","ob":"#ffffff","bl":"#a4b6b5","blb":"#354645","fo":"#d6e9e8","sc":"#020707","h2":"#061616","b1":"#71f4ed","b2":"#1ee1d7","b3":"#16a79f","bs":"#0e6863","bb":"#aaf8f4","b1t":"#0c0c0c","b3t":"#0c0c0c","bg2":"#143e3c"},{"n":"Titanium","d":1,"bg":"#0a0b0d","surface":"#212326","ink":"#dbdfe4","muted":"#9ea3a8","line":"#4a4c50","hero":"#1e252f","hi":"#9cb8de","hs":"#7085a1","hl":"#3a4556","lu":"#101010","lub":"#269660","ku":"#101010","kub":"#daa32a","be":"#c14041","beb":"#44292c","ob":"#ffffff","bl":"#a9adb1","blb":"#3b3d41","fo":"#dbdfe4","sc":"#040405","h2":"#0b0e11","b1":"#90aed5","b2":"#537eb6","b3":"#385985","bs":"#233752","bb":"#bccee6","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#1f2733"},{"n":"Matrix","d":1,"bg":"#070f09","surface":"#1d2a1f","ink":"#d6e9d9","muted":"#95b299","line":"#465448","hero":"#15371a","hi":"#7aff8c","hs":"#57b964","hl":"#2b6333","lu":"#101010","lub":"#20a353","ku":"#101010","kub":"#d3b01c","be":"#bb4c33","beb":"#403123","ob":"#ffffff","bl":"#a4b6a7","blb":"#374539","fo":"#d6e9d9","sc":"#030604","h2":"#081409","b1":"#66ff7a","b2":"#0df22b","b3":"#09b320","bs":"#066f14","bb":"#a3ffaf","b1t":"#0c0c0c","b3t":"#0c0c0c","bg2":"#123f19"},{"n":"Daun","d":0,"bg":"#dee6e2","surface":"#f5f5f5","ink":"#122b1d","muted":"#4e6a5a","line":"#c3c9c5","hero":"#1b7e48","hi":"#ffffff","hs":"#afd2bf","hl":"#4d9a70","lu":"#101010","lub":"#1c9451","ku":"#101010","kub":"#d0a11a","be":"#b73d31","beb":"#e7cdca","ob":"#ffffff","bl":"#4f6258","blb":"#d5d9d7","fo":"#122b1d","sc":"#595c5a","h2":"#0f4829","b1":"#2dd277","b2":"#22a05b","b3":"#1b7e48","bs":"#125430","bb":"#5fdd98","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#bfd6ca"},{"n":"Langit","d":0,"bg":"#dde3e7","surface":"#f5f5f5","ink":"#0f212e","muted":"#495f6e","line":"#c2c6c9","hero":"#135686","hi":"#afddfd","hs":"#78aed3","hl":"#3574a0","lu":"#101010","lub":"#1b8f59","ku":"#101010","kub":"#cf9c22","be":"#b63839","beb":"#e7cbcc","ob":"#ffffff","bl":"#4d5b64","blb":"#d5d7d9","fo":"#0f212e","sc":"#585b5c","h2":"#0b314c","b1":"#208fdf","b2":"#186daa","b3":"#135686","bs":"#0d3959","bb":"#55aae7","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#bdcdd8"},{"n":"Krem Emas","d":0,"bg":"#e7e3dd","surface":"#f5f5f5","ink":"#2e220f","muted":"#6e5f49","line":"#c9c7c2","hero":"#845815","hi":"#fddeaf","hs":"#d3af79","hl":"#9f7537","lu":"#101010","lub":"#298f4b","ku":"#101010","kub":"#dc9c14","be":"#c4392b","beb":"#eaccc9","ob":"#ffffff","bl":"#645b4d","blb":"#d9d7d5","fo":"#2e220f","sc":"#5c5b58","h2":"#4b320c","b1":"#db9224","b2":"#af751d","b3":"#845815","bs":"#583a0e","bb":"#e4ac58","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#d8cdbd"},{"n":"Mawar Muda","d":0,"bg":"#e7dde1","surface":"#f5f5f5","ink":"#2e0f1b","muted":"#6e4957","line":"#c9c2c5","hero":"#7e1b3f","hi":"#fdafcc","hs":"#d17b9b","hl":"#9a3c5e","lu":"#ffffff","lub":"#288750","ku":"#101010","kub":"#dc9519","be":"#c33130","beb":"#eacaca","ob":"#ffffff","bl":"#6a545c","blb":"#d9d5d6","fo":"#2e0f1b","sc":"#5c585a","h2":"#480f24","b1":"#d22d69","b2":"#a02250","b3":"#7e1b3f","bs":"#54122a","bb":"#dd5f8d","b1t":"#ffffff","b3t":"#ffffff","bg2":"#d7bec7"},{"n":"Salju","d":0,"bg":"#dfe1e4","surface":"#f5f5f5","ink":"#161d27","muted":"#545a64","line":"#c4c5c8","hero":"#2e476b","hi":"#afd0fd","hs":"#82a0ca","hl":"#4a658b","lu":"#101010","lub":"#1e8d55","ku":"#101010","kub":"#d29a1f","be":"#b93736","beb":"#e8cbcb","ob":"#ffffff","bl":"#595e65","blb":"#d6d7d8","fo":"#161d27","sc":"#595a5b","h2":"#1a283d","b1":"#4d77b2","b2":"#3a5a88","b3":"#2e476b","bs":"#1f3047","bb":"#7798c5","b1t":"#ffffff","b3t":"#ffffff","bg2":"#c3c9d1"},{"n":"Metal","d":1,"bg":"#0b0d10","surface":"#222528","ink":"#e0e3e5","muted":"#9b9da0","line":"#4c4f52","hero":"#262b31","hi":"#bac9d7","hs":"#86929d","hl":"#474e56","lu":"#101010","lub":"#2c9a60","ku":"#101010","kub":"#dfa72a","be":"#c74340","beb":"#462c2d","ob":"#ffffff","bl":"#adb0b2","blb":"#3d4042","fo":"#e0e3e5","sc":"#040506","h2":"#0f1216","b1":"#b2c3d3","b2":"#97abbe","b3":"#6c7a88","bs":"#434c54","bb":"#c5d2de","b1t":"#0c0c0c","b3t":"#0c0c0c","bg2":"#292e35"},{"n":"Perunggu","d":1,"bg":"#120c06","surface":"#2c231a","ink":"#eae2d8","muted":"#a29b92","line":"#564d44","hero":"#352410","hi":"#e0b075","hs":"#a47f52","hl":"#5b4326","lu":"#101010","lub":"#329550","ku":"#101010","kub":"#e6a319","be":"#cd3f30","beb":"#4f291f","ob":"#ffffff","bl":"#b1a99f","blb":"#473e35","fo":"#eae2d8","sc":"#070502","h2":"#181008","b1":"#dda765","b2":"#c98a3c","b3":"#90632b","bs":"#593d1a","bb":"#e5bd8c","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#392711"},{"n":"Zaitun","d":1,"bg":"#0d0f05","surface":"#252818","ink":"#e6e8d9","muted":"#9c9e91","line":"#4f5242","hero":"#292d0f","hi":"#bfcc71","hs":"#8a944f","hl":"#4a5025","lu":"#101010","lub":"#2d9a4f","ku":"#101010","kub":"#e0a719","be":"#c7442f","beb":"#492e1d","ob":"#ffffff","bl":"#acae9f","blb":"#404333","fo":"#e6e8d9","sc":"#050602","h2":"#121407","b1":"#b8c661","b2":"#9eaf37","b3":"#717d27","bs":"#464d18","bb":"#cad489","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#2c3110"},{"n":"Indigo","d":1,"bg":"#070818","surface":"#1d1f32","ink":"#dcddeb","muted":"#9798a7","line":"#47495b","hero":"#1d2042","hi":"#a3acff","hs":"#747bbd","hl":"#3a3f6c","lu":"#101010","lub":"#289567","ku":"#101010","kub":"#dba230","be":"#c33f47","beb":"#422637","ob":"#ffffff","bl":"#a3a4b4","blb":"#383a4c","fo":"#dcddeb","sc":"#03030a","h2":"#0b0c1f","b1":"#99a3ff","b2":"#7985f2","b3":"#565fad","bs":"#353b6b","bb":"#b2baff","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#1f2246"},{"n":"Lava","d":1,"bg":"#140703","surface":"#2f1c16","ink":"#ebdcd9","muted":"#a69490","line":"#584641","hero":"#3e160b","hi":"#ff8969","hs":"#bb6148","hl":"#682f20","lu":"#101010","lub":"#378f4e","ku":"#101010","kub":"#eb9c17","be":"#d2392e","beb":"#53221b","ob":"#ffffff","bl":"#b3a29e","blb":"#493731","fo":"#ebdcd9","sc":"#080301","h2":"#1b0a04","b1":"#ff7c58","b2":"#f2562c","b3":"#ad3e1f","bs":"#6b2613","bb":"#ff9d82","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#43180c"},{"n":"Glasier","d":1,"bg":"#06111a","surface":"#1d2a34","ink":"#dde6ea","muted":"#98a2a8","line":"#47535c","hero":"#1f3643","hi":"#aee6ff","hs":"#7ca8bd","hl":"#3e5d6c","lu":"#101010","lub":"#2a9e67","ku":"#101010","kub":"#ddac30","be":"#c54847","beb":"#423138","ob":"#ffffff","bl":"#a9b4b8","blb":"#38444d","fo":"#dde6ea","sc":"#02070a","h2":"#0a1721","b1":"#a5e3ff","b2":"#88d1f2","b3":"#6196ad","bs":"#3c5c6b","bb":"#bceaff","b1t":"#0c0c0c","b3t":"#0c0c0c","bg2":"#213a48"},{"n":"Fajar","d":1,"bg":"#140a08","surface":"#2f211e","ink":"#ebdfdc","muted":"#a69a98","line":"#584b48","hero":"#3e251e","hi":"#ffbaa4","hs":"#bb8675","hl":"#68463b","lu":"#101010","lub":"#379758","ku":"#101010","kub":"#eba421","be":"#d24138","beb":"#532824","ob":"#ffffff","bl":"#b9aca9","blb":"#493c39","fo":"#ebdfdc","sc":"#080403","h2":"#1b0e0c","b1":"#ffb299","b2":"#f2977a","b3":"#ad6c57","bs":"#6b4336","bb":"#ffc5b3","b1t":"#0c0c0c","b3t":"#0c0c0c","bg2":"#432820"},{"n":"Anggur","d":1,"bg":"#0f0714","surface":"#271c2f","ink":"#e5daeb","muted":"#9f96a6","line":"#514658","hero":"#30193e","hi":"#d594ff","hs":"#9b69bb","hl":"#543468","lu":"#101010","lub":"#309167","ku":"#101010","kub":"#e49e30","be":"#cb3b47","beb":"#4b2334","ob":"#ffffff","bl":"#aca1b3","blb":"#423749","fo":"#e5daeb","sc":"#060308","h2":"#140a1b","b1":"#d189ff","b2":"#bb66f2","b3":"#8649ad","bs":"#532d6b","bb":"#dca6ff","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#331b43"},{"n":"Kopi","d":1,"bg":"#120d09","surface":"#2a241f","ink":"#e7e2dd","muted":"#a19c98","line":"#544e49","hero":"#33281d","hi":"#d8bc9f","hs":"#9e8872","hl":"#57493a","lu":"#101010","lub":"#319757","ku":"#101010","kub":"#e4a520","be":"#cc4137","beb":"#4e2a24","ob":"#ffffff","bl":"#b4afaa","blb":"#443f3a","fo":"#e7e2dd","sc":"#070504","h2":"#17110c","b1":"#d4b595","b2":"#bf9a74","b3":"#896e53","bs":"#544433","bb":"#dfc7af","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#372b20"},{"n":"Neon Lemon","d":1,"bg":"#0d0f03","surface":"#282b17","ink":"#e8ebd9","muted":"#a1a491","line":"#525542","hero":"#343a0d","hi":"#eeff73","hs":"#adba4f","hl":"#5d6523","lu":"#101010","lub":"#34a34f","ku":"#101010","kub":"#e8b019","be":"#cf4c30","beb":"#4d321c","ob":"#ffffff","bl":"#b4b7a5","blb":"#434632","fo":"#e8ebd9","sc":"#050601","h2":"#141605","b1":"#edff64","b2":"#dcf23a","b3":"#9ead29","bs":"#616b1a","bb":"#f1ff8b","b1t":"#0c0c0c","b3t":"#0c0c0c","bg2":"#393f0f"},{"n":"Gold","d":0,"bg":"#e8e5dc","surface":"#f5f5f4","ink":"#2a1f00","muted":"#645b42","line":"#c8c6be","hero":"#a67c00","hi":"#101010","hs":"#44360a","hl":"#856404","lu":"#101010","lub":"#2d9348","ku":"#101010","kub":"#e0a012","be":"#c73d28","beb":"#ebcdc7","ob":"#ffffff","bl":"#615942","blb":"#d9d7d2","fo":"#2a1f00","sc":"#5d5c58","h2":"#5b4400","b1":"#ffbe00","b2":"#cc9800","b3":"#a67c00","bs":"#6c5100","bb":"#ffd24d","b1t":"#0c0c0c","b3t":"#0c0c0c","bg2":"#ddd4b9"},{"n":"Silver","d":0,"bg":"#e1e2e3","surface":"#f5f5f5","ink":"#15181b","muted":"#535658","line":"#c4c4c5","hero":"#55606b","hi":"#dddfe0","hs":"#adb3b7","hl":"#737c85","lu":"#101010","lub":"#239055","ku":"#101010","kub":"#d69d1e","be":"#be3935","beb":"#e9cccb","ob":"#ffffff","bl":"#585a5c","blb":"#d6d6d6","fo":"#15181b","sc":"#5a5a5b","h2":"#2f353b","b1":"#337fcc","b2":"#2e669e","b3":"#55606b","bs":"#373e46","bb":"#70a6db","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#cbcdd0"},{"n":"Aqua","d":0,"bg":"#dde5e6","surface":"#f4f5f5","ink":"#022023","muted":"#445c5e","line":"#bfc6c7","hero":"#0a7f8c","hi":"#ffffff","hs":"#a9d2d7","hl":"#409ba5","lu":"#101010","lub":"#1a9359","ku":"#101010","kub":"#cda022","be":"#b53d39","beb":"#e6cdcc","ob":"#ffffff","bl":"#4b6062","blb":"#d2d7d8","fo":"#022023","sc":"#585c5c","h2":"#06464d","b1":"#11d8ee","b2":"#0eadbe","b3":"#0a7f8c","bs":"#06535b","bb":"#58e4f3","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#bbd5d8"},{"n":"Daun Muda","d":0,"bg":"#e1e6de","surface":"#f5f5f4","ink":"#122408","muted":"#515f49","line":"#c3c7c0","hero":"#4a8f1f","hi":"#101010","hs":"#243c15","hl":"#3d731c","lu":"#101010","lub":"#22954c","ku":"#101010","kub":"#d5a215","be":"#bc3f2c","beb":"#e8cdc8","ob":"#ffffff","bl":"#4f5d48","blb":"#d5d8d3","fo":"#122408","sc":"#5a5c59","h2":"#294f11","b1":"#6cd22d","b2":"#57a824","b3":"#4a8f1f","bs":"#305d14","bb":"#98df6c","b1t":"#0c0c0c","b3t":"#0c0c0c","bg2":"#c9d8bf"},{"n":"Lavender","d":0,"bg":"#e1dee7","surface":"#f5f5f5","ink":"#1a1330","muted":"#575169","line":"#c5c3ca","hero":"#6a4cc2","hi":"#ffffff","hs":"#cbc0ea","hl":"#8b73cf","lu":"#101010","lub":"#258d5f","ku":"#101010","kub":"#d99a29","be":"#c03740","beb":"#e9cbcd","ob":"#ffffff","bl":"#5c576b","blb":"#d6d5d9","fo":"#1a1330","sc":"#5a595c","h2":"#3a2a6b","b1":"#5a33cc","b2":"#4a2e9e","b3":"#6a4cc2","bs":"#45317e","bb":"#8b70db","b1t":"#ffffff","b3t":"#ffffff","bg2":"#cec7e1"},{"n":"Persik","d":0,"bg":"#e8e0dd","surface":"#f5f5f4","ink":"#30140a","muted":"#69524a","line":"#cac4c1","hero":"#c0522a","hi":"#ffffff","hs":"#e9c2b4","hl":"#ce7859","lu":"#101010","lub":"#308e4d","ku":"#101010","kub":"#e39b17","be":"#cb382e","beb":"#eccbc8","ob":"#ffffff","bl":"#6b5850","blb":"#d9d6d3","fo":"#30140a","sc":"#5d5a58","h2":"#6a2d17","b1":"#d1592e","b2":"#a74725","b3":"#c0522a","bs":"#7d351b","bb":"#df8b6d","b1t":"#0c0c0c","b3t":"#ffffff","bg2":"#e2c9c0"},{"n":"Lemon","d":0,"bg":"#e7e6dd","surface":"#f5f5f4","ink":"#221f00","muted":"#5e5b42","line":"#c7c6be","hero":"#8a7d00","hi":"#101010","hs":"#3b360a","hl":"#6f6504","lu":"#101010","lub":"#299348","ku":"#101010","kub":"#dda012","be":"#c43d28","beb":"#eacdc7","ob":"#ffffff","bl":"#5b5942","blb":"#d7d7d2","fo":"#221f00","sc":"#5c5c58","h2":"#4c4500","b1":"#ffe700","b2":"#ccb900","b3":"#8a7d00","bs":"#5a5100","bb":"#ffee4d","b1t":"#0c0c0c","b3t":"#0c0c0c","bg2":"#d8d5ba"},{"n":"Mint","d":0,"bg":"#dde6e4","surface":"#f4f5f5","ink":"#04221d","muted":"#465e59","line":"#bfc7c5","hero":"#0f8a73","hi":"#101010","hs":"#103b33","hl":"#0f6f5d","lu":"#101010","lub":"#1a9556","ku":"#101010","kub":"#cea21f","be":"#b53e36","beb":"#e6cdcb","ob":"#ffffff","bl":"#4c615e","blb":"#d2d7d7","fo":"#04221d","sc":"#585c5b","h2":"#084c3f","b1":"#19e6c0","b2":"#14b899","b3":"#0f8a73","bs":"#0a5a4b","bb":"#5eeed3","b1t":"#0c0c0c","b3t":"#0c0c0c","bg2":"#bcd7d2"},{"n":"Koral","d":0,"bg":"#e8dfde","surface":"#f5f5f5","ink":"#33120f","muted":"#6b514e","line":"#cac3c2","hero":"#cc4a3c","hi":"#ffffff","hs":"#edc0bb","hl":"#d77267","lu":"#101010","lub":"#318d4f","ku":"#101010","kub":"#e59a19","be":"#cc3730","beb":"#eccbca","ob":"#ffffff","bl":"#6d5654","blb":"#dad5d5","fo":"#33120f","sc":"#5d5959","h2":"#702921","b1":"#cc4233","b2":"#a2362a","b3":"#cc4a3c","bs":"#853027","bb":"#db7b70","b1t":"#ffffff","b3t":"#ffffff","bg2":"#e4c7c4"},{"n":"Mutiara","d":0,"bg":"#e2e2e3","surface":"#f5f5f5","ink":"#1b171e","muted":"#58555a","line":"#c5c4c6","hero":"#6d5d7a","hi":"#ffffff","hs":"#ccc6d0","hl":"#8d8197","lu":"#101010","lub":"#268f57","ku":"#101010","kub":"#d99c20","be":"#c13937","beb":"#eacccb","ob":"#ffffff","bl":"#5c5a5e","blb":"#d6d6d7","fo":"#1b171e","sc":"#5a5a5b","h2":"#3c3343","b1":"#8733cc","b2":"#6c2e9e","b3":"#6d5d7a","bs":"#473c4f","bb":"#ab70db","b1t":"#ffffff","b3t":"#ffffff","bg2":"#cfcdd2"}];
-
-/* ============ tekstur halaman (hanya CSS/SVG, tanpa file gambar) ============ */
-const NZ = (fx, fy, o, k, off, rgb, type) => "url('data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='${type || "fractalNoise"}' baseFrequency='${fx} ${fy}' numOctaves='${o}' seed='3'/><feColorMatrix values='0 0 0 0 ${rgb[0]} 0 0 0 0 ${rgb[1]} 0 0 0 0 ${rgb[2]} ${k} 0 0 0 ${off}'/></filter><rect width='100%' height='100%' filter='url(#f)'/></svg>`).replace(/'/g, "%27") + "')";
-const T = (c, a) => `rgba(${c},${a})`;
-const kawung = c => [["50% 0"], ["50% 100%"], ["0 50%"], ["100% 50%"]].map(p => `radial-gradient(circle at ${p[0]},transparent 9px,${c} 10px 11px,transparent 12px)`).join(",");
-const TEXTURES = [
-  ["Polos", "none", "auto"],
-  ["Kertas Kuno", `linear-gradient(${T("190,140,60", .16)},${T("190,140,60", .16)}),${NZ(.035, .035, 5, 1.8, -.5, [.45, .28, .08])},${NZ(.9, .9, 2, 1.5, -.55, [.4, .25, .08])}`, "auto,300px,300px"],
-  ["Kertas Kraft", `linear-gradient(${T("150,100,50", .2)},${T("150,100,50", .2)}),${NZ(.7, .7, 3, 2, -.7, [.3, .18, .08])}`, "auto,300px"],
-  ["Kertas Daur Ulang", `${NZ(.5, .5, 2, 2.4, -.85, [.35, .35, .3])},${NZ(.03, .03, 3, 1, -.3, [.5, .5, .45])}`, "200px,300px"],
-  ["Pasir", `linear-gradient(${T("225,195,125", .22)},${T("225,195,125", .22)}),${NZ(.95, .95, 2, 3, -1.25, [.35, .25, .08])},${NZ(.012, .02, 3, 1.4, -.5, [.7, .55, .3])}`, "auto,200px,300px"],
-  ["Kayu Tegak", `linear-gradient(90deg,${T("0,0,0", .22)} 0 2px,transparent 2px 70px),${NZ(.35, .012, 4, 2.4, -.8, [.25, .12, .03])},linear-gradient(${T("170,105,45", .22)},${T("170,105,45", .22)})`, "70px 100%,300px,auto"],
-  ["Papan Kayu", `linear-gradient(${T("0,0,0", .22)} 0 2px,transparent 2px 56px),${NZ(.012, .35, 4, 2.4, -.8, [.25, .12, .03])},linear-gradient(${T("170,105,45", .22)},${T("170,105,45", .22)})`, "100% 56px,300px,auto"],
-  ["Kayu Jati", `${NZ(.012, .3, 5, 3, -1.1, [.15, .07, .02])},linear-gradient(${T("95,55,20", .32)},${T("95,55,20", .32)})`, "300px,auto"],
-  ["Kain Linen", `repeating-linear-gradient(0deg,${T("255,255,255", .08)} 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,${T("0,0,0", .05)} 0 1px,transparent 1px 3px),${NZ(.6, .6, 2, 1.4, -.6, [.4, .35, .3])}`, "auto,auto,200px"],
-  ["Kanvas", `repeating-linear-gradient(0deg,${T("0,0,0", .09)} 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,${T("0,0,0", .09)} 0 1px,transparent 1px 5px),${NZ(.4, .4, 3, 1.6, -.6, [.4, .35, .3])}`, "auto,auto,300px"],
-  ["Jarik Batik", `${kawung(T("100,55,15", .22))},linear-gradient(${T("160,100,40", .1)},${T("160,100,40", .1)})`, "40px 40px,40px 40px,40px 40px,40px 40px,auto"],
-  ["Tikar Anyam", `repeating-linear-gradient(45deg,${T("0,0,0", .1)} 0 3px,transparent 3px 8px),repeating-linear-gradient(-45deg,${T("255,255,255", .1)} 0 3px,transparent 3px 8px)`, "auto,auto"],
-  ["Karton Bergelombang", `repeating-linear-gradient(90deg,${T("0,0,0", .1)} 0 2px,${T("255,255,255", .1)} 2px 4px,transparent 4px 9px),${NZ(.6, .6, 3, 1.8, -.7, [.35, .2, .08])}`, "auto,300px"],
-  ["Beton", `${NZ(.7, .7, 3, 2.6, -.95, [.28, .28, .28])},${NZ(.02, .02, 3, 1.3, -.45, [.5, .5, .5])}`, "300px,300px"],
-  ["Batu Alam", `${NZ(.05, .05, 4, 2.2, -.7, [.3, .3, .3])},${NZ(.6, .6, 1, 1.5, -.7, [.2, .2, .2])}`, "300px,300px"],
-  ["Marmer", `${NZ(.006, .014, 5, -4, .85, [.3, .3, .35], "turbulence")},linear-gradient(${T("255,255,255", .12)},${T("255,255,255", .12)})`, "300px,auto"],
-  ["Kulit", `${NZ(.3, .3, 2, 3, -1, [.2, .1, .04])},linear-gradient(${T("120,70,30", .14)},${T("120,70,30", .14)})`, "150px,auto"],
-  ["Rumput", `${NZ(.8, .03, 3, 2.4, -.8, [.1, .45, .1])},linear-gradient(${T("90,160,60", .14)},${T("90,160,60", .14)})`, "300px,auto"],
-  ["Denim", `repeating-linear-gradient(45deg,${T("255,255,255", .06)} 0 1px,transparent 1px 3px),${NZ(.8, .8, 2, 1.6, -.6, [.1, .2, .45])},linear-gradient(${T("40,80,160", .16)},${T("40,80,160", .16)})`, "auto,200px,auto"],
-  ["Buku Tulis", `linear-gradient(90deg,transparent 38px,${T("220,50,50", .35)} 38px 40px,transparent 40px),repeating-linear-gradient(0deg,transparent 0 27px,${T("50,100,210", .22)} 27px 28px)`, "auto,auto"],
-  ["Kertas Millimeter", `linear-gradient(${T("0,130,70", .22)} 1px,transparent 1px) 0 0/50px 50px,linear-gradient(90deg,${T("0,130,70", .22)} 1px,transparent 1px) 0 0/50px 50px,linear-gradient(${T("0,130,70", .1)} 1px,transparent 1px) 0 0/10px 10px,linear-gradient(90deg,${T("0,130,70", .1)} 1px,transparent 1px) 0 0/10px 10px`, "auto"],
-  ["Kotak-kotak", `linear-gradient(${T("128,128,128", .16)} 1px,transparent 1px),linear-gradient(90deg,${T("128,128,128", .16)} 1px,transparent 1px)`, "22px 22px,22px 22px"],
-  ["Titik-titik", `radial-gradient(${T("128,128,128", .35)} 1.3px,transparent 1.7px)`, "16px 16px"],
-  ["Sisik Ombak", `radial-gradient(circle at 50% 100%,transparent 12px,${T("100,160,220", .25)} 13px 14px,transparent 15px),radial-gradient(circle at 0 100%,transparent 12px,${T("100,160,220", .25)} 13px 14px,transparent 15px),radial-gradient(circle at 100% 100%,transparent 12px,${T("100,160,220", .25)} 13px 14px,transparent 15px)`, "32px 16px,32px 16px,32px 16px"],
-  ["Langit Bintang", ["20px 30px", "90px 70px", "150px 20px", "60px 140px", "170px 150px", "120px 110px"].map((p, i) => `radial-gradient(${i % 2 ? 1 : 1.5}px ${i % 2 ? 1 : 1.5}px at ${p},${T("255,255,255", .8)},transparent)`).join(","), "200px 200px"],
-  ["Salju Turun", ["15px 20px", "70px 60px", "110px 15px", "40px 100px", "120px 120px"].map(p => `radial-gradient(2.5px 2.5px at ${p},${T("255,255,255", .85)},transparent)`).join(","), "150px 150px"]
-];
-const TEX_KEY = "aq-tex";
-function applyTexture(name) {
-  const st = document.documentElement.style, t = TEXTURES.find(x => x[0] === name) || TEXTURES[0];
-  if (t[1] === "none") { st.removeProperty("--tex"); st.removeProperty("--texsz"); } else { st.setProperty("--tex", t[1]); st.setProperty("--texsz", t[2]); }
-  state.tex = t[0];
-}
-const DEFAULT_THEME = "Bawaan"; /* ganti dengan nama tema di atas bila ingin tema awal berbeda untuk semua anggota */
 let UPDATED = "2026-12-12";
 let TARGET = 300000;
 /* Buku kas 1447H, disalin dari sheet "KAS o" Arisan_Qurban.xlsx. Saldo dihitung otomatis. */
@@ -1216,41 +1161,8 @@ function renderAll() {
   $("updated").textContent = "Data diperbarui " + tgl(UPDATED);
 }
 
-/* ============ tema ============ */
-const TKEYS = ["hero2","bg2","b1","b2","b3","bs","bb","b1t","b3t","bg","surface","ink","muted","line","hero","hero-ink","hero-soft","hero-line","lunas","lunas-bg","lunas-solid","kurang","kurang-bg","kurang-solid","belum","belum-bg","bethok","bethok-bg","on-bethok","focus","scrim","pillring"];
-function applyTheme(name) {
-  const st = document.documentElement.style;
-  TKEYS.forEach(k => st.removeProperty("--" + k));
-  st.removeProperty("color-scheme");
-  const t = THEMES.find(x => x.n === name);
-  if (t) {
-    const v = { hero2:t.h2, bg2:t.bg2, b1:t.b1, b2:t.b2, b3:t.b3, bs:t.bs, bb:t.bb, b1t:t.b1t, b3t:t.b3t, bg:t.bg, surface:t.surface, ink:t.ink, muted:t.muted, line:t.line, hero:t.hero, "hero-ink":t.hi, "hero-soft":t.hs, "hero-line":t.hl };
-    Object.entries(v).forEach(([k, val]) => st.setProperty("--" + k, val));
-    const sem = { lunas:t.lu, "lunas-bg":t.lub, "lunas-solid":t.lub, kurang:t.ku, "kurang-bg":t.kub, "kurang-solid":t.kub, belum:t.bl, "belum-bg":t.blb, bethok:t.be, "bethok-bg":t.beb, "on-bethok":t.ob, focus:t.fo, scrim:t.sc, pillring:t.line };
-    Object.entries(sem).forEach(([k, val]) => st.setProperty("--" + k, val));
-    st.setProperty("color-scheme", t.d ? "dark" : "light");
-  }
-  state.theme = t ? name : "Bawaan";
-}
-function renderSwatches() {
-  document.querySelectorAll(".sttabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.st === (state.stab || "warna"))));
-  if (state.stab === "tekstur") {
-    $("swatches").innerHTML = TEXTURES.map(t => `<button type="button" class="sw" data-x="${esc(t[0])}" aria-pressed="${state.tex === t[0]}"><span class="a" style="background:var(--hero);color:var(--hero-ink)">${esc(t[0])}</span><span class="b tx"></span></button>`).join("");
-    $("swatches").querySelectorAll(".sw").forEach((el, i) => { const b = el.querySelector(".tx"), t = TEXTURES[i]; if (t[1] !== "none") { b.style.backgroundImage = t[1]; b.style.backgroundSize = t[2]; } });
-    return;
-  }
-  const base = `<button type="button" class="sw" data-t="Bawaan" aria-pressed="${state.theme === "Bawaan"}"><span class="a" style="background:#0f3d2a;color:#ecf6ef">Bawaan</span><span class="b" style="background:#f0f5f1;color:#10241a">Ikut mode HP</span></button>`;
-  $("swatches").innerHTML = base + THEMES.map(t =>
-    `<button type="button" class="sw" data-t="${esc(t.n)}" aria-pressed="${state.theme === t.n}"><span class="a" style="background:${t.hero};color:${t.hi}">${esc(t.n)}</span><span class="b" style="background:${t.bg};color:${t.ink}"><em>Ibu Siti</em> <span style="color:${t.muted}">Lunas</span><span class="dots"><i style="background:${t.lub}"></i><i style="background:${t.kub}"></i><i style="background:${t.be}"></i></span></span></button>`).join("");
-}
-function openSheet(open) {
-  $("sheet").hidden = !open;
-  if (open) { renderSwatches(); const p = $("swatches").querySelector('[aria-pressed="true"]'); if (p) p.scrollIntoView({block:"center"}); $("sheetclose").focus(); }
-}
-
 /* ============ events ============ */
 document.addEventListener("click", e => {
-  if (e.target === $("sheet")) { openSheet(false); return; }
   if (e.target === $("kassheet")) { openKas(false); return; }
   if (e.target === $("titipsheet")) { openTitip(false); return; }
   const t = e.target.closest("button"); if (!t) return;
@@ -1259,15 +1171,6 @@ document.addEventListener("click", e => {
   if (t.id === "titipclose") { openTitip(false); return; }
   if (t.id === "kaslanjut") { openPin(true); return; }
   if (t.id === "kasclose") { openKas(false); return; }
-  if (t.id === "themebtn") { openSheet(true); return; }
-  if (t.id === "sheetclose") { openSheet(false); return; }
-  if (t.dataset.st) { state.stab = t.dataset.st; renderSwatches(); return; }
-  if (t.dataset.x) { applyTexture(t.dataset.x); try { localStorage.setItem(TEX_KEY, state.tex); } catch(err) {} renderSwatches(); return; }
-  if (t.dataset.t) {
-    applyTheme(t.dataset.t);
-    try { localStorage.setItem("aq-theme", state.theme); } catch(err) {}
-    renderSwatches(); return;
-  }
   if (t.dataset.p) {
     state.period = Number(t.dataset.p);
     try { localStorage.setItem("aq-period", String(state.period)); } catch(err) {}
@@ -1283,14 +1186,8 @@ document.addEventListener("click", e => {
     renderList();
   }
 });
-document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("sheet").hidden) openSheet(false); if (!$("kassheet").hidden) openKas(false); if (!$("titipsheet").hidden) openTitip(false); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("kassheet").hidden) openKas(false); if (!$("titipsheet").hidden) openTitip(false); });
 window.addEventListener("hashchange", () => { fromHash(); renderAll(); });
-let savedTheme = DEFAULT_THEME;
-try { savedTheme = localStorage.getItem("aq-theme") || DEFAULT_THEME; } catch(e) {}
-applyTheme(savedTheme);
-let savedTex = "Polos";
-try { savedTex = localStorage.getItem(TEX_KEY) || "Polos"; } catch(e) {}
-applyTexture(savedTex);
 renderAll();
 /* ============ data dari Google Sheet ============
    Isi SHEET_ID dengan ID file Google Sheet (bagian di antara /d/ dan /edit pada alamatnya).
