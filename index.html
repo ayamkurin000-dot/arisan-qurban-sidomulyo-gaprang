@@ -1045,7 +1045,7 @@ function renderKas(mode) {
 /* ============ riwayat titip qurban ============
    Disalin dari sheet "KAS o" dan "an. QURBAN" Arisan_Qurban.xlsx. Tambah periode baru di paling atas.
    Isi tiap orang: [nama penitip, keterangan (opsional)] */
-const TITIP_QURBAN = [
+let TITIP_QURBAN = [
   { y: "1447H", m: "2026", list: [["Lek Wiji", "2 kambing · atas nama Bp. Rasemon bin Kodiron"], ["Mbak Tia Laras", "1 kambing · atas nama Ibu Watin binti Ranin"]] },
   { y: "1446H", m: "2025", list: [["Bp. Laras", "atas nama Bp. Suradianto (ayahanda Bp. Laras)"], ["Bp. Arul", "atas nama Ibu Sri Puji Astutik binti Kusimin"], ["Bp. Tugas Prayitno", "atas nama Keluarga Besar Bp. Said (Ibu Rumini binti Bakin)"]] },
   { y: "1445H", m: "2024", list: [["Bp. Tomo (Sutomo)", "kambing · atas nama Bp. Kaselim"], ["Ibu Hamidah", "kambing · atas nama Hamidatus Sa'diyah binti Hamdan"], ["Bp. Moh. Arwani", "kambing · atas nama Mohammad Haidar Fikri bin Moh. Arwani"]] },
@@ -1335,6 +1335,31 @@ async function muatSheet() {
   } catch (err) { console.warn("Google Sheet tidak terbaca, memakai data cadangan:", err); }
 }
 muatSheet();
+/* Tab "TITIP QURBAN" di Google Sheet yang sama, dibaca lewat gid-nya (nama tab boleh diubah, gid tidak berubah).
+   Kolom: A No | B Periode (H) | C Tahun (M) | D Nama Penitip | E Jenis Hewan | F Atas Nama Qurban | G Sumber.
+   Hanya baris yang kolom B-nya berbentuk "1447H" dan kolom D-nya terisi yang dipakai, jadi judul, total, dan catatan diabaikan.
+   Terpisah dari muatSheet: bila gagal dibaca, daftar cadangan di atas tetap dipakai. */
+const TITIP_GID = "102465463";
+async function muatTitip() {
+  if (!SHEET_ID) return;
+  try {
+    const res = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&gid=${TITIP_GID}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("TITIP QURBAN " + res.status);
+    const rows = csvParse(await res.text()).map(r => r.map(x => (x || "").trim())).filter(r => /^\d{4}\s*H?$/i.test(r[1] || "") && r[3]);
+    if (!rows.length) return;
+    const out = [];
+    rows.forEach(r => {
+      const y = r[1].replace(/\s|h$/gi, "") + "H";
+      let g = out.find(x => x.y === y);
+      if (!g) out.push(g = { y, m: r[2] ? String(angka(r[2])) : "", list: [] });
+      g.list.push([r[3], [r[4], r[5] ? "atas nama " + r[5] : ""].filter(Boolean).join(" · ")]);
+    });
+    out.sort((a, b) => angka(b.y) - angka(a.y));
+    TITIP_QURBAN = out;
+    if (!$("titipsheet").hidden) renderTitip();
+  } catch (err) { console.warn("Tab TITIP QURBAN tidak terbaca, memakai data cadangan:", err); }
+}
+muatTitip();
 </script>
 
 </body>
