@@ -345,6 +345,16 @@ body::before{background:var(--hero)}
 .tm{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border:2px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font-size:13px;cursor:pointer}
 .tm[aria-pressed="true"]{border-color:var(--focus,#2a78ea);box-shadow:0 0 0 3px var(--focus,#2a78ea)}
 .tm .pv{display:flex;gap:8px}.tm .pv i{display:block;width:42px;height:18px;border-radius:999px}
+/* ===== kartu nama = gaya tombol (kapsul mengkilap + cincin) ===== */
+.item,.item.done,.item.st-belum,.item.st-belum.done,.item.st-kurang{
+  border:0!important;border-radius:30px!important;color:var(--it);text-shadow:0 1px 2px rgba(0,0,0,.5);
+  background:var(--gloss),linear-gradient(180deg,var(--i1),var(--i2) 48%,var(--i3))!important;
+  box-shadow:var(--ringsh),inset 0 -3px 4px rgba(0,0,0,.3)!important}
+.item.st-lunas,.item.st-lunas.done{color:var(--at);
+  background:var(--gloss),linear-gradient(180deg,var(--a1),var(--a2) 48%,var(--a3))!important}
+.item .who b,.item .stat small,.item .detail,.item .detail h3,.item .detail .none,.corner .qfr,.corner .grp{color:inherit!important}
+.item .detail{border-top:1px dashed rgba(255,255,255,.5)!important}
+.corner .qfr{border-color:currentColor!important}
 </style>
 
 </head>
