@@ -110,6 +110,13 @@ button,input{font:inherit;color:inherit}
 .kasbtn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ff8176,0 1px 0 #6e0500,0 2px 3px rgba(0,0,0,.35),0 0 6px 1px #ff2d1e}
 @media (prefers-reduced-motion:no-preference){.kasbtn{animation:kasglow 1.8s ease-in-out infinite;transition:transform .12s}.kasbtn:active{animation:none}}
 @keyframes kasglow{50%{filter:brightness(1.18) drop-shadow(0 0 4px #ff3223)}}
+.titipbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid var(--hero-line);border-radius:8px;min-height:30px;padding:3px 9px;line-height:1.15;color:var(--hero-ink);background:rgba(255,255,255,.08);cursor:pointer;text-align:center}
+.titipbtn b{font-size:10px;font-weight:800;letter-spacing:.1em}
+.titipbtn small{font-size:9.5px;color:var(--hero-soft)}
+.titipbtn::after{content:"";position:absolute;inset:-8px -3px}
+.titipbtn:active{transform:translateY(1px);background:rgba(255,255,255,.16)}
+.kasstrip .berjalan{min-width:0;flex:1 1 auto}
+@media (max-width:380px){.kasaksi2{gap:7px}.titipbtn{padding:3px 7px}}
 .kaspanel{max-height:86%}
 .kasbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .acc{display:flex;justify-content:space-between;gap:6px;width:112px;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -351,7 +358,7 @@ body::before{background:var(--hero)}
 <div class="kasstrip"><div class="wrap">
   <!-- Ganti tiap selesai Idul Adha. Perkiraan: KHGT Muhammadiyah 16 Mei, kalender Kemenag 17 Mei 2027. -->
   <p class="berjalan"><b>Periode berjalan 1448H</b><span>Perkiraan Idul Adha: 16–17 Mei 2027</span></p>
-  <div class="kasaksi2"><button type="button" class="themebtn" id="themebtn" aria-haspopup="dialog" aria-label="Pilih tema"><i></i></button><button type="button" class="kasbtn" id="kasbtn" aria-haspopup="dialog">KAS</button></div>
+  <div class="kasaksi2"><button type="button" class="themebtn" id="themebtn" aria-haspopup="dialog" aria-label="Pilih tema"><i></i></button><button type="button" class="titipbtn" id="titipbtn" aria-haspopup="dialog" aria-label="Daftar yang pernah titip qurban"><b>TITIP</b><small>Qurban</small></button><button type="button" class="kasbtn" id="kasbtn" aria-haspopup="dialog">KAS</button></div>
 </div></div>
 
 <main class="wrap" id="main">
@@ -380,6 +387,13 @@ body::before{background:var(--hero)}
     <header><h2 id="kastitle">Rincian Uang Kas</h2><button type="button" id="kasclose">Tutup</button></header>
     <div class="kasbody" id="kasbody"></div>
     <div class="kasaksi"><button type="button" class="kaslanjut" id="kaslanjut">KAS LANJUT</button><button type="button" class="kascetak" id="kascetak">🖨 Cetak / Simpan PDF</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="titipsheet" hidden>
+  <div class="panel kaspanel" role="dialog" aria-modal="true" aria-labelledby="titiptitle">
+    <header><h2 id="titiptitle">Yang Pernah Titip Qurban</h2><button type="button" id="titipclose">Tutup</button></header>
+    <div class="kasbody" id="titipbody"></div>
   </div>
 </div>
 
@@ -1028,6 +1042,28 @@ function renderKas(mode) {
     row("grand", "SISA SEKARANG", op) + `</div>` +
     riwayat;
 }
+/* ============ riwayat titip qurban ============
+   Disalin dari sheet "KAS o" dan "an. QURBAN" Arisan_Qurban.xlsx. Tambah periode baru di paling atas.
+   Isi tiap orang: [nama penitip, keterangan (opsional)] */
+const TITIP_QURBAN = [
+  { y: "1447H", m: "2026", list: [["Lek Wiji", "2 kambing · atas nama Bp. Rasemon bin Kodiron"], ["Mbak Tia Laras", "1 kambing · atas nama Ibu Watin binti Ranin"]] },
+  { y: "1446H", m: "2025", list: [["Bp. Laras", "atas nama Bp. Suradianto (ayahanda Bp. Laras)"], ["Bp. Arul", "atas nama Ibu Sri Puji Astutik binti Kusimin"], ["Bp. Tugas Prayitno", "atas nama Keluarga Besar Bp. Said (Ibu Rumini binti Bakin)"]] },
+  { y: "1445H", m: "2024", list: [["Bp. Tomo (Sutomo)", "kambing · atas nama Bp. Kaselim"], ["Ibu Hamidah", "kambing · atas nama Hamidatus Sa'diyah binti Hamdan"], ["Bp. Moh. Arwani", "kambing · atas nama Mohammad Haidar Fikri bin Moh. Arwani"]] },
+  { y: "1444H", m: "2023", list: [["Ibu Mujiatin / Ibu Gotin", "kambing"], ["Orang tua Lek Wiji", "kambing"], ["Bp. Suyoto Tumi", "kambing"], ["Ibu Zunaini Mbah Musritah", "sapi"]] },
+  { y: "1443H", m: "2022", list: [["Yu Is (Isti'anah)", "kambing"], ["Lasono + Saumi", "kambing"], ["Moh. Alfan bin Moh. Arwani", "kambing"]] }
+];
+function renderTitip() {
+  const jml = TITIP_QURBAN.reduce((a, t) => a + t.list.length, 0);
+  $("titipbody").innerHTML =
+    `<div class="kasutama"><span>Total yang pernah titip qurban</span><strong class="num">${jml} penitip</strong><span>${TITIP_QURBAN.length} periode (${TITIP_QURBAN[TITIP_QURBAN.length - 1].y}–${TITIP_QURBAN[0].y})</span></div>` +
+    TITIP_QURBAN.map((t, i) =>
+      `<div class="kashead${i === 0 ? " first" : ""}">${t.y} · ${t.m} <span style="font-weight:600;opacity:.8">(${t.list.length} penitip)</span></div><div class="kasbox">` +
+      t.list.map(([n, ket], k) => `<div class="kr km" style="display:block"><b>${k + 1}. ${esc(n)}</b>${ket ? `<small>${esc(ket)}</small>` : ""}</div>`).join("") + `</div>`).join("");
+}
+function openTitip(open) {
+  $("titipsheet").hidden = !open;
+  if (open) { renderTitip(); $("titipclose").focus(); }
+}
 const JUDUL_HALAMAN = document.title;
 function siapkanCetak() {
   if ($("kassheet").hidden) return;
@@ -1191,8 +1227,11 @@ function openSheet(open) {
 document.addEventListener("click", e => {
   if (e.target === $("sheet")) { openSheet(false); return; }
   if (e.target === $("kassheet")) { openKas(false); return; }
+  if (e.target === $("titipsheet")) { openTitip(false); return; }
   const t = e.target.closest("button"); if (!t) return;
   if (t.id === "kasbtn") { openKas(true, "kas"); return; }
+  if (t.id === "titipbtn") { openTitip(true); return; }
+  if (t.id === "titipclose") { openTitip(false); return; }
   if (t.id === "kaslanjut") { openPin(true); return; }
   if (t.id === "kasclose") { openKas(false); return; }
   if (t.id === "themebtn") { openSheet(true); return; }
@@ -1219,7 +1258,7 @@ document.addEventListener("click", e => {
     renderList();
   }
 });
-document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("sheet").hidden) openSheet(false); if (!$("kassheet").hidden) openKas(false); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("sheet").hidden) openSheet(false); if (!$("kassheet").hidden) openKas(false); if (!$("titipsheet").hidden) openTitip(false); });
 window.addEventListener("hashchange", () => { fromHash(); renderAll(); });
 let savedTheme = DEFAULT_THEME;
 try { savedTheme = localStorage.getItem("aq-theme") || DEFAULT_THEME; } catch(e) {}
