@@ -1023,10 +1023,9 @@ function renderKas(mode) {
   const masuk = jumlahKas(masukList), keluar = jumlahKas(KAS_KELUAR);
   const tahan = titipDitahan(), tahanTotal = tahan.reduce((a, t) => a + t.diterima, 0);
   const danaTitip = tahan.length
-    ? head("Dana titipan qurban (bukan uang kas)") + `<div class="kasbox">` +
+    ? head("Dana kambing titipan (belum dibelikan)") + `<div class="kasbox">` +
       tahan.map(t => row("km", `<b>${esc(t.nama)}</b><small>Dana kambing, belum dibelikan</small>`, t.diterima)).join("") +
-      row("grand", "JUMLAH DANA TITIPAN", tahanTotal) + `</div>` +
-      `<p class="kasnote">Uang ini milik penitip untuk membeli kambing qurban mereka, tidak dihitung sebagai uang kas.</p>`
+      row("grand", "JUMLAH DANA TITIPAN", tahanTotal) + `</div>`
     : "";
   const muka = k.groups.filter(x => x.members.length).map(x =>
     `<div class="kg">Kelompok ${x.g.id}</div>` +
@@ -1040,10 +1039,11 @@ function renderKas(mode) {
     $("kastitle").textContent = "Kas Lanjut";
     $("kaslanjut").hidden = true;
     $("kasbody").innerHTML = cetakjudul +
-      `<div class="kasutama"><span>Iuran dibayar di muka</span><strong class="num">${rp(k.total)}</strong></div>` +
-      head("Siapa yang sudah bayar di muka") + `<div class="kasbox">` +
-      (muka ? muka + row("grand", "JUMLAH", k.total) : `<div class="kr">Belum ada uang di muka.</div>`) + `</div>` +
-      `<p class="kasnote">Uang ini titipan untuk periode yang akan datang dan belum dijumlahkan dengan saldo kas.</p>`;
+      `<div class="kasutama"><span>Uang titipan (iuran di muka + dana kambing titipan)</span><strong class="num">${rp(k.total + tahanTotal)}</strong></div>` +
+      head("Iuran dibayar di muka") + `<div class="kasbox">` +
+      (muka ? muka + row("grand", "JUMLAH IURAN DI MUKA", k.total) : `<div class="kr">Belum ada iuran di muka.</div>`) + `</div>` +
+      danaTitip +
+      `<p class="kasnote">Uang di halaman ini titipan untuk periode yang akan datang dan untuk membeli kambing penitip. Belum dijumlahkan dengan saldo kas. Dana kambing akan berkurang setelah kambing dibeli, dan sisanya masuk ke kas.</p>`;
     return;
   }
   $("kastitle").textContent = "Rincian Uang Kas";
@@ -1055,7 +1055,6 @@ function renderKas(mode) {
     lipat("➕ Uang masuk", masuk, daftar(masukList)) +
     lipat("➖ Uang keluar", keluar, daftar(KAS_KELUAR)) +
     row("grand", "SISA SEKARANG", op) + `</div>` +
-    danaTitip +
     riwayat;
 }
 /* ============ riwayat titip qurban ============
