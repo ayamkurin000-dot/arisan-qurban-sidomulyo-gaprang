@@ -398,6 +398,18 @@ body::before{background:var(--hero)}
 .kasstrip .berjalan{flex:none!important;width:100%}
 .kasstrip .berjalan b,.kasstrip .berjalan span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kasstrip{padding-bottom:4px!important}
+/* ===== warna kartu per kelompok; status hanya dibedakan lewat teks ===== */
+.list{gap:12px!important;margin-top:12px!important}
+.list .item.item{--c1:#9aa;--c2:#677;--c3:#344;--bd:var(--c3);
+  color:#fff;
+  background:var(--gloss),linear-gradient(180deg,var(--c1),var(--c2) 48%,var(--c3))!important}
+.list .item.item.g1{--c1:#78e272;--c2:#1fae2b;--c3:#0a6516}
+.list .item.item.g2{--c1:#7bb8ff;--c2:#2a78ea;--c3:#0b3fae}
+.list .item.item.g3{--c1:#ffc067;--c2:#f07d00;--c3:#a84a00}
+.list .item.item.g4{--c1:#c9a0ff;--c2:#8a3fe0;--c3:#4d1a99}
+.list .item.item.g5{--c1:#ff9ccb;--c2:#f0449a;--c3:#b0125f}
+.list .item.nc .row,.list .item.nc.done .row{padding-top:10px}
+.list .item .stat .pill{background:none!important;box-shadow:none!important;color:inherit!important;text-shadow:inherit;padding:0!important;font-size:13px;font-weight:800;letter-spacing:.06em}
 </style>
 
 </head>
@@ -1198,10 +1210,8 @@ function renderList() {
   if (!items.length) { $("list").innerHTML = `<li class="zero">${q ? "Nama tidak ditemukan. Coba ejaan lain." : "Tidak ada anggota pada saringan ini."}</li>`; return; }
   $("list").innerHTML = items.map(({ g, r }) => {
     const key = g.id + "-" + r.m.n, open = state.open.has(key);
-    const tag = r.sudah
-      ? ""
-      : `<span class="badge blm">Belum qurban</span>`;
-    return `<li class="item st-${r.status} ${r.sudah ? "done" : ""}">
+    const tag = "";
+    return `<li class="item st-${r.status} g${g.id} ${r.sudah ? "done" : ""} ${(q || r.sudah) ? "" : "nc"}">
       <span class="corner">${q ? `<span class="grp">Kelompok ${g.id}</span>` : ""}${r.sudah ? `<span class="qfr">${r.tahunIni ? "Qurban tahun ini" : r.qy + "H / " + tglMasehi(r.qy)}</span><span class="badge">BETHOK ${r.m.bethok}</span>` : tag}</span>
       <button type="button" class="row" data-k="${key}" aria-expanded="${open}">
         <span class="idx num">${r.m.n}</span>
