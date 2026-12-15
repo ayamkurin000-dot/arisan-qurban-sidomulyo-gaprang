@@ -445,6 +445,11 @@ body{background-color:var(--bgc,var(--bg));background-image:var(--bgi,linear-gra
 .sw[aria-pressed="true"]{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus)}
 .kw{display:inline-flex;align-items:center;gap:8px;margin:4px 14px 4px 0;font-size:13px;color:var(--ink)}
 .kw input{width:44px;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+/* ===== nama anggota: tengah, satu baris (shrink to fit lewat pasNama), efek huruf tebal 3D seperti label tempel ===== */
+.list .item .who{text-align:center}
+.list .item .who b{display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;font-weight:800;letter-spacing:.02em;padding:0 2px 7px;margin-bottom:-3px;color:#fff!important;
+  --ex:color-mix(in srgb,var(--c3,#333) 65%,#000);
+  text-shadow:0 -1px 0 rgba(255,255,255,.55),0 1px 0 var(--ex),0 2px 0 var(--ex),0 3px 0 var(--ex),0 4px 0 var(--ex),0 5px 2px rgba(0,0,0,.4),0 7px 7px rgba(0,0,0,.3)}
 </style>
 
 </head>
