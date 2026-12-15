@@ -417,6 +417,20 @@ body::before{background:var(--hero)}
 .list .item .stat .pill.lunas{--p1:#6fe27e;--p2:#14a02a;--p3:#0a6a1a;--pe:#06430f}
 .list .item .stat .pill.kurang{--p1:#ffe27a;--p2:#f2a900;--p3:#b97800;--pe:#7a4f00;color:#3d2c00;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 .list .item .stat .pill.belum{--p1:#ff8a7a;--p2:#e01208;--p3:#9a0700;--pe:#5e0400}
+/* ===== nomor = nub baterai di sisi kanan kartu ===== */
+.list .item.item{overflow:visible;margin-right:27px}
+.list .item .row,.list .item.done .row{grid-template-columns:minmax(0,1fr);grid-template-areas:"who" "stat";padding-left:18px;padding-right:12px}
+.list .item .detail{padding-left:18px}
+.list .item .idx,.list .item.done .idx{
+  position:absolute;left:100%;top:29%;height:42%;width:22px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;padding:0 2px 0 0;
+  transform:none;grid-area:auto;
+  border-radius:2px 9px 9px 2px;
+  font-size:13px;font-weight:800;line-height:1;color:#1b2127;text-shadow:0 1px 0 rgba(255,255,255,.7);
+  background:linear-gradient(180deg,#7d838a 0%,#f6f8fa 26%,#d9dde1 50%,#a3a9b0 76%,#6a7076 100%);
+  box-shadow:0 0 0 2px var(--ring),0 3px 0 2px var(--ringd),0 6px 8px rgba(0,0,0,.4),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.25);
+  clip-path:inset(-24px -24px -24px 0)}
+.list .item .idx.d2{font-size:11px;letter-spacing:-.02em}
 </style>
 
 </head>
@@ -1221,7 +1235,7 @@ function renderList() {
     return `<li class="item st-${r.status} g${g.id} ${r.sudah ? "done" : ""} ${(q || r.sudah) ? "" : "nc"}">
       <span class="corner">${q ? `<span class="grp">Kelompok ${g.id}</span>` : ""}${r.sudah ? `<span class="qfr">${r.tahunIni ? "Qurban tahun ini" : r.qy + "H / " + tglMasehi(r.qy)}</span><span class="badge">BETHOK ${r.m.bethok}</span>` : tag}</span>
       <button type="button" class="row" data-k="${key}" aria-expanded="${open}">
-        <span class="idx num">${r.m.n}</span>
+        <span class="idx num${String(r.m.n).length > 1 ? " d2" : ""}">${r.m.n}</span>
         <span class="who"><b>${esc(r.m.name)}</b></span>
         <span class="stat">${statusPill(r)}</span>
       </button>
