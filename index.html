@@ -97,14 +97,14 @@ button,input{font:inherit;color:inherit}
 .brandhead .logo{display:block;width:100%;height:100%}
 .brandhead .logobox::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
   -webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat;
-  background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%) 100% 0/250% 100% no-repeat}
+  background:linear-gradient(110deg,transparent 46.5%,rgba(255,255,255,.9) 50%,transparent 53.5%) 100% 0/250% 100% no-repeat}
 @keyframes logosway{0%{transform:rotate(-4deg)}100%{transform:rotate(4deg)}}
 @keyframes logoshine{
   0%{opacity:1;background-position:100% 0}
   28%{opacity:1;background-position:0% 0}
   29%,100%{opacity:0;background-position:0% 0}
 }
-@keyframes logoglow{0%,32%,100%{filter:none}14%{filter:drop-shadow(0 0 7px rgba(255,220,90,.9))}}
+@keyframes logoglow{0%,32%,100%{filter:none}14%{filter:drop-shadow(0 0 3px rgba(255,220,90,.55))}}
 @media (prefers-reduced-motion:no-preference){
   .brandhead .logobox{animation:logosway 2.6s ease-in-out infinite alternate}
   .brandhead .logobox::after{animation:logoshine 4s linear infinite}
