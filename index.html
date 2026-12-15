@@ -409,7 +409,14 @@ body::before{background:var(--hero)}
 .list .item.item.g4{--c1:#c9a0ff;--c2:#8a3fe0;--c3:#4d1a99}
 .list .item.item.g5{--c1:#ff9ccb;--c2:#f0449a;--c3:#b0125f}
 .list .item.nc .row,.list .item.nc.done .row{padding-top:10px}
-.list .item .stat .pill{background:none!important;box-shadow:none!important;color:inherit!important;text-shadow:inherit;padding:0!important;font-size:13px;font-weight:800;letter-spacing:.06em}
+.list .item .row,.list .item.done .row{padding-bottom:13px}
+.list .item .stat .pill{--p1:#fff;--p2:#999;--p3:#555;--pe:#333;color:#fff;font-size:13px;font-weight:800;letter-spacing:.06em;padding:3px 16px;
+  text-shadow:0 1px 1px rgba(0,0,0,.4);
+  background:linear-gradient(180deg,var(--p1),var(--p2) 50%,var(--p3));
+  box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.3),0 4px 0 2px var(--pe),0 6px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 3px rgba(0,0,0,.28)}
+.list .item .stat .pill.lunas{--p1:#6fe27e;--p2:#14a02a;--p3:#0a6a1a;--pe:#06430f}
+.list .item .stat .pill.kurang{--p1:#ffe27a;--p2:#f2a900;--p3:#b97800;--pe:#7a4f00;color:#3d2c00;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.list .item .stat .pill.belum{--p1:#ff8a7a;--p2:#e01208;--p3:#9a0700;--pe:#5e0400}
 </style>
 
 </head>
