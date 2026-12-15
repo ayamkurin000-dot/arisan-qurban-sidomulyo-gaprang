@@ -452,6 +452,12 @@ body{background-color:var(--bgc,var(--bg));background-image:var(--bgi,linear-gra
   --ex:color-mix(in srgb,var(--c3,#333) 65%,#000);
   text-shadow:0 -1px 0 rgba(255,255,255,.55),0 1px 0 var(--ex),0 2px 0 var(--ex),0 3px 0 var(--ex),0 4px 0 var(--ex),0 5px 2px rgba(0,0,0,.4),0 7px 7px rgba(0,0,0,.3)}
 .list .item .who b{font-family:"Orbitron","Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;letter-spacing:.04em}
+/* ===== gaya teks nama 3D (pilihan di pengaturan tema): wajah gradasi + tepi tebal bertumpuk lewat drop-shadow ===== */
+:root.ts-on .list .item .who b,.tsw b{color:transparent!important;-webkit-text-fill-color:transparent;background:var(--tf);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:var(--tsw,0) var(--ts,transparent);text-shadow:none;
+  filter:drop-shadow(0 1px 0 var(--tx)) drop-shadow(0 2px 0 var(--tx)) drop-shadow(0 3px 0 var(--tx)) drop-shadow(0 4px 0 var(--tx2)) drop-shadow(0 5px 0 var(--tx2)) drop-shadow(0 7px 5px rgba(0,0,0,.45))}
+.tsw{min-width:92px;padding:8px 12px 3px;border-radius:14px;border:2px solid var(--line);background:linear-gradient(180deg,#8fa0b8,#55657f);cursor:pointer}
+.tsw[aria-pressed="true"]{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus)}
+.tsw b{display:block;text-align:center;font-family:"Orbitron",system-ui,sans-serif;font-weight:800;font-size:17px;letter-spacing:.03em;padding-bottom:6px}
 </style>
 
 </head>
@@ -1335,12 +1341,30 @@ const TEKSTUR = [
 const WARNA = ["#ffffff", "#f0f5f1", "#fef3c7", "#fde2e4", "#dbeafe", "#e9d5ff", "#d1fae5", "#fed7aa", "#cbd5e1", "#0b1511", "#1e293b", "#3f2a1d"];
 const GRAD = [["Fajar", "#fde68a", "#f97316"], ["Laut", "#a5f3fc", "#1d4ed8"], ["Hutan", "#bbf7d0", "#166534"], ["Senja", "#fbcfe8", "#7c3aed"], ["Malam", "#334155", "#020617"], ["Pantai", "#fef3c7", "#d6a76b"], ["Mawar", "#fecdd3", "#be123c"], ["Salju", "#ffffff", "#cbd5e1"]];
 const ARAH = [["180", "Atas → bawah"], ["90", "Kiri → kanan"], ["135", "Diagonal"], ["r", "Lingkaran"]];
-let LAT = { j: "bawaan", w: "#dcebe1", g1: "#fde68a", g2: "#f97316", ga: "180", tx: 0, tw: null, md: "auto" };
+let LAT = { ts: 0, j: "bawaan", w: "#dcebe1", g1: "#fde68a", g2: "#f97316", ga: "180", tx: 0, tw: null, md: "auto" };
 try { Object.assign(LAT, JSON.parse(localStorage.getItem("aq-latar") || "{}")); } catch (e) {}
+/* gaya teks nama: [nama, wajah, tepi1, tepi2, garis, tebal garis] */
+const TEKS = [
+  ["Klasik", "linear-gradient(180deg,#fff,#fff)", "#1d4d33", "#0c2518", "transparent", "0"],
+  ["Wish", "linear-gradient(180deg,#fff 0%,#f6f6f6 45%,#c9ccd1 100%)", "#d9a21b", "#8f5a00", "#c98a0a", "1px"],
+  ["Good", "linear-gradient(180deg,#d2d2d2,#8f8f8f 55%,#6c6c6c)", "#8b1a14", "#470803", "#5a5a5a", ".5px"],
+  ["Bold", "linear-gradient(180deg,#fff,#dfe6f5)", "#1f4de0", "#0b2a9a", "transparent", "0"],
+  ["June", "linear-gradient(180deg,#ebbd40,#b9861a 55%,#8a5f0e)", "#6b4a10", "#3a2805", "#f2d27a", ".5px"],
+  ["January", "linear-gradient(180deg,#86b6da,#3d7aa6 55%,#2b5f88)", "#1d4466", "#0e2840", "#b4d6ec", ".5px"],
+  ["Gold", "linear-gradient(180deg,#fff1a6,#ffc61a 40%,#d99100 72%,#ffd84d)", "#b36b00", "#6f3f00", "#ffe58a", ".5px"],
+  ["Juice", "linear-gradient(180deg,#ffd83f,#f0a800 60%,#d08a00)", "#1e5be0", "#0a2c8a", "transparent", "0"],
+  ["Luxe", "linear-gradient(180deg,#232323,#050505)", "#b97a10", "#573505", "#e8aa3a", "1.2px"],
+  ["Hyper", "linear-gradient(180deg,#ffb83a,#e06a00 55%,#a83c00)", "#6b2100", "#380e00", "#ffd070", ".5px"],
+  ["Hard", "linear-gradient(180deg,#f4f4f4,#bdbdbd 55%,#8a8a8a)", "#b3170f", "#5a0905", "#8a1a14", ".8px"]
+];
+const teksVars = t => `--tf:${t[1]};--tx:${t[2]};--tx2:${t[3]};--ts:${t[4]};--tsw:${t[5]}`;
 const lum = h => { const n = parseInt(h.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
 function applyLatar() {
   const r = document.documentElement, st = r.style;
   ["--bgi", "--bgs", "--bgc", "--bga", "--bgm", "--onbg"].forEach(k => st.removeProperty(k));
+  const tk = TEKS[LAT.ts] || TEKS[0];
+  tk[1] && teksVars(tk).split(";").forEach(d => { const i = d.indexOf(":"); st.setProperty(d.slice(0, i), d.slice(i + 1)); });
+  r.classList.toggle("ts-on", LAT.ts > 0);
   LAT.md === "auto" ? r.removeAttribute("data-theme") : r.setAttribute("data-theme", LAT.md);
   let L = null;
   if (LAT.j === "warna") { st.setProperty("--bgc", LAT.w); st.setProperty("--bgi", "none"); L = lum(LAT.w); }
@@ -1363,6 +1387,7 @@ function renderLatar() {
   if (LAT.j === "warna") h += `<div class="opsi">${WARNA.map(c => sw("wc", c, "background:" + c, c, LAT.w === c)).join("")}</div>${ci("lw", LAT.w, "Warna sendiri")}`;
   if (LAT.j === "gradasi") h += `<div class="opsi">${GRAD.map((g, i) => sw("gp", i, `background:linear-gradient(180deg,${g[1]},${g[2]})`, g[0], LAT.g1 === g[1] && LAT.g2 === g[2])).join("")}</div>${ci("lg1", LAT.g1, "Warna atas")}${ci("lg2", LAT.g2, "Warna bawah")}<div class="opsi">${ARAH.map(([v, t]) => b("ga", v, t, LAT.ga === v)).join("")}</div>`;
   if (LAT.j === "tekstur") h += `<div class="opsi">${TEKSTUR.map((t, i) => sw("tx", i, `background-color:${t[1]};background-image:${t[2]};background-size:${t[3] ? t[3] / 4 + "px" : "auto"};background-blend-mode:multiply`, t[0], LAT.tx === i)).join("")}</div><p class="hint" style="padding:0">${TEKSTUR[LAT.tx][0]}</p>${ci("ltw", LAT.tw || TEKSTUR[LAT.tx][1], "Warna dasar")}`;
+  h += `<h3>Gaya teks nama (3D)</h3><div class="opsi">${TEKS.map((t, i) => `<button type="button" class="tsw" data-lat="ts" data-v="${i}" aria-pressed="${LAT.ts === i}" aria-label="${t[0]}" style="${teksVars(t)}"><b>${t[0]}</b></button>`).join("")}</div>`;
   $("latar").innerHTML = h;
 }
 function latarKlik(k, v) {
@@ -1371,6 +1396,7 @@ function latarKlik(k, v) {
   else if (k === "wc") LAT.w = v;
   else if (k === "gp") { LAT.g1 = GRAD[v][1]; LAT.g2 = GRAD[v][2]; }
   else if (k === "ga") LAT.ga = v;
+  else if (k === "ts") LAT.ts = Number(v);
   else if (k === "tx") { LAT.tx = Number(v); LAT.tw = null; }
   applyLatar(); renderLatar();
 }
