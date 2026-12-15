@@ -22,6 +22,7 @@
 <meta name="claude:search" content="Halaman status arisan qurban Musholla Mamba'ul Huda dan Jl. Sidomulyo, Gaprang. Anggota membuka tab kelompok 1 sampai 5, melihat siapa yang sudah lunas, kurang atau belum bayar, dan urutan bethok qurban per tahun Hijriah. Tampilan hijau tua untuk HP, bisa dicari berdasarkan nama. Mirip tabel rekap arisan di Excel.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap">
 <style>
 /* Layout: masthead hijau tua (judul + periode + tab kelompok, tab menempel di atas), lalu ringkasan kelompok, lalu daftar anggota yang bisa dibuka. */
 :root{
@@ -450,6 +451,7 @@ body{background-color:var(--bgc,var(--bg));background-image:var(--bgi,linear-gra
 .list .item .who b{display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;font-weight:800;letter-spacing:.02em;padding:0 2px 7px;margin-bottom:-3px;color:#fff!important;
   --ex:color-mix(in srgb,var(--c3,#333) 65%,#000);
   text-shadow:0 -1px 0 rgba(255,255,255,.55),0 1px 0 var(--ex),0 2px 0 var(--ex),0 3px 0 var(--ex),0 4px 0 var(--ex),0 5px 2px rgba(0,0,0,.4),0 7px 7px rgba(0,0,0,.3)}
+.list .item .who b{font-family:"Orbitron","Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;letter-spacing:.04em}
 </style>
 
 </head>
@@ -1284,6 +1286,7 @@ function pasNama() {
 }
 window.addEventListener("resize", pasNama);
 if (document.fonts) document.fonts.ready.then(pasNama);
+if (document.fonts) document.fonts.addEventListener("loadingdone", pasNama);
 function renderAll() {
   renderKas(); renderMast(); renderTabs(); renderSummary(); renderFilters(); renderList();
   $("updated").textContent = "Data diperbarui " + tgl(UPDATED);
