@@ -2111,6 +2111,7 @@ muatTitip();
   (() => {
     const css = document.createElement("style");
     css.textContent = ".kasstrip .wrap>.kasaksi2{width:100%}" +
+      ":root.tbl .list li.item :is(.idx,.who){touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
       ".suarabtn{position:relative;margin-left:auto;border:0;border-radius:6px;min-height:22px;padding:3px 11px;line-height:1.2;font-size:10px;font-weight:800;letter-spacing:.1em;white-space:nowrap;color:#fff;cursor:pointer;text-shadow:0 1px 1px rgba(0,0,0,.45);" +
       "background:linear-gradient(180deg,#5fd0ff,#1590e0 48%,#0a5ea8);box-shadow:inset 0 1px 0 #a9e6ff,inset 0 -2px 3px #07508f,0 3px 0 #04345f,0 4px 6px rgba(0,0,0,.45),0 0 8px 1px #1aa7ff;transition:transform .12s}" +
       ".suarabtn::after{content:'';position:absolute;inset:-11px -4px}.suarabtn:active{transform:translateY(2px)}" +
@@ -2151,14 +2152,45 @@ muatTitip();
     bunyi(f);
     el.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.5) drop-shadow(0 0 8px #ffd54a)" }, { filter: "brightness(1)" }], { duration: 350 });
   }
-  document.getElementById("list").addEventListener("click", e => {
-    const baris = e.target.closest(".row"); if (!baris) return;
-    const no = e.target.closest(".idx"), who = e.target.closest(".who");
-    const nm = baris.querySelector(".who");
-    /* baris Arwani (selain nomornya) = lagu */
-    if (!no && nm && NAMA_LAGU.test(nm.textContent)) { e.preventDefault(); e.stopPropagation(); lagu(); return; }
-    if (no) { e.preventDefault(); e.stopPropagation(); tuts(no, false); return; }
-    if (who) { e.preventDefault(); e.stopPropagation(); tuts(who, true); }
+  /* ===== sentuh / garuk seperti piano =====
+     bunyi saat jari MENYENTUH tuts (bukan saat dilepas); jari yang digeser membunyikan tiap tuts yang dilewati sesuai urutan;
+     beberapa jari sekaligus = akor. */
+  const daftar = document.getElementById("list");
+  const kunci = el => { const k = el && el.closest && el.closest(".idx, .who"); return k && daftar.contains(k) ? k : null; };
+  const jari = new Map();         /* pointerId -> tuts terakhir yang disentuh */
+  let abaiKlik = 0, calonLagu = false, geser = false;
+  const bukaSuara = () => {       /* iPhone: suara baru aktif setelah sentuhan selesai */
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ac = ac || new AC(); if (ac.state !== "running") ac.resume();
+  };
+  const barisArwani = k => { const r = k.closest(".row"), n = r && r.querySelector(".who"); return !!(n && NAMA_LAGU.test(n.textContent)); };
+  daftar.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const k = kunci(e.target); if (!k) return;
+    abaiKlik = Date.now(); geser = false;
+    jari.set(e.pointerId, k);
+    if (!k.matches(".idx") && barisArwani(k)) { calonLagu = true; return; } /* ketukan biasa di baris Arwani = lagu (dibunyikan saat click) */
+    calonLagu = false;
+    tuts(k, !k.matches(".idx"));
+  }, true);
+  daftar.addEventListener("pointermove", e => {
+    if (!jari.has(e.pointerId)) return;
+    const k = kunci(document.elementFromPoint(e.clientX, e.clientY));
+    if (!k || k === jari.get(e.pointerId)) return;
+    jari.set(e.pointerId, k);
+    geser = true; calonLagu = false; abaiKlik = Date.now();
+    tuts(k, !k.matches(".idx"));
+  }, true);
+  const lepas = e => { jari.delete(e.pointerId); };
+  daftar.addEventListener("pointerup", e => { lepas(e); bukaSuara(); }, true);
+  daftar.addEventListener("pointercancel", lepas, true);
+  daftar.addEventListener("click", e => {
+    const k = kunci(e.target);
+    bukaSuara();
+    if (calonLagu && !geser && Date.now() - abaiKlik < 1500) { calonLagu = false; e.preventDefault(); e.stopPropagation(); lagu(); return; }
+    if (k && Date.now() - abaiKlik < 1500) { e.preventDefault(); e.stopPropagation(); return; } /* sudah dibunyikan saat disentuh */
+    const baris = e.target.closest(".row"), nm = baris && baris.querySelector(".who");
+    if (baris && !k && nm && NAMA_LAGU.test(nm.textContent)) { e.preventDefault(); e.stopPropagation(); lagu(); }
     /* ketuk status / bethok tetap membuka rincian */
   }, true);
 })();
