@@ -2030,19 +2030,21 @@ muatTitip();
   /* nama nada "A4", "C#5", "Bb3" -> frekuensi (Hz) */
   const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const hz = nm => { const m = /^([A-G])([#b]?)(\d)$/.exec(nm); return 440 * Math.pow(2, (SEMI[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) + (+m[3] + 1) * 12 - 69) / 12); };
-  /* SHOLAWAT BADAR: not angka dari pengguna, 1 = do = C4 (1 2 3 4 5 6 7 = C D E F G A B).
-     "5r" = sol rendah (G3). Baris A/B/C berpola sama di tiga bait. Panjang nada: nada terakhir tiap baris 2 ketuk,
-     nada pembuka (5 rendah) setengah ketuk, lainnya 1 ketuk; "@C3" = bas, "-:n" = diam n ketukan. Ubah di sini bila perlu. */
-  const KB = .44; /* detik per ketukan lagu Badar */
-  const ANGKA = { 1: "C4", 2: "D4", 3: "E4", 4: "F4", 5: "G4", 6: "A4", 7: "B4", "5r": "G3" };
-  const baris = (bas, angka) => {
-    const n = angka.split(" ");
-    return ["@" + bas, ...n.map((x, i) => ANGKA[x] + (i === n.length - 1 ? ":2" : (i === 0 && x === "5r" ? ":.5" : ""))), "-:.5"];
-  };
-  const BARIS_A = baris("C3", "5r 1 2 3 3 3 4 3 2 1");   /* Sholatullah Salamullah / Alaa Yasiin Habibillah ... */
-  const BARIS_B = baris("F3", "4 4 4 4 3 2 3 5 4 3");     /* Alaa Thoha Rosulillah ... */
-  const BARIS_C = baris("C3", "1 1 2 3 3 4 3 2 1");       /* Sholatullah Salamullah (ke-2) / Wakulli Mujahidin lillah ... */
-  const BADAR = [].concat(...[0, 1, 2].map(() => [...BARIS_A, ...BARIS_B, ...BARIS_C, ...BARIS_A]));
+  /* SHOLAWAT BADAR: sesuai notasi balok dari pengguna. Tangga nada C mayor, 4/4, tempo 70 (♩ = 70), 1 = do = C5.
+     Urutan: birama 1 (pembuka) -> birama 2-8 + birama 9 (kurung 1) -> ulang birama 2-8 + birama 10 (kurung 2, nada panjang penutup).
+     Format "nada:ketukan"; "-:n" = diam n ketukan; "@C3" = bas lembut di awal birama. */
+  const KB = 60 / 70; /* detik per ketukan */
+  const bar = (bas, nada) => ["@" + bas, ...nada.split(" ")];
+  const M2 = bar("C3", "E5:1.5 E5:.5 F5 D5");               /* 3. 3. 4. 2. */
+  const M3 = bar("C3", "C5 -:.5 G4:.5 C5 D5");              /* 1. (jeda) 5 1. 2. */
+  const M5 = bar("F3", "C5 -:.5 F5:.5 F5 F5");              /* 1. (jeda) 4. 4. 4. */
+  const M6 = bar("F3", "F5:1.5 D5:.5 G5 F5");               /* 4. 2. 5. 4. */
+  const M7 = bar("C3", "E5 -:.5 C5:.5 B4 C5");              /* 3. (jeda) 1. 7 1. */
+  const M8 = bar("G2", "D5:1.5 E5:.5 F5 D5");               /* 2. 3. 4. 2. */
+  const M1 = bar("C3", "G4:.5 C5 D5");                      /* pembuka: 5 1. 2. (jeda diam di depannya dilewati agar langsung bunyi) */
+  const M9 = bar("C3", "C5 -:.5 G4:.5 C5 D5");              /* kurung 1 */
+  const M10 = bar("C3", "C5:3 -:1");                        /* kurung 2: 1. panjang, lalu selesai */
+  const BADAR = [].concat(M1, M2, M3, M2, M5, M6, M7, M8, M9, M2, M3, M2, M5, M6, M7, M8, M10);
   function susunBadar(ctx, out) {
     let t = 0.05;
     BADAR.forEach(tk => {
