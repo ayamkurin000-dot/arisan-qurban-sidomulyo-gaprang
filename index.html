@@ -1932,5 +1932,35 @@ muatTitip();
   pasang();
 })();
 </script>
+<script>
+/* ketuk nomor anggota = nada piano: 1 do, 2 re, 3 mi, ... 8 do tinggi, 9 re, 10 mi (dibuat langsung, tanpa file suara) */
+(() => {
+  const NADA = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99];
+  let ac;
+  function bunyi(f) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ac = ac || new AC();
+    if (ac.state !== "running") ac.resume();
+    const t = ac.currentTime;
+    /* nada dasar + 3 harmonik; harmonik tinggi padam lebih cepat, seperti senar piano */
+    [[1, .5, 1.8], [2, .18, 1.1], [3, .08, .7], [4, .04, .4]].forEach(([k, vol, lama]) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = f * k;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + .008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + lama);
+      o.connect(g).connect(ac.destination);
+      o.start(t); o.stop(t + lama + .05);
+    });
+  }
+  document.getElementById("list").addEventListener("click", e => {
+    const no = e.target.closest(".idx"); if (!no) return;
+    e.preventDefault(); e.stopPropagation(); /* nomor hanya berbunyi, tidak membuka rincian */
+    const f = NADA[parseInt(no.textContent, 10) - 1]; if (!f) return;
+    bunyi(f);
+    no.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.5) drop-shadow(0 0 8px #ffd54a)" }, { filter: "brightness(1)" }], { duration: 350 });
+  }, true);
+})();
+</script>
 </body>
 </html>
