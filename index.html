@@ -1477,8 +1477,8 @@ function renderTema() {
 function openTema(open) { $("temasheet").hidden = !open; if (open) { renderTema(); renderLatar(); kodePesan("", true); refreshKode(); } }
 let temaSimpan = null;
 /* ===== tampilan bawaan; naikkan DEF_VERSI agar pilihan lama di HP anggota diganti sekali ===== */
-const DEF = {"tema": "Cyan Oranye", "model": "tabel", "latar": {"md": "auto", "sel": "head", "t": {"hal": {"j": "tekstur", "w": "#dcebe1", "g1": "#fde68a", "g2": "#f97316", "ga": "180", "tx": 5, "tw": null}, "head": {"j": "tekstur", "w": "#0f3d2a", "g1": "#fde68a", "g2": "#f97316", "ga": "180", "tx": 2, "tw": "#bababa"}, "bar": {"j": "tekstur", "w": "#0a2b1d", "g1": "#fde68a", "g2": "#f97316", "ga": "180", "tx": 5, "tw": null}, "kartu": {"j": "tekstur", "w": "#2a78ea", "g1": "#000000", "g2": "#ffffff", "ga": "180", "tx": 0, "tw": null}}}};
-const DEF_VERSI = "1";
+const DEF = {"tema": "Cyan Oranye", "model": "tabel", "latar": {"md": "auto", "sel": "kartu", "t": {"hal": {"j": "tekstur", "w": "#dcebe1", "g1": "#fde68a", "g2": "#f97316", "ga": "180", "tx": 5, "tw": null}, "head": {"j": "tekstur", "w": "#0f3d2a", "g1": "#fde68a", "g2": "#f97316", "ga": "180", "tx": 2, "tw": "#bababa"}, "bar": {"j": "tekstur", "w": "#0a2b1d", "g1": "#fde68a", "g2": "#f97316", "ga": "180", "tx": 5, "tw": null}, "kartu": {"j": "tekstur", "w": "#2a78ea", "g1": "#000000", "g2": "#ffffff", "ga": "180", "tx": 1, "tw": "#55a159"}}}};
+const DEF_VERSI = "2";
 try {
   if (localStorage.getItem("aq-def") !== DEF_VERSI) {
     ["aq-tema", "aq-model", "aq-latar"].forEach(k => localStorage.removeItem(k));
