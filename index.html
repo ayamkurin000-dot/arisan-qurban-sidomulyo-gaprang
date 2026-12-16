@@ -1937,7 +1937,7 @@ muatTitip();
 (() => {
   const NADA = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99];
   let ac;
-  function bunyi(f, tunda = 0) {
+  function bunyi(f, tunda = 0, keras = 1) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ac = ac || new AC();
     if (ac.state !== "running") ac.resume();
@@ -1947,7 +1947,7 @@ muatTitip();
       const o = ac.createOscillator(), g = ac.createGain();
       o.frequency.value = f * k;
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + .008);
+      g.gain.exponentialRampToValueAtTime(vol * keras, t + .008);
       g.gain.exponentialRampToValueAtTime(0.0001, t + lama);
       o.connect(g).connect(ac.destination);
       o.start(t); o.stop(t + lama + .05);
@@ -1955,11 +1955,14 @@ muatTitip();
     });
     return suara;
   }
-  /* ketuk nama Arwani = lagu "Ode to Joy" (Beethoven); ketuk lagi = berhenti */
-  const [C, D, E, F, G] = NADA;
-  const LAGU = [[E,1],[E,1],[F,1],[G,1],[G,1],[F,1],[E,1],[D,1],[C,1],[C,1],[D,1],[E,1],[E,1.5],[D,.5],[D,2],
-                [E,1],[E,1],[F,1],[G,1],[G,1],[F,1],[E,1],[D,1],[C,1],[C,1],[D,1],[E,1],[D,1.5],[C,.5],[C,2]];
-  const KETUK = .42; /* detik per ketukan */
+  /* ketuk nama Arwani = "Romance de Amor" (gitar klasik Spanyol, anonim abad ke-19); ketuk lagi = berhenti */
+  const N = { A2: 110, B2: 123.47, E3: 164.81, G3: 196, A3: 220, B3: 246.94, C4: 261.63, E4: 329.63, Fs: 369.99, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, Ds: 622.25, E5: 659.25 };
+  /* tiap birama 3/4: akor pengiring, lalu 3 nada melodi */
+  const AKOR = { Em: [N.E3, N.B3, N.G3], Am: [N.A2, N.C4, N.A3], B7: [N.B2, N.B3, N.A3] };
+  const LAGU = ("Em B4 B4 B4|Em B4 A4 G4|Em G4 Fs E4|Em E4 G4 B4|Em E5 E5 E5|Em E5 D5 C5|Am C5 B4 A4|Am A4 B4 C5|" +
+                "B7 B4 C5 B4|B7 Ds C5 B4|Em B4 A4 G4|Em G4 Fs E4|B7 Fs Fs Fs|B7 Fs G4 Fs|Em E4 E4 E4|Em E4")
+    .split("|").map(b => b.split(" "));
+  const KETUK = .54; /* detik per ketukan */
   let main = [], selesai = 0;
   function lagu() {
     const sedang = Date.now() < selesai;
@@ -1967,7 +1970,14 @@ muatTitip();
     main = []; selesai = 0;
     if (sedang) return;
     let t = 0;
-    LAGU.forEach(([f, n]) => { main.push(...(bunyi(f, t) || [])); t += n * KETUK; });
+    LAGU.forEach(([akor, ...nada]) => {
+      const [bas, a1, a2] = AKOR[akor];
+      main.push(...(bunyi(bas, t, .6) || []));
+      nada.forEach(n => { /* melodi lalu dua petikan pengiring (triol) */
+        main.push(...(bunyi(N[n], t) || []), ...(bunyi(a1, t + KETUK / 3, .3) || []), ...(bunyi(a2, t + KETUK * 2 / 3, .3) || []));
+        t += KETUK;
+      });
+    });
     selesai = Date.now() + t * 1000;
   }
   document.getElementById("list").addEventListener("click", e => {
