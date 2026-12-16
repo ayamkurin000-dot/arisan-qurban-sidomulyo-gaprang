@@ -478,37 +478,50 @@ body::before{background:var(--hdc,var(--hero))}
 :root.ck .list .item.item.g4{background-color:var(--kc4)!important;background-image:var(--gloss),var(--ki4)!important;color:var(--onk4)!important;--onk:var(--onk4);--kx:var(--kx4);text-shadow:var(--kts4,0 1px 2px rgba(0,0,0,.5))}
 :root.ck .list .item.item.g5{background-color:var(--kc5)!important;background-image:var(--gloss),var(--ki5)!important;color:var(--onk5)!important;--onk:var(--onk5);--kx:var(--kx5);text-shadow:var(--kts5,0 1px 2px rgba(0,0,0,.5))}
 
-/* ===== model kartu TABEL: satu layar HP tanpa scroll, warna ikut tema ===== */
+/* ===== model kartu TABEL: satu layar HP tanpa scroll, tiap sel berbingkai sendiri, warna ikut tema ===== */
+.bth,.bthinfo{display:none}
 :root.tbl body{padding-bottom:env(safe-area-inset-bottom,0px)!important;min-height:0!important}
 :root.tbl .updated{display:none!important}
-:root.tbl .list{--tb:var(--ringd,#555);gap:0!important;margin:8px 0 0!important;border:2px solid var(--tb);display:grid!important;height:var(--th,auto);grid-template-rows:var(--tr,none)}
-:root.tbl .list li.item.item.item{margin:0!important;border:0!important;border-bottom:1px solid var(--tb)!important;border-radius:0!important;overflow:visible!important;position:relative;min-height:0;box-shadow:none!important;
-  background:linear-gradient(180deg,var(--i1),var(--i2) 50%,var(--i3))!important;color:var(--it)!important;text-shadow:none!important}
-:root.tbl.ck .list li.item.item.g1{background:var(--kc1)!important;color:var(--onk1)!important}
-:root.tbl.ck .list li.item.item.g2{background:var(--kc2)!important;color:var(--onk2)!important}
-:root.tbl.ck .list li.item.item.g3{background:var(--kc3)!important;color:var(--onk3)!important}
-:root.tbl.ck .list li.item.item.g4{background:var(--kc4)!important;color:var(--onk4)!important}
-:root.tbl.ck .list li.item.item.g5{background:var(--kc5)!important;color:var(--onk5)!important}
+:root.tbl .list{gap:4px!important;margin:8px 0 0!important;margin-left:calc(-6px - max(16px,env(safe-area-inset-left,0px)))!important;margin-right:calc(-6px - max(16px,env(safe-area-inset-right,0px)))!important;padding:0!important;display:grid!important;height:var(--th,auto);grid-template-rows:var(--tr,none)}
+:root.tbl .list li.item.item.item{margin:0!important;border:0!important;border-radius:0!important;overflow:visible!important;position:relative;min-height:0;box-shadow:none!important;background:none!important;color:var(--it)!important;text-shadow:none!important}
 :root.tbl .list li.item .corner{display:none!important}
-:root.tbl .list li.item .row{display:grid!important;grid-template-columns:11% minmax(0,1fr) 38%!important;grid-template-areas:"idx who stat"!important;align-items:stretch!important;gap:0!important;padding:0!important;min-height:0!important;height:100%;width:100%}
-:root.tbl .list li.item .idx{position:static!important;grid-area:idx!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;clip-path:none!important;transform:none!important;
-  display:flex;align-items:center;justify-content:center;padding:0!important;border-right:1px solid var(--tb);font-size:var(--tfs,14px)!important;font-weight:800;letter-spacing:0;color:inherit!important;text-shadow:none!important}
-:root.tbl .list li.item.done .idx{background:var(--bethok)!important;color:var(--on-bethok)!important}
-:root.tbl .list li.item .who{grid-area:who!important;display:flex;align-items:center;justify-content:center;min-width:0;border-right:1px solid var(--tb);padding:0 4px}
-:root.tbl .list li.item .who b{font-family:var(--font)!important;font-size:var(--tfs,14px);font-weight:800;line-height:1.1;letter-spacing:.02em;padding:0!important;margin:0!important;width:100%;text-align:center;text-transform:uppercase;white-space:nowrap;overflow:hidden;color:inherit!important;text-shadow:none!important}
-:root.tbl .list li.item .stat{grid-area:stat!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important;align-items:stretch!important;gap:0!important;text-align:center;padding:0;min-width:0}
+:root.tbl .list li.item .row{display:grid!important;grid-template-columns:8.5% minmax(0,1fr) 31% 12.5%!important;grid-template-areas:"idx who stat bth"!important;align-items:stretch!important;gap:3px!important;padding:0!important;min-height:0!important;height:100%;width:100%}
+/* bingkai sel */
+:root.tbl .list li.item :is(.idx,.who,.stat .pill,.stat small,.bth){
+  border:2px solid var(--ring,#f2c230)!important;border-radius:10px!important;box-sizing:border-box;min-width:0;
+  background:linear-gradient(180deg,var(--i1),var(--i2) 50%,var(--i3))!important;color:var(--it)!important;text-shadow:none!important;
+  box-shadow:0 2px 0 var(--ringd,#9a6c00),inset 0 1px 0 rgba(255,255,255,.45)!important}
+:root.tbl.ck .list li.item.g1 :is(.idx,.who,.stat .pill,.stat small){background:var(--kc1)!important;color:var(--onk1)!important}
+:root.tbl.ck .list li.item.g2 :is(.idx,.who,.stat .pill,.stat small){background:var(--kc2)!important;color:var(--onk2)!important}
+:root.tbl.ck .list li.item.g3 :is(.idx,.who,.stat .pill,.stat small){background:var(--kc3)!important;color:var(--onk3)!important}
+:root.tbl.ck .list li.item.g4 :is(.idx,.who,.stat .pill,.stat small){background:var(--kc4)!important;color:var(--onk4)!important}
+:root.tbl.ck .list li.item.g5 :is(.idx,.who,.stat .pill,.stat small){background:var(--kc5)!important;color:var(--onk5)!important}
+:root.tbl .list li.item .idx{position:static!important;grid-area:idx!important;width:auto!important;height:auto!important;clip-path:none!important;transform:none!important;
+  display:flex;align-items:center;justify-content:center;padding:0!important;font-size:var(--tfs,14px)!important;font-weight:800;letter-spacing:0}
+:root.tbl .list li.item .who{grid-area:who!important;display:flex;align-items:center;justify-content:center;padding:0 3px;overflow:hidden}
+:root.tbl .list li.item .who b{font-family:var(--font)!important;font-size:var(--tfs,14px);font-weight:800;line-height:1.1;letter-spacing:.02em;padding:0!important;margin:0!important;width:100%;text-align:center;text-transform:uppercase;white-space:nowrap;overflow:hidden;background:none!important;color:inherit!important;text-shadow:none!important}
+:root.tbl .list li.item .stat{grid-area:stat!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important;align-items:stretch!important;gap:3px!important;padding:0;min-width:0;background:none;text-align:center}
 :root.tbl .list li.item.st-kurang .stat{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important}
-:root.tbl .list li.item .stat .pill{grid-column:auto!important;width:auto!important;min-width:0;border-radius:0!important;box-shadow:none!important;background:transparent!important;text-shadow:none!important;color:inherit!important;
-  display:flex;align-items:center;justify-content:center;padding:0 2px!important;font-size:var(--tps,10px)!important;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
-:root.tbl .list li.item .stat small{grid-column:auto!important;justify-self:stretch!important;display:flex;align-items:center;justify-content:center;min-width:0;padding:0 2px;border-left:1px solid var(--tb);font-size:var(--tps,10px)!important;font-weight:800;white-space:nowrap;overflow:hidden;color:inherit!important;text-align:center}
-:root.tbl .list li.item.st-lunas .stat{background:linear-gradient(180deg,var(--a1),var(--a2) 50%,var(--a3));color:var(--at)}
+:root.tbl .list li.item .stat .pill{grid-column:auto!important;width:auto!important;display:flex;align-items:center;justify-content:center;padding:0 2px!important;font-size:var(--tps,10px)!important;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+:root.tbl .list li.item .stat small{grid-column:auto!important;justify-self:stretch!important;display:flex;align-items:center;justify-content:center;padding:0 2px;font-size:var(--tps,10px)!important;font-weight:800;white-space:nowrap;overflow:hidden;text-align:center}
+:root.tbl .list li.item.st-lunas .stat .pill{background:linear-gradient(180deg,var(--a1),var(--a2) 50%,var(--a3))!important;color:var(--at)!important}
 :root.tbl .list li.item.st-lunas .stat small{display:none!important}
-:root.tbl .list li.item .detail{position:absolute;left:0;right:0;top:100%;z-index:20;margin:0;padding:10px 14px!important;background:var(--surface);color:var(--ink)!important;border:2px solid var(--tb)!important;box-shadow:0 8px 20px rgba(0,0,0,.4);font-size:13px;text-transform:none}
-:root.tbl .list li.item:nth-last-child(-n+5) .detail{top:auto;bottom:100%}
-:root.tbl .list li.rekap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0!important;border:0;border-radius:0;background:var(--surface);color:var(--ink);font-size:9.5px;white-space:nowrap}
+/* kolom BETHOK */
+:root.tbl .list li.item .bth{grid-area:bth;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;overflow:hidden;font-weight:800}
+:root.tbl .list li.item .bth i{font-style:normal;font-size:var(--tbs,7px);letter-spacing:.02em}
+:root.tbl .list li.item .bth b{font-size:var(--tfs,14px);font-weight:800}
+:root.tbl .list li.item.done .bth{background:var(--bethok)!important;color:var(--on-bethok)!important;border-color:var(--bethok)!important}
+:root.tbl .list li.item.done .bth.ini{box-shadow:0 0 0 2px #ffd54a,0 2px 0 2px var(--ringd,#9a6c00)!important}
+:root.tbl .list li.item:not(.done) .bth{background:none!important;box-shadow:none!important;border:1.5px dashed color-mix(in srgb,var(--ringd,#888) 50%,transparent)!important;opacity:.55}
+/* rincian saat baris diketuk */
+:root.tbl .list li.item .detail{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:20;margin:0;padding:10px 14px!important;background:var(--surface);color:var(--ink)!important;border:2px solid var(--ring,#888)!important;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.4);font-size:13px;text-transform:none}
+:root.tbl .list li.item:nth-last-child(-n+5) .detail{top:auto;bottom:calc(100% + 2px)}
+:root.tbl .bthinfo{display:block;margin:0 0 8px;font-size:12.5px;font-weight:800;color:var(--bethok)}
+/* rekap bawah */
+:root.tbl .list li.rekap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0!important;border:0!important;border-radius:0;background:none!important;overflow:visible;font-size:9.5px;white-space:nowrap}
 :root.tbl .list li.rekap h2{display:none}
-:root.tbl .list li.rekap div{flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:2px 3px;text-align:center;min-width:0;border-right:1px solid var(--tb);font-size:inherit;line-height:1.15}
-:root.tbl .list li.rekap div:last-child{border-right:0}
+:root.tbl .list li.rekap div{flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:2px 3px;text-align:center;min-width:0;font-size:inherit;line-height:1.15;border:2px solid var(--ring,#888);border-radius:10px;box-shadow:0 2px 0 var(--ringd,#555);overflow:hidden}
+:root.tbl .list li.rekap .jml{background:var(--surface)}
 :root.tbl .list li.rekap .acc{width:auto;display:flex;gap:3px;border:0!important;padding:0!important}
 .modelkartu .chip{min-height:36px}
 </style>
@@ -1309,6 +1322,7 @@ function detailHTML(g, r) {
       ? r.pays.map(p => `<li><span>${tgl(p[0])}</span><span class="num">${rp(p[1])}</span></li>`).join("")
       : `<li class="none"><span>Belum ada pembayaran tercatat</span></li>`;
   return `<div class="detail">
+    ${r.sudah ? `<p class="bthinfo">BETHOK ${r.m.bethok} · ${r.tahunIni ? "Qurban tahun ini" : r.qy + "H / " + tglMasehi(r.qy)}</p>` : ""}
     <h3>Pembayaran ${P}H</h3><ul>${lines}</ul>
   </div>`;
 }
@@ -1331,6 +1345,7 @@ function renderList() {
         <span class="idx num${String(r.m.n).length > 1 ? " d2" : ""}">${r.m.n}</span>
         <span class="who"><b>${esc(r.m.name)}</b></span>
         <span class="stat">${statusPill(r)}</span>
+        <span class="bth${r.tahunIni ? " ini" : ""}">${r.sudah ? `<i>BETHOK</i><b>${r.m.bethok}</b>` : ""}</span>
       </button>
       ${open ? detailHTML(g, r) : ""}
     </li>`;
@@ -1349,6 +1364,7 @@ function rekapKelompok() {
 }
 /* shrink to fit: nama selalu satu baris */
 function pasNama() {
+  if (document.documentElement.classList.contains("tbl")) { if (typeof seragam === "function") seragam(document.querySelectorAll("#list .who b"), 7); return; }
   document.querySelectorAll("#list .who b").forEach(el => {
     el.style.fontSize = "";
     let ukuran = parseFloat(getComputedStyle(el).fontSize);
@@ -1510,30 +1526,38 @@ $("modelkartu").addEventListener("click", e => {
 const batas = (v, a, b) => Math.max(a, Math.min(b, v));
 function fitTabel() {
   const ul = $("list"), st = ul.style;
-  if (!document.documentElement.classList.contains("tbl")) { ["--th", "--tr", "--tfs", "--tps"].forEach(k => st.removeProperty(k)); return; }
+  if (!document.documentElement.classList.contains("tbl")) { ["--th", "--tr", "--tfs", "--tps", "--tbs"].forEach(k => st.removeProperty(k)); return; }
   const n = ul.querySelectorAll("li.item").length; if (!n) return;
-  const rek = ul.querySelector("li.rekap") ? 36 : 0;
+  const rek = ul.querySelector("li.rekap") ? 36 : 0, GAP = 4;
   const pb = document.createElement("div"); pb.style.cssText = "position:fixed;bottom:0;height:env(safe-area-inset-bottom,0px);visibility:hidden"; document.body.appendChild(pb);
   const safe = pb.offsetHeight; pb.remove();
   st.removeProperty("--th");
   const top = ul.getBoundingClientRect().top + window.scrollY;
   const avail = window.innerHeight - top - safe - 8 - 4;
-  const MIN = 26;
-  let h = (avail - rek) / n, tinggi = true;
+  const MIN = 30, gaps = rek ? n : n - 1;
+  let h = (avail - rek - gaps * GAP) / n, tinggi = true;
   if (h < MIN) { h = MIN; tinggi = false; }
-  const rows = tinggi ? `repeat(${n},minmax(0,1fr))` : `repeat(${n},${MIN}px)`;
-  st.setProperty("--tr", rows + (rek ? ` ${rek}px` : ""));
+  st.setProperty("--tr", (tinggi ? `repeat(${n},minmax(0,1fr))` : `repeat(${n},${MIN}px)`) + (rek ? ` ${rek}px` : ""));
   if (tinggi) st.setProperty("--th", avail + "px"); else st.removeProperty("--th");
-  st.setProperty("--tfs", batas(h * .44, 10, 18) + "px");
-  st.setProperty("--tps", batas(h * .3, 8, 14) + "px");
+  st.setProperty("--tfs", batas(h * .4, 10, 17) + "px");
+  st.setProperty("--tps", batas(h * .26, 8, 12) + "px");
+  st.setProperty("--tbs", batas(h * .16, 6, 8.5) + "px");
+}
+/* ukuran huruf seragam: satu ukuran untuk semua, diturunkan sampai yang terpanjang muat */
+function seragam(els, min) {
+  els = [...els]; if (!els.length) return;
+  els.forEach(el => el.style.removeProperty("font-size"));
+  let u = parseFloat(getComputedStyle(els[0]).fontSize);
+  for (; u > min; u -= .5) {
+    els.forEach(el => el.style.setProperty("font-size", u + "px", "important"));
+    if (!els.some(el => el.scrollWidth > el.clientWidth + 1)) return;
+  }
+  els.forEach(el => el.style.setProperty("font-size", min + "px", "important"));
 }
 function fitStat() {
   if (!document.documentElement.classList.contains("tbl")) return;
-  document.querySelectorAll("#list .stat .pill, #list .stat small").forEach(el => {
-    el.style.removeProperty("font-size");
-    let u = parseFloat(getComputedStyle(el).fontSize);
-    while (el.scrollWidth > el.clientWidth + 1 && u > 6) el.style.setProperty("font-size", (u -= .5) + "px", "important");
-  });
+  seragam(document.querySelectorAll("#list .stat .pill, #list .stat small"), 6);
+  seragam(document.querySelectorAll("#list .bth i"), 4.5);
 }
 function fitSemua() { fitTabel(); pasNama(); fitStat(); }
 addEventListener("resize", fitSemua); addEventListener("orientationchange", fitSemua); addEventListener("load", fitSemua);
