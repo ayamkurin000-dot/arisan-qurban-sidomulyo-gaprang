@@ -2075,7 +2075,7 @@ muatTitip();
   /* daftar lagu: kartu mana memutar apa. "re" dicocokkan dengan nama anggota. */
   const SONGS = {
     arwani: { re: /arwan/i, judul: "Romance de Amor", susun: susunArwani, dur: 29.54, mp3: MP3_ARWANI },
-    badar: { re: /khotimatun/i, judul: "Sholawat Badar", v: "balok-2026-12-17", susun: susunBadar, dur: BADAR.reduce((n, tk) => tk[0] === "@" ? n : n + (tk.split(":")[1] === undefined ? 1 : +tk.split(":")[1]) * KB, .05) }
+    badar: { re: /khotimatun/i, judul: "Sholawat Badar", v: "balok-2026-12-17", susun: susunBadar, file: "badar.mp3", dur: 33 },
   };
   const idLagu = nama => Object.keys(SONGS).find(id => SONGS[id].re.test(nama)) || null;
   /* cara utama: tiap lagu dirender SEKALI jadi berkas WAV, lalu diputar lewat <audio>.
@@ -2101,6 +2101,11 @@ muatTitip();
     if (wavSiap[id]) return wavSiap[id];
     if (SONGS[id].mp3) { /* lagu berupa rekaman: tidak perlu dirender */
       try { return (wavSiap[id] = Promise.resolve({ url: urlMp3(SONGS[id].mp3) })); } catch (e) { SONGS[id].mp3 = null; }
+    }
+    if (SONGS[id].file) { /* rekaman di berkas terpisah; bila gagal diunduh, ketukan memakai suara buatan dan diunduh lagi berikutnya */
+      wavSiap[id] = fetch(SONGS[id].file).then(r => { if (!r.ok) throw new Error("gagal"); return r.blob(); }).then(b => ({ url: URL.createObjectURL(b) }));
+      wavSiap[id].catch(() => { delete wavSiap[id]; });
+      return wavSiap[id];
     }
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OAC) return (wavSiap[id] = Promise.reject(new Error("no-offline")));
@@ -2180,7 +2185,7 @@ muatTitip();
     const sh = document.createElement("div");
     sh.className = "sheet"; sh.id = "suarasheet"; sh.hidden = true;
     sh.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-labelledby="suaratitle"><header><h2 id="suaratitle">Mode Suara</h2><button type="button" id="suaraclose">Tutup</button></header>' +
-      '<p class="hint">Pilih suara untuk nomor (tuts putih), nama (tuts hitam) dan lagu Sholawat Badar di kartu Siti Khotimatun (lagu Arwani memakai rekaman gitar, bas, dan piano). Pilihan hanya berlaku di HP ini.</p><div class="msgrid" id="msgrid"></div></div>';
+      '<p class="hint">Pilih suara untuk nomor (tuts putih), dan nama (tuts hitam). Lagu di kartu Arwani dan Siti Khotimatun memakai rekaman. Pilihan hanya berlaku di HP ini.</p><div class="msgrid" id="msgrid"></div></div>';
     document.body.appendChild(sh);
     const grid = sh.querySelector("#msgrid");
     const gambar = () => { grid.innerHTML = MODE.map((m, i) => `<button type="button" class="chip ms${i === mode ? " on" : ""}" data-ms="${i}">${i + 1}. ${m.n}</button>`).join(""); };
