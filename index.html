@@ -1267,7 +1267,7 @@ function renderKas(mode) {
   $("kastitle").textContent = "Rincian Uang Kas";
   $("kaslanjut").hidden = false;
   $("kasbody").innerHTML = cetakjudul +
-    `<div class="kasutama"><span>Jumlah uang kas</span><strong class="num">${rp(op)}</strong><span>${SALDO_OPERASIONAL_KET}</span></div>` +
+    `<div class="kasutama"><span>Jumlah uang kas</span><strong class="num">${rp(op)}</strong><span>per ${tgl(UPDATED)}</span></div>` +
     head("Sisa uang kegiatan qurban").replace("kashead", "kashead first") + `<div class="kasbox">` +
     row("km", "<b>Sisa tahun lalu</b><small>Saldo akhir 1446H</small>", KAS_AWAL) +
     lipat("➕ Uang masuk", masuk, daftar(masukList)) +
