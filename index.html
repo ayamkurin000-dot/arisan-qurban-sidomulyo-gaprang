@@ -1937,11 +1937,11 @@ muatTitip();
 (() => {
   const NADA = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99];
   let ac;
-  function bunyi(f) {
+  function bunyi(f, tunda = 0) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ac = ac || new AC();
     if (ac.state !== "running") ac.resume();
-    const t = ac.currentTime;
+    const t = ac.currentTime + tunda, suara = [];
     /* nada dasar + 3 harmonik; harmonik tinggi padam lebih cepat, seperti senar piano */
     [[1, .5, 1.8], [2, .18, 1.1], [3, .08, .7], [4, .04, .4]].forEach(([k, vol, lama]) => {
       const o = ac.createOscillator(), g = ac.createGain();
@@ -1951,9 +1951,28 @@ muatTitip();
       g.gain.exponentialRampToValueAtTime(0.0001, t + lama);
       o.connect(g).connect(ac.destination);
       o.start(t); o.stop(t + lama + .05);
+      suara.push(o);
     });
+    return suara;
+  }
+  /* ketuk nama Arwani = lagu "Ode to Joy" (Beethoven); ketuk lagi = berhenti */
+  const [C, D, E, F, G] = NADA;
+  const LAGU = [[E,1],[E,1],[F,1],[G,1],[G,1],[F,1],[E,1],[D,1],[C,1],[C,1],[D,1],[E,1],[E,1.5],[D,.5],[D,2],
+                [E,1],[E,1],[F,1],[G,1],[G,1],[F,1],[E,1],[D,1],[C,1],[C,1],[D,1],[E,1],[D,1.5],[C,.5],[C,2]];
+  const KETUK = .42; /* detik per ketukan */
+  let main = [], selesai = 0;
+  function lagu() {
+    const sedang = Date.now() < selesai;
+    main.forEach(o => { try { o.stop(0); } catch (err) {} });
+    main = []; selesai = 0;
+    if (sedang) return;
+    let t = 0;
+    LAGU.forEach(([f, n]) => { main.push(...(bunyi(f, t) || [])); t += n * KETUK; });
+    selesai = Date.now() + t * 1000;
   }
   document.getElementById("list").addEventListener("click", e => {
+    const nama = e.target.closest(".who");
+    if (nama && /arwani/i.test(nama.textContent)) { e.preventDefault(); e.stopPropagation(); lagu(); return; }
     const no = e.target.closest(".idx"); if (!no) return;
     e.preventDefault(); e.stopPropagation(); /* nomor hanya berbunyi, tidak membuka rincian */
     const f = NADA[parseInt(no.textContent, 10) - 1]; if (!f) return;
