@@ -467,6 +467,9 @@ body::before{background:var(--hdc,var(--hero))}
 /* ===== logo: garis tepi tipis mengikuti bentuk logo + bayangan mengambang (animasi asli tetap) ===== */
 .brandhead .logobox{--ol:color-mix(in srgb,var(--onhd,#fff) 85%,transparent);
   filter:drop-shadow(1px 0 0 var(--ol)) drop-shadow(-1px 0 0 var(--ol)) drop-shadow(0 1px 0 var(--ol)) drop-shadow(0 -1px 0 var(--ol)) drop-shadow(0 9px 7px rgba(0,0,0,.45))}
+/* bar tombol: tombol tema sampai kelompok 5 = satu latar menyambung */
+.kasstrip{background-position:0 0}
+.tabsbar{background-position:0 calc(-1 * var(--ksh,0px))}
 </style>
 
 </head>
@@ -1375,7 +1378,7 @@ function applyLatar() {
     ["c", "i", "s", "a", "m"].forEach(x => st.removeProperty(`--${p}${x}`)); st.removeProperty(`--on${p}`);
     const b = bgOf(LAT.t[k]); if (!b) continue;
     st.setProperty(`--${p}c`, b.c); st.setProperty(`--${p}i`, b.i);
-    if (b.s) st.setProperty(`--${p}s`, b.s);
+    if (b.s) st.setProperty(`--${p}s`, k === "bar" && b.s === "100% 100%" ? "100% var(--brh,100%)" : b.s);
     if (b.m) st.setProperty(`--${p}m`, b.m);
     if (k === "hal" && LAT.t.hal.j === "gradasi") st.setProperty("--bga", "fixed");
     st.setProperty(`--on${p}`, b.L > .55 ? "#10241a" : "#e5f1e9");
@@ -1412,6 +1415,13 @@ document.addEventListener("input", e => {
   const m = { lw: "w", lg1: "g1", lg2: "g2", ltw: "tw" }[e.target.id]; if (!m) return;
   LAT.t[LAT.sel][m] = e.target.value; applyLatar();
 });
+function ukurBar() {
+  const k = document.querySelector(".kasstrip"), t = document.querySelector(".tabsbar"); if (!k || !t) return;
+  const st = document.documentElement.style;
+  st.setProperty("--ksh", k.offsetHeight + "px"); st.setProperty("--brh", k.offsetHeight + t.offsetHeight + "px");
+}
+if (window.ResizeObserver) { const ro = new ResizeObserver(ukurBar); [".kasstrip", ".tabsbar"].forEach(q => { const e = document.querySelector(q); e && ro.observe(e); }); }
+addEventListener("resize", ukurBar); addEventListener("load", ukurBar); ukurBar();
 addEventListener("scroll", () => document.documentElement.classList.toggle("sc", scrollY > 8), { passive: true });
 applyLatar();
 
