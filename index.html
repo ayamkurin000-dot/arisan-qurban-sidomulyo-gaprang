@@ -2072,7 +2072,7 @@ muatTitip();
   function putarWav(w) {
     if (!pemutar) {
       pemutar = new Audio(w.url); pemutar.preload = "auto";
-      pemutar.addEventListener("ended", () => { selesai = 0; info("♪ Selesai", 1500); });
+      pemutar.addEventListener("ended", () => { selesai = 0; });
     }
     pemutar.currentTime = 0;
     const p = pemutar.play();
@@ -2084,7 +2084,7 @@ muatTitip();
     const t = susun(ac, main);
     selesai = Date.now() + t * 1000;
     info("♪ Romance de Amor — ketuk lagi untuk berhenti", 4000);
-    tmSelesai = setTimeout(() => { selesai = 0; info("♪ Selesai", 1500); }, t * 1000);
+    tmSelesai = setTimeout(() => { selesai = 0; }, t * 1000);
   }
   function laguLangsung() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -2099,7 +2099,6 @@ muatTitip();
   function lagu() {
     if (Date.now() < selesai) { henti(); if (pemutar) { pemutar.pause(); pemutar.currentTime = 0; } selesai = 0; info("Lagu dihentikan", 1500); return; }
     henti();
-    if (!wavSiap) info("Menyiapkan lagu…", 0);
     siapkanWav().then(putarWav, laguLangsung);
   }
   /* siapkan lebih awal supaya ketukan pertama langsung bunyi */
