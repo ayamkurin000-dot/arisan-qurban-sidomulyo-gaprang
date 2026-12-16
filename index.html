@@ -479,6 +479,9 @@ body::before{background:var(--hdc,var(--hero))}
 :root.ck .list .item.item.g5{background-color:var(--kc5)!important;background-image:var(--gloss),var(--ki5)!important;color:var(--onk5)!important;--onk:var(--onk5);--kx:var(--kx5);text-shadow:var(--kts5,0 1px 2px rgba(0,0,0,.5))}
 
 /* ===== model kartu TABEL: satu layar HP tanpa scroll, tiap sel berbingkai sendiri, warna ikut tema ===== */
+.dclose{display:none}
+:root.tbl .list li.item .detail{padding-right:46px!important}
+:root.tbl .list li.item .dclose{display:grid;place-items:center;position:absolute;top:6px;right:8px;width:32px;height:32px;padding:0;border:2px solid var(--ring,#888);border-radius:50%;background:var(--bethok);color:var(--on-bethok);font-size:16px;font-weight:800;line-height:1;cursor:pointer}
 .bth,.bthinfo{display:none}
 :root.tbl body{padding-bottom:env(safe-area-inset-bottom,0px)!important;min-height:0!important}
 :root.tbl .updated{display:none!important}
@@ -491,11 +494,11 @@ body::before{background:var(--hdc,var(--hero))}
   border:2px solid var(--ring,#f2c230)!important;border-radius:10px!important;box-sizing:border-box;min-width:0;
   background:linear-gradient(180deg,var(--i1),var(--i2) 50%,var(--i3))!important;color:var(--it)!important;text-shadow:none!important;
   box-shadow:0 2px 0 var(--ringd,#9a6c00),inset 0 1px 0 rgba(255,255,255,.45)!important}
-:root.tbl.ck .list li.item.g1 :is(.idx,.who,.stat .pill,.stat small){background:var(--kc1)!important;color:var(--onk1)!important}
-:root.tbl.ck .list li.item.g2 :is(.idx,.who,.stat .pill,.stat small){background:var(--kc2)!important;color:var(--onk2)!important}
-:root.tbl.ck .list li.item.g3 :is(.idx,.who,.stat .pill,.stat small){background:var(--kc3)!important;color:var(--onk3)!important}
-:root.tbl.ck .list li.item.g4 :is(.idx,.who,.stat .pill,.stat small){background:var(--kc4)!important;color:var(--onk4)!important}
-:root.tbl.ck .list li.item.g5 :is(.idx,.who,.stat .pill,.stat small){background:var(--kc5)!important;color:var(--onk5)!important}
+:root.tbl.ck .list li.item.g1 :is(.idx,.who){background:var(--kc1)!important;color:var(--onk1)!important}
+:root.tbl.ck .list li.item.g2 :is(.idx,.who){background:var(--kc2)!important;color:var(--onk2)!important}
+:root.tbl.ck .list li.item.g3 :is(.idx,.who){background:var(--kc3)!important;color:var(--onk3)!important}
+:root.tbl.ck .list li.item.g4 :is(.idx,.who){background:var(--kc4)!important;color:var(--onk4)!important}
+:root.tbl.ck .list li.item.g5 :is(.idx,.who){background:var(--kc5)!important;color:var(--onk5)!important}
 :root.tbl .list li.item .idx{position:static!important;grid-area:idx!important;width:auto!important;height:auto!important;clip-path:none!important;transform:none!important;
   display:flex;align-items:center;justify-content:center;padding:0!important;font-size:var(--tfs,14px)!important;font-weight:800;letter-spacing:0}
 :root.tbl .list li.item .who{grid-area:who!important;display:flex;align-items:center;justify-content:center;padding:0 3px;overflow:hidden}
@@ -504,7 +507,11 @@ body::before{background:var(--hdc,var(--hero))}
 :root.tbl .list li.item.st-kurang .stat{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important}
 :root.tbl .list li.item .stat .pill{grid-column:auto!important;width:auto!important;display:flex;align-items:center;justify-content:center;padding:0 2px!important;font-size:var(--tps,10px)!important;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
 :root.tbl .list li.item .stat small{grid-column:auto!important;justify-self:stretch!important;display:flex;align-items:center;justify-content:center;padding:0 2px;font-size:var(--tps,10px)!important;font-weight:800;white-space:nowrap;overflow:hidden;text-align:center}
-:root.tbl .list li.item.st-lunas .stat .pill{background:linear-gradient(180deg,var(--a1),var(--a2) 50%,var(--a3))!important;color:var(--at)!important}
+:root.tbl .list li.item{--p1:#ff8a7a;--p2:#e01208;--p3:#9a0700;--pe:#5e0400;--pt:#fff;--pts:0 1px 1px rgba(0,0,0,.4)}
+:root.tbl .list li.item.st-lunas{--p1:#6fe27e;--p2:#14a02a;--p3:#0a6a1a;--pe:#06430f}
+:root.tbl .list li.item.st-kurang{--p1:#ffe27a;--p2:#f2a900;--p3:#b97800;--pe:#7a4f00;--pt:#3d2c00;--pts:0 1px 0 rgba(255,255,255,.5)}
+:root.tbl .list li.item .stat :is(.pill,small){border:2px solid #fff!important;background:linear-gradient(180deg,var(--p1),var(--p2) 50%,var(--p3))!important;color:var(--pt)!important;text-shadow:var(--pts)!important;
+  box-shadow:0 2px 0 var(--pe),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 3px rgba(0,0,0,.28)!important}
 :root.tbl .list li.item.st-lunas .stat small{display:none!important}
 /* kolom BETHOK */
 :root.tbl .list li.item .bth{grid-area:bth;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;overflow:hidden;font-weight:800}
@@ -1321,7 +1328,7 @@ function detailHTML(g, r) {
     : r.pays.length
       ? r.pays.map(p => `<li><span>${tgl(p[0])}</span><span class="num">${rp(p[1])}</span></li>`).join("")
       : `<li class="none"><span>Belum ada pembayaran tercatat</span></li>`;
-  return `<div class="detail">
+  return `<div class="detail"><button type="button" class="dclose" data-tutup aria-label="Tutup rincian">✕</button>
     ${r.sudah ? `<p class="bthinfo">BETHOK ${r.m.bethok} · ${r.tahunIni ? "Qurban tahun ini" : r.qy + "H / " + tglMasehi(r.qy)}</p>` : ""}
     <h3>Pembayaran ${P}H</h3><ul>${lines}</ul>
   </div>`;
@@ -1351,6 +1358,7 @@ function renderList() {
     </li>`;
   }).join("") + (q ? "" : rekapKelompok());
   if (typeof fitSemua === "function") fitSemua(); else pasNama();
+  if (typeof autoTutup === "function") autoTutup();
 }
 /* rekap di bawah kartu terakhir: terbayar dan kurang untuk periode berjalan */
 function rekapKelompok() {
@@ -1603,12 +1611,21 @@ addEventListener("resize", ukurBar); addEventListener("load", ukurBar); ukurBar(
 addEventListener("scroll", () => document.documentElement.classList.toggle("sc", scrollY > 8), { passive: true });
 applyLatar();
 
+/* rincian tabel: tutup otomatis 5 detik, tombol silang, atau ketuk di luar */
+let tmTutup = null;
+function tutupRincian() { clearTimeout(tmTutup); if (state.open.size) { state.open.clear(); renderList(); } }
+function autoTutup() {
+  clearTimeout(tmTutup);
+  if (document.documentElement.classList.contains("tbl") && state.open.size) tmTutup = setTimeout(tutupRincian, 5000);
+}
 /* ============ events ============ */
 document.addEventListener("click", e => {
   if (e.target === $("temasheet")) { openTema(false); return; }
   if (e.target === $("kassheet")) { openKas(false); return; }
   if (e.target === $("titipsheet")) { openTitip(false); return; }
+  if (document.documentElement.classList.contains("tbl") && state.open.size && !e.target.closest(".detail, .row")) { clearTimeout(tmTutup); state.open.clear(); renderList(); }
   const t = e.target.closest("button"); if (!t) return;
+  if (t.hasAttribute("data-tutup")) { tutupRincian(); return; }
   if (t.id === "kasbtn") { openKas(true, "kas"); return; }
   if (t.id === "titipbtn") { openTitip(true); return; }
   if (t.id === "titipclose") { openTitip(false); return; }
