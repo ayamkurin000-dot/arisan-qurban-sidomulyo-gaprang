@@ -2030,18 +2030,26 @@ muatTitip();
   /* nama nada "A4", "C#5", "Bb3" -> frekuensi (Hz) */
   const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const hz = nm => { const m = /^([A-G])([#b]?)(\d)$/.exec(nm); return 440 * Math.pow(2, (SEMI[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) + (+m[3] + 1) * 12 - 69) / 12); };
-  /* SHOLAWAT BADAR: melodi disusun dari ingatan (tangga nada minor A), BELUM tentu persis seperti yang biasa dilantunkan.
-     Format: "nada:ketukan"; "@A2" = bas bawah; "-:n" = diam n ketukan. Silakan diubah di sini. */
-  const BADAR = ("@A2 E5 E5 E5 D5 C5 D5 E5:2 | @A2 E5 E5 E5 D5 C5 B4 A4:2 | @A2 E5 E5 E5 D5 C5 D5 E5:2 | @E3 E5 D5 C5 B4 A4:3 -:1 | " +
-                 "@A2 C5 C5 C5 B4 A4 B4 C5:2 | @E3 C5 B4 A4 G4 A4:3 -:1 | @A2 E5 E5 E5 D5 C5 D5 E5:2 | @E3 E5 D5 C5 B4 A4:3 -:1")
-    .replace(/\|/g, "").trim().split(/\s+/);
+  /* SHOLAWAT BADAR: not angka dari pengguna, 1 = do = C4 (1 2 3 4 5 6 7 = C D E F G A B).
+     "5r" = sol rendah (G3). Baris A/B/C berpola sama di tiga bait. Panjang nada: nada terakhir tiap baris 2 ketuk,
+     nada pembuka (5 rendah) setengah ketuk, lainnya 1 ketuk; "@C3" = bas, "-:n" = diam n ketukan. Ubah di sini bila perlu. */
+  const KB = .44; /* detik per ketukan lagu Badar */
+  const ANGKA = { 1: "C4", 2: "D4", 3: "E4", 4: "F4", 5: "G4", 6: "A4", 7: "B4", "5r": "G3" };
+  const baris = (bas, angka) => {
+    const n = angka.split(" ");
+    return ["@" + bas, ...n.map((x, i) => ANGKA[x] + (i === n.length - 1 ? ":2" : (i === 0 && x === "5r" ? ":.5" : ""))), "-:.5"];
+  };
+  const BARIS_A = baris("C3", "5r 1 2 3 3 3 4 3 2 1");   /* Sholatullah Salamullah / Alaa Yasiin Habibillah ... */
+  const BARIS_B = baris("F3", "4 4 4 4 3 2 3 5 4 3");     /* Alaa Thoha Rosulillah ... */
+  const BARIS_C = baris("C3", "1 1 2 3 3 4 3 2 1");       /* Sholatullah Salamullah (ke-2) / Wakulli Mujahidin lillah ... */
+  const BADAR = [].concat(...[0, 1, 2].map(() => [...BARIS_A, ...BARIS_B, ...BARIS_C, ...BARIS_A]));
   function susunBadar(ctx, out) {
     let t = 0.05;
     BADAR.forEach(tk => {
       if (tk[0] === "@") { out.push(...(bunyi(hz(tk.slice(1)), t, .6, ctx) || [])); return; }
       const [nm, bt] = tk.split(":"), n = bt === undefined ? 1 : +bt;
       if (nm !== "-") out.push(...(bunyi(hz(nm), t, 1, ctx) || []));
-      t += n * KETUK;
+      t += n * KB;
     });
     return t;
   }
@@ -2061,7 +2069,7 @@ muatTitip();
   /* daftar lagu: kartu mana memutar apa. "re" dicocokkan dengan nama anggota. */
   const SONGS = {
     arwani: { re: /arwan/i, judul: "Romance de Amor", susun: susunArwani, dur: LAGU.reduce((n, bar) => n + bar.length - 1, 0) * KETUK + .05 },
-    badar: { re: /khotimatun/i, judul: "Sholawat Badar", susun: susunBadar, dur: BADAR.reduce((n, tk) => tk[0] === "@" ? n : n + (tk.split(":")[1] === undefined ? 1 : +tk.split(":")[1]) * KETUK, .05) }
+    badar: { re: /khotimatun/i, judul: "Sholawat Badar", susun: susunBadar, dur: BADAR.reduce((n, tk) => tk[0] === "@" ? n : n + (tk.split(":")[1] === undefined ? 1 : +tk.split(":")[1]) * KB, .05) }
   };
   const idLagu = nama => Object.keys(SONGS).find(id => SONGS[id].re.test(nama)) || null;
   /* cara utama: tiap lagu dirender SEKALI jadi berkas WAV, lalu diputar lewat <audio>.
