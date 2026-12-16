@@ -484,7 +484,7 @@ body::before{background:var(--hdc,var(--hero))}
 :root.tbl .list li.item .dclose{display:grid;place-items:center;position:absolute;top:6px;right:8px;width:32px;height:32px;padding:0;border:2px solid var(--ring,#888);border-radius:50%;background:var(--bethok);color:var(--on-bethok);font-size:16px;font-weight:800;line-height:1;cursor:pointer}
 .bth,.bthinfo{display:none}
 :root.tbl body{padding-bottom:env(safe-area-inset-bottom,0px)!important;min-height:0!important}
-:root.tbl .updated{display:none!important}
+:root.tbl .updated{margin-top:3px}
 :root.tbl .list{gap:4px!important;margin:8px 0 0!important;margin-left:calc(-6px - max(16px,env(safe-area-inset-left,0px)))!important;margin-right:calc(-6px - max(16px,env(safe-area-inset-right,0px)))!important;padding:0!important;display:grid!important;height:var(--th,auto);grid-template-rows:var(--tr,none)}
 :root.tbl .list li.item.item.item{margin:0!important;border:0!important;border-radius:0!important;overflow:visible!important;position:relative;min-height:0;box-shadow:none!important;background:none!important;color:var(--it)!important;text-shadow:none!important}
 :root.tbl .list li.item .corner{display:none!important}
@@ -544,6 +544,19 @@ body::before{background:var(--hdc,var(--hero))}
 #temasheet .panel header{position:sticky;top:0;z-index:5;background:var(--surface);border-radius:18px 18px 0 0;padding-top:12px;padding-bottom:10px;box-shadow:0 1px 0 var(--line),0 6px 10px -6px rgba(0,0,0,.25)}
 #temasheet #temaclose{background:var(--bethok)!important;color:var(--on-bethok)!important;border-color:transparent!important;font-weight:800}
 .modelkartu .chip{min-height:36px}
+/* ===== rapatkan atas-bawah: header, kas, tab kelompok (kartu nama tidak diubah) ===== */
+.caption.brandhead{padding-top:calc(env(safe-area-inset-top,0px) + 4px);padding-bottom:0}
+.brandhead .logobox{width:clamp(68px,20vw,96px)}
+.brandhead .info{line-height:1.25}
+.brandhead .info b{margin-top:2px}
+.kasstrip.kasstrip{padding-top:4px!important;padding-bottom:0!important}
+.kasstrip.kasstrip .wrap{gap:6px!important}
+.kasstrip .berjalan{line-height:1.2}
+.tabsbar{padding-block:7px 6px}
+.tabsbar .tabs .tab.tab{padding:3px 0 2px!important;min-height:32px}
+.list.list{margin-top:6px!important}
+.updated{margin:5px 0 0;line-height:1.2;font-size:11.5px}
+:root.tbl .list.list.list{margin-top:4px!important}
 </style>
 
 </head>
@@ -1555,8 +1568,9 @@ function fitTabel() {
   const safe = pb.offsetHeight; pb.remove();
   st.removeProperty("--th");
   const top = ul.getBoundingClientRect().top + window.scrollY;
-  const avail = window.innerHeight - top - safe - 8 - 4;
-  const MIN = 30, gaps = rek ? n : n - 1;
+  const upd = ($("updated").offsetHeight || 14) + 3; /* sisakan tempat untuk teks "Data diperbarui" */
+  const avail = window.innerHeight - top - safe - upd - 6;
+  const MIN = 28, gaps = rek ? n : n - 1;
   let h = (avail - rek - gaps * GAP) / n, tinggi = true;
   if (h < MIN) { h = MIN; tinggi = false; }
   st.setProperty("--tr", (tinggi ? `repeat(${n},minmax(0,1fr))` : `repeat(${n},${MIN}px)`) + (rek ? ` ${rek}px` : ""));
