@@ -2027,8 +2027,26 @@ muatTitip();
     main.forEach(o => { try { o.stop(0); } catch (err) {} });
     main = []; selesai = 0; clearTimeout(tmSelesai);
   }
-  /* susun seluruh lagu pada konteks ctx (live atau offline); kembalikan durasi (detik) */
-  function susun(ctx, out) {
+  /* nama nada "A4", "C#5", "Bb3" -> frekuensi (Hz) */
+  const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const hz = nm => { const m = /^([A-G])([#b]?)(\d)$/.exec(nm); return 440 * Math.pow(2, (SEMI[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) + (+m[3] + 1) * 12 - 69) / 12); };
+  /* SHOLAWAT BADAR: melodi disusun dari ingatan (tangga nada minor A), BELUM tentu persis seperti yang biasa dilantunkan.
+     Format: "nada:ketukan"; "@A2" = bas bawah; "-:n" = diam n ketukan. Silakan diubah di sini. */
+  const BADAR = ("@A2 E5 E5 E5 D5 C5 D5 E5:2 | @A2 E5 E5 E5 D5 C5 B4 A4:2 | @A2 E5 E5 E5 D5 C5 D5 E5:2 | @E3 E5 D5 C5 B4 A4:3 -:1 | " +
+                 "@A2 C5 C5 C5 B4 A4 B4 C5:2 | @E3 C5 B4 A4 G4 A4:3 -:1 | @A2 E5 E5 E5 D5 C5 D5 E5:2 | @E3 E5 D5 C5 B4 A4:3 -:1")
+    .replace(/\|/g, "").trim().split(/\s+/);
+  function susunBadar(ctx, out) {
+    let t = 0.05;
+    BADAR.forEach(tk => {
+      if (tk[0] === "@") { out.push(...(bunyi(hz(tk.slice(1)), t, .6, ctx) || [])); return; }
+      const [nm, bt] = tk.split(":"), n = bt === undefined ? 1 : +bt;
+      if (nm !== "-") out.push(...(bunyi(hz(nm), t, 1, ctx) || []));
+      t += n * KETUK;
+    });
+    return t;
+  }
+  /* ROMANCE DE AMOR: tiap birama 3/4 = akor pengiring + 3 nada melodi */
+  function susunArwani(ctx, out) {
     let t = 0.05;
     LAGU.forEach(([akor, ...nada]) => {
       const [bas, a1, a2] = AKOR[akor];
@@ -2040,9 +2058,15 @@ muatTitip();
     });
     return t;
   }
-  /* cara utama: lagu dirender SEKALI jadi berkas WAV, lalu diputar lewat <audio>.
+  /* daftar lagu: kartu mana memutar apa. "re" dicocokkan dengan nama anggota. */
+  const SONGS = {
+    arwani: { re: /arwan/i, judul: "Romance de Amor", susun: susunArwani, dur: LAGU.reduce((n, bar) => n + bar.length - 1, 0) * KETUK + .05 },
+    badar: { re: /khotimatun/i, judul: "Sholawat Badar", susun: susunBadar, dur: BADAR.reduce((n, tk) => tk[0] === "@" ? n : n + (tk.split(":")[1] === undefined ? 1 : +tk.split(":")[1]) * KETUK, .05) }
+  };
+  const idLagu = nama => Object.keys(SONGS).find(id => SONGS[id].re.test(nama)) || null;
+  /* cara utama: tiap lagu dirender SEKALI jadi berkas WAV, lalu diputar lewat <audio>.
      Lebih ringan untuk HP (tidak ada ratusan osilator) dan tetap bunyi walau iPhone dalam mode senyap. */
-  let wavSiap = null, pemutar = null;
+  let wavSiap = {}, pemutar = {}, laguAktif = null;
   function jadiWav(buf) {
     const d = buf.getChannelData(0), n = d.length, sr = buf.sampleRate;
     let puncak = 0.0001; for (let i = 0; i < n; i++) puncak = Math.max(puncak, Math.abs(d[i]));
@@ -2055,60 +2079,63 @@ muatTitip();
     for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i] * k)) * 32767, true);
     return URL.createObjectURL(new Blob([v], { type: "audio/wav" }));
   }
-  function siapkanWav() {
-    if (wavSiap) return wavSiap;
+  function siapkanWav(id) {
+    if (wavSiap[id]) return wavSiap[id];
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    if (!OAC) return (wavSiap = Promise.reject(new Error("no-offline")));
-    wavSiap = new Promise((ok, gagal) => {
+    if (!OAC) return (wavSiap[id] = Promise.reject(new Error("no-offline")));
+    wavSiap[id] = new Promise((ok, gagal) => {
       try {
-        const SR = 22050, dur = LAGU.reduce((n, bar) => n + bar.length - 1, 0) * KETUK + .05;
-        const oc = new OAC(1, Math.ceil(SR * (dur + 1.5)), SR); /* +1,5 dtk untuk ekor nada terakhir */
-        susun(oc, []);
+        const SR = 22050, lg = SONGS[id];
+        const oc = new OAC(1, Math.ceil(SR * (lg.dur + 1.5)), SR); /* +1,5 dtk untuk ekor nada terakhir */
+        lg.susun(oc, []);
         const kelar = buf => { try { ok({ url: jadiWav(buf) }); } catch (e) { gagal(e); } };
         const p = oc.startRendering();
         if (p && p.then) p.then(kelar, gagal); else oc.oncomplete = e => kelar(e.renderedBuffer);
       } catch (e) { gagal(e); }
     });
-    wavSiap.catch(() => { wavSiap = Promise.reject(new Error("gagal")); wavSiap.catch(() => {}); });
-    return wavSiap;
+    wavSiap[id].catch(() => { wavSiap[id] = Promise.reject(new Error("gagal")); wavSiap[id].catch(() => {}); });
+    return wavSiap[id];
   }
-  function putarWav(w) {
-    if (!pemutar) {
-      pemutar = new Audio(w.url); pemutar.preload = "auto";
-      pemutar.addEventListener("ended", () => { selesai = 0; });
+  function hentiPemutar() { Object.values(pemutar).forEach(p => { try { p.pause(); p.currentTime = 0; } catch (err) {} }); }
+  function putarWav(id, w) {
+    if (!pemutar[id]) {
+      pemutar[id] = new Audio(w.url); pemutar[id].preload = "auto";
+      pemutar[id].addEventListener("ended", () => { if (laguAktif === id) { selesai = 0; laguAktif = null; } });
     }
-    pemutar.currentTime = 0;
-    const p = pemutar.play();
-    selesai = Date.now() + 26000;
-    info("♪ Romance de Amor — ketuk lagi untuk berhenti", 4000);
-    if (p && p.catch) p.catch(() => { selesai = 0; info("Ketuk nama sekali lagi untuk memutar lagu", 4000); });
+    hentiPemutar();
+    const p = pemutar[id].play();
+    selesai = Date.now() + (SONGS[id].dur + 1) * 1000; laguAktif = id;
+    info("♪ " + SONGS[id].judul + " — ketuk lagi untuk berhenti", 4000);
+    if (p && p.catch) p.catch(() => { selesai = 0; laguAktif = null; info("Ketuk nama sekali lagi untuk memutar lagu", 4000); });
   }
-  function mulai() {
-    const t = susun(ac, main);
-    selesai = Date.now() + t * 1000;
-    info("♪ Romance de Amor — ketuk lagi untuk berhenti", 4000);
-    tmSelesai = setTimeout(() => { selesai = 0; }, t * 1000);
+  function mulai(id) {
+    const t = SONGS[id].susun(ac, main);
+    selesai = Date.now() + t * 1000; laguAktif = id;
+    info("♪ " + SONGS[id].judul + " — ketuk lagi untuk berhenti", 4000);
+    tmSelesai = setTimeout(() => { selesai = 0; laguAktif = null; }, t * 1000);
   }
-  function laguLangsung() {
+  function laguLangsung(id) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) { info("Peramban ini tidak mendukung suara", 3000); return; }
     ac = ac || buatAC(AC);
     const siap = ac.state === "running" ? Promise.resolve() : Promise.resolve(ac.resume());
     siap.then(() => {
       if (ac.state !== "running") { info("Suara terblokir. Naikkan volume media lalu ketuk lagi", 5000); return; }
-      mulai();
+      mulai(id);
     }).catch(() => info("Suara tidak bisa diputar di peramban ini", 4000));
   }
-  function lagu() {
-    if (Date.now() < selesai) { henti(); if (pemutar) { pemutar.pause(); pemutar.currentTime = 0; } selesai = 0; info("Lagu dihentikan", 1500); return; }
-    henti();
-    siapkanWav().then(putarWav, laguLangsung);
+  function lagu(id) {
+    if (!SONGS[id]) return;
+    const sama = Date.now() < selesai && laguAktif === id, berjalan = Date.now() < selesai;
+    henti(); hentiPemutar(); selesai = 0; laguAktif = null;
+    if (sama) { info("Lagu dihentikan", 1500); return; } /* ketuk kartu yang sama = berhenti; kartu lain = ganti lagu */
+    void berjalan;
+    siapkanWav(id).then(w => putarWav(id, w), () => laguLangsung(id));
   }
-  /* siapkan lebih awal supaya ketukan pertama langsung bunyi */
-  const awal = () => siapkanWav().catch(() => {});
+  /* siapkan semua lagu lebih awal supaya ketukan pertama langsung bunyi */
+  const awal = () => Object.keys(SONGS).reduce((p, id) => p.then(() => siapkanWav(id).catch(() => {})), Promise.resolve());
   addEventListener("pointerdown", awal, { once: true, passive: true });
   setTimeout(awal, 2500);
-  const NAMA_LAGU = /arwan/i; /* longgar: Arwani, Arwany, Arwan */
 
   /* ===== tombol MODE SUARA (kanan, sejajar tombol KAS) ===== */
   (() => {
@@ -2129,7 +2156,7 @@ muatTitip();
     const sh = document.createElement("div");
     sh.className = "sheet"; sh.id = "suarasheet"; sh.hidden = true;
     sh.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-labelledby="suaratitle"><header><h2 id="suaratitle">Mode Suara</h2><button type="button" id="suaraclose">Tutup</button></header>' +
-      '<p class="hint">Pilih suara untuk nomor (tuts putih), nama (tuts hitam) dan lagu Arwani. Pilihan hanya berlaku di HP ini.</p><div class="msgrid" id="msgrid"></div></div>';
+      '<p class="hint">Pilih suara untuk nomor (tuts putih), nama (tuts hitam) dan lagu di kartu Arwani &amp; Siti Khotimatun. Pilihan hanya berlaku di HP ini.</p><div class="msgrid" id="msgrid"></div></div>';
     document.body.appendChild(sh);
     const grid = sh.querySelector("#msgrid");
     const gambar = () => { grid.innerHTML = MODE.map((m, i) => `<button type="button" class="chip ms${i === mode ? " on" : ""}" data-ms="${i}">${i + 1}. ${m.n}</button>`).join(""); };
@@ -2140,9 +2167,8 @@ muatTitip();
       const b = e.target.closest("[data-ms]"); if (!b) return;
       mode = parseInt(b.dataset.ms, 10);
       try { localStorage.setItem("aq-suara", mode); } catch (err) {}
-      /* lagu Arwani ikut berganti suara: buang hasil render lama */
-      henti(); if (pemutar) { try { pemutar.pause(); } catch (err) {} pemutar = null; }
-      wavSiap = null; selesai = 0;
+      /* lagu di kartu ikut berganti suara: buang hasil render lama */
+      henti(); hentiPemutar(); pemutar = {}; wavSiap = {}; selesai = 0; laguAktif = null;
       gambar();
       bunyi(NADA[0]); bunyi(NADA[2], .16); bunyi(NADA[4], .32); bunyi(NADA[7], .48); /* contoh: do mi sol do */
     });
@@ -2166,7 +2192,7 @@ muatTitip();
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ac = ac || buatAC(AC); if (ac.state !== "running") ac.resume();
   };
-  const barisArwani = k => { const r = k.closest(".row"), n = r && r.querySelector(".who"); return !!(n && NAMA_LAGU.test(n.textContent)); };
+  const laguBaris = k => { const r = k.closest(".row"), n = r && r.querySelector(".who"); return n ? idLagu(n.textContent) : null; };
   /* bangunkan mesin suara pada sentuhan pertama di mana pun, dan saat halaman kembali dibuka */
   addEventListener("pointerdown", bukaSuara, { capture: true, passive: true });
   addEventListener("touchstart", bukaSuara, { capture: true, passive: true });
@@ -2177,7 +2203,7 @@ muatTitip();
     if (!k) { telan = false; clearTimeout(tmTelan); calonLagu = false; return; } /* sentuhan baru di luar tuts: tidak ada yang perlu ditelan */
     abaiKlik = Date.now(); geser = false; telan = true; clearTimeout(tmTelan);
     jari.set(e.pointerId, k);
-    if (!k.matches(".idx") && barisArwani(k)) { calonLagu = true; return; } /* ketukan biasa di baris Arwani = lagu (dibunyikan saat click) */
+    if (!k.matches(".idx") && laguBaris(k)) { calonLagu = laguBaris(k); return; } /* ketukan biasa di nama Arwani / Khotimatun = lagu (dibunyikan saat click) */
     calonLagu = false;
     tuts(k, !k.matches(".idx"));
   }, true);
@@ -2198,7 +2224,7 @@ muatTitip();
     const baris = e.target.closest(".row");
     if (!baris) return;                       /* di luar baris (rincian, lencana, dll.) tetap seperti semula */
     /* ketukan nama Arwani = lagu */
-    if (calonLagu && !geser && Date.now() - abaiKlik < 1500) { calonLagu = false; e.preventDefault(); e.stopPropagation(); lagu(); return; }
+    if (calonLagu && !geser && Date.now() - abaiKlik < 1500) { const id = calonLagu; calonLagu = false; e.preventDefault(); e.stopPropagation(); lagu(id); return; }
     /* RINCIAN IURAN hanya terbuka dari tombol status (LUNAS / KURANG / BELUM BAYAR) atau tombol BETHOK;
        sentuhan tuts (nomor, nama, garukan) maupun area kosong tidak pernah membukanya. Enter/Spasi lewat keyboard tetap boleh. */
     const dariStatus = !!e.target.closest(".stat, .bth");
