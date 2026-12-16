@@ -1974,23 +1974,26 @@ muatTitip();
     { n: "Gamelan (Saron)", a: .003, p: [[1, .3, 1.6], [1.008, .3, 1.6], [2.3, .15, .9], [3.7, .07, .5]] },
     { n: "Angklung", t: "triangle", o: 2, a: .004, v: [14, 25], p: [[1, .3, .7], [2, .2, .5], [3, .1, .4]] }
   ];
+  /* jeda rendah: minta mesin suara mode "interactive"; di layar sentuh (HP) nada langsung dibuat lebih ringan */
+  const buatAC = AC => { try { return new AC({ latencyHint: "interactive" }); } catch (err) { return new AC(); } };
+  const RINGAN = !!(window.matchMedia && matchMedia("(pointer:coarse)").matches);
   let mode = 0;
   try { const m = parseInt(localStorage.getItem("aq-suara"), 10); if (m >= 0 && m < MODE.length) mode = m; } catch (err) {}
   function bunyi(f, tunda = 0, keras = 1, ctx) {
     let C = ctx;
     if (!C) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      C = ac = ac || new AC();
+      C = ac = ac || buatAC(AC);
       if (C.state !== "running") C.resume();
     }
     const m = MODE[mode], F = f * (m.o || 1), t = C.currentTime + tunda, suara = [];
-    m.p.forEach(([k, vol, lama], i) => {
+    (RINGAN && !ctx ? m.p.slice(0, 2) : m.p).forEach(([k, vol, lama], i) => {
       const o = C.createOscillator(), g = C.createGain(), v = vol * keras, a = m.a || .008;
       o.type = m.t || "sine"; o.frequency.value = F * k;
       if (m.d) o.detune.value = i % 2 ? m.d : -m.d;
       let hulu = o;
       if (m.lp) { const fl = C.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = Math.min(F * m.lp, 12000); o.connect(fl); hulu = fl; }
-      if (m.v) { const l = C.createOscillator(), lg = C.createGain(); l.frequency.value = m.v[0]; lg.gain.value = m.v[1]; l.connect(lg).connect(o.detune); l.start(t); l.stop(t + lama + .05); suara.push(l); }
+      if (m.v && !(RINGAN && !ctx && i > 0)) { const l = C.createOscillator(), lg = C.createGain(); l.frequency.value = m.v[0]; lg.gain.value = m.v[1]; l.connect(lg).connect(o.detune); l.start(t); l.stop(t + lama + .05); suara.push(l); }
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(v, t + a);
       if (m.s) g.gain.setValueAtTime(v, t + lama * .72);
@@ -2089,7 +2092,7 @@ muatTitip();
   function laguLangsung() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) { info("Peramban ini tidak mendukung suara", 3000); return; }
-    ac = ac || new AC();
+    ac = ac || buatAC(AC);
     const siap = ac.state === "running" ? Promise.resolve() : Promise.resolve(ac.resume());
     siap.then(() => {
       if (ac.state !== "running") { info("Suara terblokir. Naikkan volume media lalu ketuk lagi", 5000); return; }
@@ -2161,9 +2164,13 @@ muatTitip();
   let abaiKlik = 0, calonLagu = false, geser = false;
   const bukaSuara = () => {       /* iPhone: suara baru aktif setelah sentuhan selesai */
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ac = ac || new AC(); if (ac.state !== "running") ac.resume();
+    ac = ac || buatAC(AC); if (ac.state !== "running") ac.resume();
   };
   const barisArwani = k => { const r = k.closest(".row"), n = r && r.querySelector(".who"); return !!(n && NAMA_LAGU.test(n.textContent)); };
+  /* bangunkan mesin suara pada sentuhan pertama di mana pun, dan saat halaman kembali dibuka */
+  addEventListener("pointerdown", bukaSuara, { capture: true, passive: true });
+  addEventListener("touchstart", bukaSuara, { capture: true, passive: true });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && ac && ac.state !== "running") ac.resume(); });
   daftar.addEventListener("pointerdown", e => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     const k = kunci(e.target); if (!k) return;
