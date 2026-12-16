@@ -469,6 +469,12 @@ body::before{background:var(--hdc,var(--hero))}
 /* bar tombol: tombol tema sampai kelompok 5 = satu latar menyambung */
 .kasstrip{background-position:0 0}
 .tabsbar{background-position:0 calc(-1 * var(--ksh,0px))}
+/* warna kartu kustom: tiap kelompok berbeda */
+:root.ck .list .item.item.g1{background-color:var(--kc1)!important;background-image:var(--gloss),var(--ki1)!important;color:var(--onk1)!important;--onk:var(--onk1);--kx:var(--kx1);text-shadow:var(--kts1,0 1px 2px rgba(0,0,0,.5))}
+:root.ck .list .item.item.g2{background-color:var(--kc2)!important;background-image:var(--gloss),var(--ki2)!important;color:var(--onk2)!important;--onk:var(--onk2);--kx:var(--kx2);text-shadow:var(--kts2,0 1px 2px rgba(0,0,0,.5))}
+:root.ck .list .item.item.g3{background-color:var(--kc3)!important;background-image:var(--gloss),var(--ki3)!important;color:var(--onk3)!important;--onk:var(--onk3);--kx:var(--kx3);text-shadow:var(--kts3,0 1px 2px rgba(0,0,0,.5))}
+:root.ck .list .item.item.g4{background-color:var(--kc4)!important;background-image:var(--gloss),var(--ki4)!important;color:var(--onk4)!important;--onk:var(--onk4);--kx:var(--kx4);text-shadow:var(--kts4,0 1px 2px rgba(0,0,0,.5))}
+:root.ck .list .item.item.g5{background-color:var(--kc5)!important;background-image:var(--gloss),var(--ki5)!important;color:var(--onk5)!important;--onk:var(--onk5);--kx:var(--kx5);text-shadow:var(--kts5,0 1px 2px rgba(0,0,0,.5))}
 </style>
 
 </head>
@@ -1362,6 +1368,17 @@ try {
   if (sv.t) { for (const k in LAT.t) Object.assign(LAT.t[k], sv.t[k] || {}); } else Object.assign(LAT.t.hal, sv);
 } catch (e) {}
 const lum = h => { const n = parseInt(h.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
+function geser(hex, n) { /* kelompok ke-n (0-4): geser rona 72° per kelompok; n=0 = warna asli */
+  if (!n) return hex;
+  const v = i => parseInt(hex.slice(i, i + 2), 16) / 255, r = v(1), g = v(3), b = v(5);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let l = (mx + mn) / 2, h = 0, sa = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
+  sa = Math.max(sa, .3); l = Math.min(.82, Math.max(.22, l)); h = (h + n * 72) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * sa, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  const q = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return "#" + q.map(z => Math.round((z + m) * 255).toString(16).padStart(2, "0")).join("");
+}
 function bgOf(c) {
   if (c.j === "warna") return { c: c.w, i: "none", L: lum(c.w) };
   if (c.j === "gradasi") return { c: c.g1, i: c.ga === "r" ? `radial-gradient(circle at 50% 0%,${c.g1},${c.g2})` : `linear-gradient(${c.ga}deg,${c.g1},${c.g2})`, s: "100% 100%", L: (lum(c.g1) + lum(c.g2)) / 2 };
@@ -1372,6 +1389,7 @@ function applyLatar() {
   const r = document.documentElement, st = r.style;
   LAT.md === "auto" ? r.removeAttribute("data-theme") : r.setAttribute("data-theme", LAT.md);
   ["--kx", "--kts", "--bga"].forEach(k => st.removeProperty(k));
+  for (let n = 1; n <= 5; n++) ["--kc", "--ki", "--onk", "--kx", "--kts"].forEach(k => st.removeProperty(k + n));
   for (const k in PRE) {
     const p = PRE[k];
     ["c", "i", "s", "a", "m"].forEach(x => st.removeProperty(`--${p}${x}`)); st.removeProperty(`--on${p}`);
@@ -1383,7 +1401,15 @@ function applyLatar() {
     st.setProperty(`--on${p}`, b.L > .55 ? "#10241a" : "#e5f1e9");
     if (k === "kartu" && b.L > .55) { st.setProperty("--kx", "#fff"); st.setProperty("--kts", "none"); }
   }
-  r.classList.toggle("ck", LAT.t.kartu.j !== "bawaan");
+  const K = LAT.t.kartu;
+  if (K.j !== "bawaan") for (let n = 0; n < 5; n++) { /* tiap kelompok warna kartu berbeda */
+    const t = TEKSTUR[K.tx] || TEKSTUR[0];
+    const b = bgOf({ ...K, w: geser(K.w, n), g1: geser(K.g1, n), g2: geser(K.g2, n), tw: geser(K.tw || t[1], n) });
+    st.setProperty("--kc" + (n + 1), b.c); st.setProperty("--ki" + (n + 1), b.i);
+    st.setProperty("--onk" + (n + 1), b.L > .55 ? "#10241a" : "#e5f1e9");
+    if (b.L > .55) { st.setProperty("--kx" + (n + 1), "#fff"); st.setProperty("--kts" + (n + 1), "none"); }
+  }
+  r.classList.toggle("ck", K.j !== "bawaan");
   try { localStorage.setItem("aq-latar", JSON.stringify(LAT)); } catch (e) {}
 }
 function renderLatar() {
@@ -1397,6 +1423,7 @@ function renderLatar() {
   if (C.j === "warna") h += `<div class="opsi">${WARNA.map(c => sw("wc", c, "background:" + c, c, C.w === c)).join("")}</div>${ci("lw", C.w, "Warna sendiri")}`;
   if (C.j === "gradasi") h += `<div class="opsi">${GRAD.map((g, i) => sw("gp", i, `background:linear-gradient(180deg,${g[1]},${g[2]})`, g[0], C.g1 === g[1] && C.g2 === g[2])).join("")}</div>${ci("lg1", C.g1, "Warna 1")}${ci("lg2", C.g2, "Warna 2")}<div class="opsi">${ARAH.map(([v, t]) => b("ga", v, t, C.ga === v)).join("")}</div>${LAT.sel === "bar" ? '<p class="hint" style="padding:0">Bar tombol terdiri dari dua blok bersambung; arah kiri → kanan terlihat paling menyatu.</p>' : ""}`;
   if (C.j === "tekstur") h += `<div class="opsi">${TEKSTUR.map((t, i) => sw("tx", i, `background-color:${t[1]};background-image:${t[2]};background-size:${t[3] ? t[3] / 4 + "px" : "auto"};background-blend-mode:multiply`, t[0], C.tx === i)).join("")}</div><p class="hint" style="padding:0">${TEKSTUR[C.tx][0]}</p>${ci("ltw", C.tw || TEKSTUR[C.tx][1], "Warna dasar")}`;
+  if (LAT.sel === "kartu" && C.j !== "bawaan") h += '<p class="hint" style="padding:0">Tiap kelompok otomatis berbeda warna: kelompok 1 memakai pilihan Anda, kelompok 2–5 digeser ronanya.</p>';
   $("latar").innerHTML = h;
 }
 function latarKlik(k, v) {
