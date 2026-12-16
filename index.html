@@ -531,6 +531,14 @@ body::before{background:var(--hdc,var(--hero))}
 :root.tbl .list li.rekap div{flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:2px 3px;text-align:center;min-width:0;font-size:inherit;line-height:1.15;border:2px solid var(--ring,#888);border-radius:10px;box-shadow:0 2px 0 var(--ringd,#555);overflow:hidden}
 :root.tbl .list li.rekap .jml{background:var(--surface)}
 :root.tbl .list li.rekap .acc{width:auto;display:flex;gap:3px;border:0!important;padding:0!important}
+/* ===== tab kelompok: aktif tidak naik (statis, lurus), selebar mungkin, teks tahun lebih besar ===== */
+.tabsbar .wrap{padding-left:max(7px,env(safe-area-inset-left,0px))!important;padding-right:max(7px,env(safe-area-inset-right,0px))!important}
+.tabs{gap:6px!important}
+.tabs .tab,.tabs .tab[aria-selected="true"]{padding:6px 0 4px!important;transform:none!important}
+.tabs .tab[aria-selected="true"]{box-shadow:var(--ringsh),inset 0 -3px 4px rgba(0,0,0,.3)!important}
+.tabs .tab:active,.tabs .tab[aria-selected="true"]:active{transform:translateY(2px)!important}
+.tab b{font-size:min(27cqw,18px)!important}
+.tab small{font-size:min(14.5cqw,9.5px)!important;letter-spacing:-.03em}
 .modelkartu .chip{min-height:36px}
 </style>
 
