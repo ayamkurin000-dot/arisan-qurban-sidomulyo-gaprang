@@ -590,6 +590,7 @@ body::before{background:var(--hdc,var(--hero))}
 .list li.item.istimewa .who b{overflow:visible!important}
 .list li.item.istimewa .who b span{display:inline-block;transform-origin:50% 100%}
 :root.tbl .list li.item.istimewa .who{overflow:hidden}
+.list li.item.istimewa .who b.lompat span{color:#ffe45c}
 </style>
 
 </head>
@@ -1864,13 +1865,13 @@ muatTitip();
 </script>
 
 <script>
-/* huruf jatuh & memantul: waktu dan tinggi diacak tiap putaran; Suwondo jatuh lurus, Ratri berputar */
+/* dua animasi berbeda, acak tiap putaran. Suwondo: huruf hujan dari atas lalu memantul */
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const acak = (a, b) => a + Math.random() * (b - a);
-  function jatuh(el, putar, awal) {
+  function jatuh(el, awal) {
     if (!el.isConnected) return;
-    const h = acak(28, 55), x = putar ? acak(-22, 22) : 0, r = putar ? acak(-300, 300) : acak(-12, 12);
+    const h = acak(28, 55), x = 0, r = acak(-12, 12);
     const t = (y, dx, rot, sx, sy) => `translate(${dx}px,${y}px) rotate(${rot}deg) scale(${sx},${sy})`;
     el.animate([
       { offset: 0,   opacity: 0, transform: t(-h, x, r, 1, 1), easing: "ease-in" },
@@ -1882,13 +1883,39 @@ muatTitip();
       { offset: .92, transform: t(0, 0, 0, 1.08, .92) },
       { offset: 1,   opacity: 1, transform: t(0, 0, 0, 1, 1) }
     ], { duration: acak(900, 1700), delay: awal ? acak(0, 1100) : acak(900, 3800), fill: awal ? "backwards" : "none" })
-      .onfinish = () => jatuh(el, putar, false);
+      .onfinish = () => jatuh(el, false);
+  }
+  /* Ratri: huruf berurutan melompat-lompat masuk dari samping (kiri/kanan acak) sambil berguling */
+  function lompat(huruf, awal) {
+    if (!huruf[0].isConnected) return;
+    const arah = Math.random() < .5 ? -1 : 1, jeda = acak(60, 120), h = acak(18, 30), lama = acak(1200, 1700), tunggu = awal ? 0 : acak(1800, 3600);
+    let akhir;
+    huruf.forEach((el, i) => {
+      const urut = arah < 0 ? huruf.length - 1 - i : i; /* yang paling jauh dari pintu masuk mendarat dulu */
+      const jarak = arah * acak(170, 210);
+      const t = (f, y) => `translate(${jarak * f}px,${y}px) rotate(${arah * 360 * f}deg)`;
+      const a = el.animate([
+        { offset: 0,   opacity: 0, transform: t(1, 0), easing: "ease-out" },
+        { offset: .08, opacity: 1 },
+        { offset: .17, transform: t(.78, -h), easing: "ease-in" },
+        { offset: .34, transform: t(.55, 0), easing: "ease-out" },
+        { offset: .5,  transform: t(.37, -h * .7), easing: "ease-in" },
+        { offset: .66, transform: t(.2, 0), easing: "ease-out" },
+        { offset: .8,  transform: t(.08, -h * .4), easing: "ease-in" },
+        { offset: .9,  transform: t(0, 0), easing: "ease-out" },
+        { offset: .95, transform: t(0, -h * .15), easing: "ease-in" },
+        { offset: 1,   opacity: 1, transform: t(0, 0) }
+      ], { duration: lama, delay: tunggu + urut * jeda, fill: "backwards" });
+      if (urut === huruf.length - 1) akhir = a;
+    });
+    akhir.onfinish = () => lompat(huruf, false);
   }
   function pasang() {
     document.querySelectorAll("#list li.istimewa .who b").forEach(b => {
       if (b.dataset.jatuh) return;
       b.dataset.jatuh = "1";
-      const nama = b.textContent.trim(), putar = /ratri/i.test(nama);
+      const nama = b.textContent.trim(), ratri = /ratri/i.test(nama);
+      if (ratri) b.classList.add("lompat");
       b.setAttribute("aria-label", nama);
       b.textContent = "";
       [...nama].forEach(c => {
@@ -1896,8 +1923,9 @@ muatTitip();
         s.textContent = c === " " ? "\u00a0" : c;
         s.setAttribute("aria-hidden", "true");
         b.appendChild(s);
-        jatuh(s, putar, true);
+        if (!ratri) jatuh(s, true);
       });
+      if (ratri) lompat([...b.children], true);
     });
   }
   new MutationObserver(pasang).observe(document.getElementById("list"), { childList: true });
