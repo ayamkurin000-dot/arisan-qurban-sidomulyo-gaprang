@@ -477,6 +477,40 @@ body::before{background:var(--hdc,var(--hero))}
 :root.ck .list .item.item.g3{background-color:var(--kc3)!important;background-image:var(--gloss),var(--ki3)!important;color:var(--onk3)!important;--onk:var(--onk3);--kx:var(--kx3);text-shadow:var(--kts3,0 1px 2px rgba(0,0,0,.5))}
 :root.ck .list .item.item.g4{background-color:var(--kc4)!important;background-image:var(--gloss),var(--ki4)!important;color:var(--onk4)!important;--onk:var(--onk4);--kx:var(--kx4);text-shadow:var(--kts4,0 1px 2px rgba(0,0,0,.5))}
 :root.ck .list .item.item.g5{background-color:var(--kc5)!important;background-image:var(--gloss),var(--ki5)!important;color:var(--onk5)!important;--onk:var(--onk5);--kx:var(--kx5);text-shadow:var(--kts5,0 1px 2px rgba(0,0,0,.5))}
+
+/* ===== model kartu TABEL: satu layar HP tanpa scroll, warna ikut tema ===== */
+:root.tbl body{padding-bottom:env(safe-area-inset-bottom,0px)!important;min-height:0!important}
+:root.tbl .updated{display:none!important}
+:root.tbl .list{--tb:var(--ringd,#555);gap:0!important;margin:8px 0 0!important;border:2px solid var(--tb);display:grid!important;height:var(--th,auto);grid-template-rows:var(--tr,none)}
+:root.tbl .list li.item.item.item{margin:0!important;border:0!important;border-bottom:1px solid var(--tb)!important;border-radius:0!important;overflow:visible!important;position:relative;min-height:0;box-shadow:none!important;
+  background:linear-gradient(180deg,var(--i1),var(--i2) 50%,var(--i3))!important;color:var(--it)!important;text-shadow:none!important}
+:root.tbl.ck .list li.item.item.g1{background:var(--kc1)!important;color:var(--onk1)!important}
+:root.tbl.ck .list li.item.item.g2{background:var(--kc2)!important;color:var(--onk2)!important}
+:root.tbl.ck .list li.item.item.g3{background:var(--kc3)!important;color:var(--onk3)!important}
+:root.tbl.ck .list li.item.item.g4{background:var(--kc4)!important;color:var(--onk4)!important}
+:root.tbl.ck .list li.item.item.g5{background:var(--kc5)!important;color:var(--onk5)!important}
+:root.tbl .list li.item .corner{display:none!important}
+:root.tbl .list li.item .row{display:grid!important;grid-template-columns:11% minmax(0,1fr) 38%!important;grid-template-areas:"idx who stat"!important;align-items:stretch!important;gap:0!important;padding:0!important;min-height:0!important;height:100%;width:100%}
+:root.tbl .list li.item .idx{position:static!important;grid-area:idx!important;width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;clip-path:none!important;transform:none!important;
+  display:flex;align-items:center;justify-content:center;padding:0!important;border-right:1px solid var(--tb);font-size:var(--tfs,14px)!important;font-weight:800;letter-spacing:0;color:inherit!important;text-shadow:none!important}
+:root.tbl .list li.item.done .idx{background:var(--bethok)!important;color:var(--on-bethok)!important}
+:root.tbl .list li.item .who{grid-area:who!important;display:flex;align-items:center;justify-content:center;min-width:0;border-right:1px solid var(--tb);padding:0 4px}
+:root.tbl .list li.item .who b{font-family:var(--font)!important;font-size:var(--tfs,14px);font-weight:800;line-height:1.1;letter-spacing:.02em;padding:0!important;margin:0!important;width:100%;text-align:center;text-transform:uppercase;white-space:nowrap;overflow:hidden;color:inherit!important;text-shadow:none!important}
+:root.tbl .list li.item .stat{grid-area:stat!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important;align-items:stretch!important;gap:0!important;text-align:center;padding:0;min-width:0}
+:root.tbl .list li.item.st-kurang .stat{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important}
+:root.tbl .list li.item .stat .pill{grid-column:auto!important;width:auto!important;min-width:0;border-radius:0!important;box-shadow:none!important;background:transparent!important;text-shadow:none!important;color:inherit!important;
+  display:flex;align-items:center;justify-content:center;padding:0 2px!important;font-size:var(--tps,10px)!important;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+:root.tbl .list li.item .stat small{grid-column:auto!important;justify-self:stretch!important;display:flex;align-items:center;justify-content:center;min-width:0;padding:0 2px;border-left:1px solid var(--tb);font-size:var(--tps,10px)!important;font-weight:800;white-space:nowrap;overflow:hidden;color:inherit!important;text-align:center}
+:root.tbl .list li.item.st-lunas .stat{background:linear-gradient(180deg,var(--a1),var(--a2) 50%,var(--a3));color:var(--at)}
+:root.tbl .list li.item.st-lunas .stat small{display:none!important}
+:root.tbl .list li.item .detail{position:absolute;left:0;right:0;top:100%;z-index:20;margin:0;padding:10px 14px!important;background:var(--surface);color:var(--ink)!important;border:2px solid var(--tb)!important;box-shadow:0 8px 20px rgba(0,0,0,.4);font-size:13px;text-transform:none}
+:root.tbl .list li.item:nth-last-child(-n+5) .detail{top:auto;bottom:100%}
+:root.tbl .list li.rekap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0!important;border:0;border-radius:0;background:var(--surface);color:var(--ink);font-size:9.5px;white-space:nowrap}
+:root.tbl .list li.rekap h2{display:none}
+:root.tbl .list li.rekap div{flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:2px 3px;text-align:center;min-width:0;border-right:1px solid var(--tb);font-size:inherit;line-height:1.15}
+:root.tbl .list li.rekap div:last-child{border-right:0}
+:root.tbl .list li.rekap .acc{width:auto;display:flex;gap:3px;border:0!important;padding:0!important}
+.modelkartu .chip{min-height:36px}
 </style>
 
 </head>
@@ -540,6 +574,11 @@ body::before{background:var(--hdc,var(--hero))}
     <header><h2 id="tematitle">Pengaturan Tema</h2><button type="button" id="temaclose">Tutup</button></header>
     <p class="hint">Pilihan hanya berubah di HP ini. Agar berlaku untuk semua anggota, isi tab Pengaturan di Sheet: kunci <b>tema</b>, nilai nama tema.</p>
     <div class="temalist" id="temalist"></div>
+    <div class="latar modelkartu" id="modelkartu">
+      <h3>Model kartu anggota</h3>
+      <div class="opsi"><button type="button" class="chip" data-model="lama" aria-pressed="true">Kartu Baterai</button><button type="button" class="chip" data-model="tabel" aria-pressed="false">Tabel (1 layar)</button></div>
+      <p class="hint" style="padding:0">Tabel: nomor, nama, dan status dalam satu layar HP tanpa scroll, warna mengikuti tema.</p>
+    </div>
     <div class="latar" id="latar"></div>
     <div class="latar kodetema" id="kodetema">
       <h3>Salin / Tempel Tema</h3>
@@ -1296,7 +1335,7 @@ function renderList() {
       ${open ? detailHTML(g, r) : ""}
     </li>`;
   }).join("") + (q ? "" : rekapKelompok());
-  pasNama();
+  if (typeof fitSemua === "function") fitSemua(); else pasNama();
 }
 /* rekap di bawah kartu terakhir: terbayar dan kurang untuk periode berjalan */
 function rekapKelompok() {
@@ -1451,9 +1490,58 @@ document.addEventListener("input", e => {
   const m = { lw: "w", lg1: "g1", lg2: "g2", ltw: "tw" }[e.target.id]; if (!m) return;
   LAT.t[LAT.sel][m] = e.target.value; applyLatar();
 });
+/* ============ model kartu: lama (baterai) / tabel ============ */
+let MODEL = "lama", modelSimpan = null;
+try { modelSimpan = localStorage.getItem("aq-model"); } catch (e) {}
+function tampilModel() { document.querySelectorAll("#modelkartu [data-model]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.model === MODEL))); }
+function applyModel(m, render) {
+  MODEL = m === "tabel" ? "tabel" : "lama";
+  document.documentElement.classList.toggle("tbl", MODEL === "tabel");
+  tampilModel();
+  if (render) { try { renderList(); } catch (e) {} }
+}
+applyModel(modelSimpan);
+$("modelkartu").addEventListener("click", e => {
+  const b = e.target.closest("[data-model]"); if (!b) return;
+  applyModel(b.dataset.model, true);
+  try { localStorage.setItem("aq-model", MODEL); modelSimpan = MODEL; } catch (err) {}
+  refreshKode();
+});
+const batas = (v, a, b) => Math.max(a, Math.min(b, v));
+function fitTabel() {
+  const ul = $("list"), st = ul.style;
+  if (!document.documentElement.classList.contains("tbl")) { ["--th", "--tr", "--tfs", "--tps"].forEach(k => st.removeProperty(k)); return; }
+  const n = ul.querySelectorAll("li.item").length; if (!n) return;
+  const rek = ul.querySelector("li.rekap") ? 36 : 0;
+  const pb = document.createElement("div"); pb.style.cssText = "position:fixed;bottom:0;height:env(safe-area-inset-bottom,0px);visibility:hidden"; document.body.appendChild(pb);
+  const safe = pb.offsetHeight; pb.remove();
+  st.removeProperty("--th");
+  const top = ul.getBoundingClientRect().top + window.scrollY;
+  const avail = window.innerHeight - top - safe - 8 - 4;
+  const MIN = 26;
+  let h = (avail - rek) / n, tinggi = true;
+  if (h < MIN) { h = MIN; tinggi = false; }
+  const rows = tinggi ? `repeat(${n},minmax(0,1fr))` : `repeat(${n},${MIN}px)`;
+  st.setProperty("--tr", rows + (rek ? ` ${rek}px` : ""));
+  if (tinggi) st.setProperty("--th", avail + "px"); else st.removeProperty("--th");
+  st.setProperty("--tfs", batas(h * .44, 10, 18) + "px");
+  st.setProperty("--tps", batas(h * .3, 8, 14) + "px");
+}
+function fitStat() {
+  if (!document.documentElement.classList.contains("tbl")) return;
+  document.querySelectorAll("#list .stat .pill, #list .stat small").forEach(el => {
+    el.style.removeProperty("font-size");
+    let u = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && u > 6) el.style.setProperty("font-size", (u -= .5) + "px", "important");
+  });
+}
+function fitSemua() { fitTabel(); pasNama(); fitStat(); }
+addEventListener("resize", fitSemua); addEventListener("orientationchange", fitSemua); addEventListener("load", fitSemua);
+if (document.fonts) document.fonts.ready.then(fitSemua);
+
 /* ============ salin / tempel tema (kode untuk dipindah ke HP atau aplikasi lain) ============ */
 function buatKode() {
-  try { return "AQTEMA1:" + btoa(JSON.stringify({ tema: temaAktif, latar: LAT })); } catch (e) { return ""; }
+  try { return "AQTEMA1:" + btoa(JSON.stringify({ tema: temaAktif, model: MODEL, latar: LAT })); } catch (e) { return ""; }
 }
 function refreshKode() { const b = $("kodebox"); if (b && document.activeElement !== b) b.value = buatKode(); }
 function kodePesan(t, ok) { const p = $("kodepesan"); p.textContent = t; p.style.color = ok ? "var(--lunas)" : "var(--bethok)"; }
@@ -1462,6 +1550,7 @@ function terapKode(txt) {
   if (!m) return kodePesan("Kode tidak dikenali. Pastikan menyalin utuh, diawali AQTEMA1:", false);
   let d; try { d = JSON.parse(atob(m[1])); } catch (e) { return kodePesan("Kode rusak atau terpotong.", false); }
   if (!d || typeof d !== "object") return kodePesan("Kode rusak.", false);
+  if (d.model) { applyModel(d.model, true); try { localStorage.setItem("aq-model", MODEL); modelSimpan = MODEL; } catch (e) {} }
   if (d.tema) { applyTema(d.tema); try { localStorage.setItem("aq-tema", temaAktif); } catch (e) {} }
   if (d.latar && typeof d.latar === "object") {
     if (["auto", "light", "dark"].includes(d.latar.md)) LAT.md = d.latar.md;
@@ -1483,6 +1572,7 @@ function ukurBar() {
   const k = document.querySelector(".kasstrip"), t = document.querySelector(".tabsbar"); if (!k || !t) return;
   const st = document.documentElement.style;
   st.setProperty("--ksh", k.offsetHeight + "px"); st.setProperty("--brh", k.offsetHeight + t.offsetHeight + "px");
+  if (typeof fitSemua === "function") fitSemua();
 }
 if (window.ResizeObserver) { const ro = new ResizeObserver(ukurBar); [".kasstrip", ".tabsbar"].forEach(q => { const e = document.querySelector(q); e && ro.observe(e); }); }
 addEventListener("resize", ukurBar); addEventListener("load", ukurBar); ukurBar();
@@ -1584,6 +1674,7 @@ async function muatSheet() {
     SALDO_OPERASIONAL_KET = cfg.keterangan_saldo || SALDO_OPERASIONAL_KET;
     if (cfg.diperbarui) UPDATED = tglIso(cfg.diperbarui);
     if (cfg.tema && !temaSimpan) applyTema(cfg.tema);
+    if (cfg.model && !modelSimpan) applyModel(cfg.model);
     KAS_MASUK = kelompokKas(masuk); KAS_KELUAR = kelompokKas(keluar);
     KAS_RIWAYAT = riwayat.map(r => [r.label, angka(r.jumlah)]);
     SALDO_OPERASIONAL = hitungSaldo();
