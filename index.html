@@ -2075,7 +2075,7 @@ muatTitip();
   /* daftar lagu: kartu mana memutar apa. "re" dicocokkan dengan nama anggota. */
   const SONGS = {
     arwani: { re: /arwan/i, judul: "Romance de Amor", susun: susunArwani, dur: LAGU.reduce((n, bar) => n + bar.length - 1, 0) * KETUK + .05, mp3: MP3_ARWANI },
-    badar: { re: /khotimatun/i, judul: "Sholawat Badar", susun: susunBadar, dur: BADAR.reduce((n, tk) => tk[0] === "@" ? n : n + (tk.split(":")[1] === undefined ? 1 : +tk.split(":")[1]) * KB, .05) }
+    badar: { re: /khotimatun/i, judul: "Sholawat Badar", v: "balok-2026-12-17", susun: susunBadar, dur: BADAR.reduce((n, tk) => tk[0] === "@" ? n : n + (tk.split(":")[1] === undefined ? 1 : +tk.split(":")[1]) * KB, .05) }
   };
   const idLagu = nama => Object.keys(SONGS).find(id => SONGS[id].re.test(nama)) || null;
   /* cara utama: tiap lagu dirender SEKALI jadi berkas WAV, lalu diputar lewat <audio>.
@@ -2091,8 +2091,12 @@ muatTitip();
     v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
     tulis(36, "data"); v.setUint32(40, n * 2, true);
     for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i] * k)) * 32767, true);
-    return URL.createObjectURL(new Blob([v], { type: "audio/wav" }));
+    return new Blob([v], { type: "audio/wav" });
   }
+  /* hasil render disimpan di HP (IndexedDB): kunjungan berikutnya lagu langsung siap tanpa dirakit ulang */
+  const idbBuka = () => new Promise((ok, gagal) => { try { const r = indexedDB.open("aq-lagu", 1); r.onupgradeneeded = () => r.result.createObjectStore("w"); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => gagal(); } catch (e) { gagal(e); } });
+  const idbAmbil = k => idbBuka().then(db => new Promise(ok => { try { const q = db.transaction("w").objectStore("w").get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } })).catch(() => null);
+  const idbSimpan = (k, v) => idbBuka().then(db => { try { db.transaction("w", "readwrite").objectStore("w").put(v, k); } catch (e) {} }).catch(() => {});
   function siapkanWav(id) {
     if (wavSiap[id]) return wavSiap[id];
     if (SONGS[id].mp3) { /* lagu berupa rekaman: tidak perlu dirender */
@@ -2100,16 +2104,17 @@ muatTitip();
     }
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OAC) return (wavSiap[id] = Promise.reject(new Error("no-offline")));
-    wavSiap[id] = new Promise((ok, gagal) => {
+    const md = mode, lg0 = SONGS[id];
+    wavSiap[id] = idbAmbil(id).then(c => (c && c.mode === md && c.v === lg0.v && c.blob) ? { url: URL.createObjectURL(c.blob) } : new Promise((ok, gagal) => {
       try {
         const SR = 22050, lg = SONGS[id];
         const oc = new OAC(1, Math.ceil(SR * (lg.dur + 1.5)), SR); /* +1,5 dtk untuk ekor nada terakhir */
         lg.susun(oc, []);
-        const kelar = buf => { try { ok({ url: jadiWav(buf) }); } catch (e) { gagal(e); } };
+        const kelar = buf => { try { const blob = jadiWav(buf); idbSimpan(id, { mode: md, v: lg.v, blob }); ok({ url: URL.createObjectURL(blob) }); } catch (e) { gagal(e); } };
         const p = oc.startRendering();
         if (p && p.then) p.then(kelar, gagal); else oc.oncomplete = e => kelar(e.renderedBuffer);
       } catch (e) { gagal(e); }
-    });
+    }));
     wavSiap[id].catch(() => { wavSiap[id] = Promise.reject(new Error("gagal")); wavSiap[id].catch(() => {}); });
     return wavSiap[id];
   }
@@ -2152,7 +2157,7 @@ muatTitip();
   /* siapkan semua lagu lebih awal supaya ketukan pertama langsung bunyi */
   const awal = () => Object.keys(SONGS).reduce((p, id) => p.then(() => siapkanWav(id).catch(() => {})), Promise.resolve());
   addEventListener("pointerdown", awal, { once: true, passive: true });
-  setTimeout(awal, 2500);
+  setTimeout(awal, 300); /* mulai sedini mungkin; kunjungan berikutnya diambil dari simpanan HP */
 
   /* ===== tombol MODE SUARA (kanan, sejajar tombol KAS) ===== */
   (() => {
