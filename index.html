@@ -2161,7 +2161,7 @@ muatTitip();
   const daftar = document.getElementById("list");
   const kunci = el => { const k = el && el.closest && el.closest(".idx, .who"); return k && daftar.contains(k) ? k : null; };
   const jari = new Map();         /* pointerId -> tuts terakhir yang disentuh */
-  let abaiKlik = 0, calonLagu = false, geser = false;
+  let abaiKlik = 0, calonLagu = false, geser = false, telan = false, tmTelan = 0;
   const bukaSuara = () => {       /* iPhone: suara baru aktif setelah sentuhan selesai */
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ac = ac || buatAC(AC); if (ac.state !== "running") ac.resume();
@@ -2173,8 +2173,9 @@ muatTitip();
   document.addEventListener("visibilitychange", () => { if (!document.hidden && ac && ac.state !== "running") ac.resume(); });
   daftar.addEventListener("pointerdown", e => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    const k = kunci(e.target); if (!k) return;
-    abaiKlik = Date.now(); geser = false;
+    const k = kunci(e.target);
+    if (!k) { telan = false; clearTimeout(tmTelan); calonLagu = false; return; } /* sentuhan baru di luar tuts: tidak ada yang perlu ditelan */
+    abaiKlik = Date.now(); geser = false; telan = true; clearTimeout(tmTelan);
     jari.set(e.pointerId, k);
     if (!k.matches(".idx") && barisArwani(k)) { calonLagu = true; return; } /* ketukan biasa di baris Arwani = lagu (dibunyikan saat click) */
     calonLagu = false;
@@ -2185,20 +2186,23 @@ muatTitip();
     const k = kunci(document.elementFromPoint(e.clientX, e.clientY));
     if (!k || k === jari.get(e.pointerId)) return;
     jari.set(e.pointerId, k);
-    geser = true; calonLagu = false; abaiKlik = Date.now();
+    geser = true; calonLagu = false; abaiKlik = Date.now(); telan = true; clearTimeout(tmTelan);
     tuts(k, !k.matches(".idx"));
   }, true);
-  const lepas = e => { jari.delete(e.pointerId); };
+  /* "click" susulan setelah jari diangkat ditelan (sampai 0,5 dtk sesudahnya, jadi tahan lama pun aman) */
+  const lepas = e => { jari.delete(e.pointerId); if (!jari.size) { clearTimeout(tmTelan); tmTelan = setTimeout(() => { telan = false; }, 500); } };
   daftar.addEventListener("pointerup", e => { lepas(e); bukaSuara(); }, true);
   daftar.addEventListener("pointercancel", lepas, true);
   daftar.addEventListener("click", e => {
-    const k = kunci(e.target);
     bukaSuara();
+    const baris = e.target.closest(".row");
+    if (!baris) return;                       /* di luar baris (rincian, lencana, dll.) tetap seperti semula */
+    /* ketukan nama Arwani = lagu */
     if (calonLagu && !geser && Date.now() - abaiKlik < 1500) { calonLagu = false; e.preventDefault(); e.stopPropagation(); lagu(); return; }
-    if (k && Date.now() - abaiKlik < 1500) { e.preventDefault(); e.stopPropagation(); return; } /* sudah dibunyikan saat disentuh */
-    const baris = e.target.closest(".row"), nm = baris && baris.querySelector(".who");
-    if (baris && !k && nm && NAMA_LAGU.test(nm.textContent)) { e.preventDefault(); e.stopPropagation(); lagu(); }
-    /* ketuk status / bethok tetap membuka rincian */
+    /* RINCIAN IURAN hanya terbuka dari tombol status (LUNAS / KURANG / BELUM BAYAR) atau tombol BETHOK;
+       sentuhan tuts (nomor, nama, garukan) maupun area kosong tidak pernah membukanya. Enter/Spasi lewat keyboard tetap boleh. */
+    const dariStatus = !!e.target.closest(".stat, .bth");
+    if (telan || (!dariStatus && e.detail !== 0)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
 })();
 </script>
