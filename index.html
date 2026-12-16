@@ -448,12 +448,22 @@ body{background-color:var(--bgc,var(--bg));background-image:var(--bgi,linear-gra
 .kw input{width:44px;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
 /* ===== nama anggota: tengah, satu baris (shrink to fit lewat pasNama), timbul tipis menempel di permukaan kartu ===== */
 .list .item .who{text-align:center}
-.list .item .who b{text-transform:uppercase;display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:.04em;padding:0 2px 4px;margin-bottom:-1px;color:#fff!important;
+.list .item .who b{text-transform:uppercase;display:block;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:.04em;padding:0 2px 4px;margin-bottom:-1px;color:var(--onk,#fff)!important;
   font-family:"Orbitron","Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;
-  --ex:color-mix(in srgb,var(--c3,#333) 60%,#000);
+  --ex:var(--kx,color-mix(in srgb,var(--c3,#333) 60%,#000));
   text-shadow:0 -1px 0 rgba(255,255,255,.35),0 1px 0 var(--ex),0 2px 0 var(--ex),0 3px 1px rgba(0,0,0,.3)}
 /* label status (LUNAS / KURANG / BELUM BAYAR): 60% dari ukuran semula (13px -> 7.8px) */
 .list .item .stat .pill{font-size:7.8px;padding:2px 6px;box-sizing:border-box;width:84px;justify-content:center;text-align:center;white-space:nowrap}
+/* ===== latar terpisah: header logo / bar tombol / kartu (diatur di pengaturan tema) ===== */
+.caption.brandhead{background-color:var(--hdc,var(--hero));background-image:var(--hdi,linear-gradient(180deg,var(--hero),var(--hero2)));background-size:var(--hds,100% 100%);background-blend-mode:var(--hdm,normal)}
+.brandhead .info{color:var(--onhd,var(--hero-soft))}
+.brandhead .info b{color:var(--onhd,var(--hero-ink))}
+.tabsbar,.kasstrip{background-color:var(--brc,var(--hero2));background-image:var(--bri,none);background-size:var(--brs,auto);background-blend-mode:var(--brm,normal)}
+.kasstrip .berjalan{color:var(--onbr,var(--hero-ink))}
+.kasstrip .berjalan span{color:var(--onbr,var(--hero-soft))}
+body::before{background:var(--hdc,var(--hero))}
+:root.sc body::before{background:var(--brc,var(--hero2))}
+:root.ck .list .item.item{background-color:var(--kc)!important;background-image:var(--gloss),var(--ki)!important;background-size:100% 100%,var(--ks,100% 100%)!important;background-blend-mode:normal,var(--km,normal)!important;color:var(--onk)!important;text-shadow:var(--kts,0 1px 2px rgba(0,0,0,.5))}
 </style>
 
 </head>
@@ -1337,50 +1347,69 @@ const TEKSTUR = [
 const WARNA = ["#ffffff", "#f0f5f1", "#fef3c7", "#fde2e4", "#dbeafe", "#e9d5ff", "#d1fae5", "#fed7aa", "#cbd5e1", "#0b1511", "#1e293b", "#3f2a1d"];
 const GRAD = [["Fajar", "#fde68a", "#f97316"], ["Laut", "#a5f3fc", "#1d4ed8"], ["Hutan", "#bbf7d0", "#166534"], ["Senja", "#fbcfe8", "#7c3aed"], ["Malam", "#334155", "#020617"], ["Pantai", "#fef3c7", "#d6a76b"], ["Mawar", "#fecdd3", "#be123c"], ["Salju", "#ffffff", "#cbd5e1"]];
 const ARAH = [["180", "Atas → bawah"], ["90", "Kiri → kanan"], ["135", "Diagonal"], ["r", "Lingkaran"]];
-let LAT = { j: "bawaan", w: "#dcebe1", g1: "#fde68a", g2: "#f97316", ga: "180", tx: 0, tw: null, md: "auto" };
-try { Object.assign(LAT, JSON.parse(localStorage.getItem("aq-latar") || "{}")); } catch (e) {}
+const BAGIAN = [["hal", "Halaman"], ["head", "Header logo"], ["bar", "Bar tombol"], ["kartu", "Kartu"]];
+const PRE = { hal: "bg", head: "hd", bar: "br", kartu: "k" };
+const defCfg = w => ({ j: "bawaan", w, g1: "#fde68a", g2: "#f97316", ga: "180", tx: 0, tw: null });
+let LAT = { md: "auto", sel: "hal", t: { hal: defCfg("#dcebe1"), head: defCfg("#0f3d2a"), bar: defCfg("#0a2b1d"), kartu: defCfg("#2a78ea") } };
+try {
+  const sv = JSON.parse(localStorage.getItem("aq-latar") || "{}");
+  if (sv.md) LAT.md = sv.md;
+  if (sv.t) { for (const k in LAT.t) Object.assign(LAT.t[k], sv.t[k] || {}); } else Object.assign(LAT.t.hal, sv);
+} catch (e) {}
 const lum = h => { const n = parseInt(h.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
+function bgOf(c) {
+  if (c.j === "warna") return { c: c.w, i: "none", L: lum(c.w) };
+  if (c.j === "gradasi") return { c: c.g1, i: c.ga === "r" ? `radial-gradient(circle at 50% 0%,${c.g1},${c.g2})` : `linear-gradient(${c.ga}deg,${c.g1},${c.g2})`, s: "100% 100%", L: (lum(c.g1) + lum(c.g2)) / 2 };
+  if (c.j === "tekstur") { const t = TEKSTUR[c.tx] || TEKSTUR[0], col = c.tw || t[1]; return { c: col, i: t[2], s: t[3] ? t[3] + "px" : "auto", m: "multiply", L: lum(col) * .85 }; }
+  return null;
+}
 function applyLatar() {
   const r = document.documentElement, st = r.style;
-  ["--bgi", "--bgs", "--bgc", "--bga", "--bgm", "--onbg"].forEach(k => st.removeProperty(k));
-
   LAT.md === "auto" ? r.removeAttribute("data-theme") : r.setAttribute("data-theme", LAT.md);
-  let L = null;
-  if (LAT.j === "warna") { st.setProperty("--bgc", LAT.w); st.setProperty("--bgi", "none"); L = lum(LAT.w); }
-  else if (LAT.j === "gradasi") {
-    st.setProperty("--bgi", LAT.ga === "r" ? `radial-gradient(circle at 50% 0%,${LAT.g1},${LAT.g2})` : `linear-gradient(${LAT.ga}deg,${LAT.g1},${LAT.g2})`);
-    st.setProperty("--bgc", LAT.g2); st.setProperty("--bga", "fixed"); L = (lum(LAT.g1) + lum(LAT.g2)) / 2;
-  } else if (LAT.j === "tekstur") {
-    const t = TEKSTUR[LAT.tx] || TEKSTUR[0], c = LAT.tw || t[1];
-    st.setProperty("--bgc", c); st.setProperty("--bgi", t[2]); st.setProperty("--bgs", t[3] ? t[3] + "px" : "auto"); st.setProperty("--bgm", "multiply"); L = lum(c) * .85;
+  ["--kx", "--kts", "--bga"].forEach(k => st.removeProperty(k));
+  for (const k in PRE) {
+    const p = PRE[k];
+    ["c", "i", "s", "a", "m"].forEach(x => st.removeProperty(`--${p}${x}`)); st.removeProperty(`--on${p}`);
+    const b = bgOf(LAT.t[k]); if (!b) continue;
+    st.setProperty(`--${p}c`, b.c); st.setProperty(`--${p}i`, b.i);
+    if (b.s) st.setProperty(`--${p}s`, b.s);
+    if (b.m) st.setProperty(`--${p}m`, b.m);
+    if (k === "hal" && LAT.t.hal.j === "gradasi") st.setProperty("--bga", "fixed");
+    st.setProperty(`--on${p}`, b.L > .55 ? "#10241a" : "#e5f1e9");
+    if (k === "kartu" && b.L > .55) { st.setProperty("--kx", "#fff"); st.setProperty("--kts", "none"); }
   }
-  if (L !== null) st.setProperty("--onbg", L > .55 ? "#10241a" : "#e5f1e9");
+  r.classList.toggle("ck", LAT.t.kartu.j !== "bawaan");
   try { localStorage.setItem("aq-latar", JSON.stringify(LAT)); } catch (e) {}
 }
 function renderLatar() {
+  const C = LAT.t[LAT.sel], nm = BAGIAN.find(x => x[0] === LAT.sel)[1];
   const b = (k, v, t, on) => `<button type="button" class="chip" data-lat="${k}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
   const sw = (k, v, css, t, on) => `<button type="button" class="sw" data-lat="${k}" data-v="${v}" aria-pressed="${on}" aria-label="${t}" title="${t}" style="${css}"></button>`;
   const ci = (id, v, t) => `<label class="kw">${t}<input type="color" id="${id}" value="${v}"></label>`;
   let h = `<h3>Mode tampilan</h3><div class="opsi">${[["auto", "Otomatis"], ["light", "Terang"], ["dark", "Gelap"]].map(([v, t]) => b("md", v, t, LAT.md === v)).join("")}</div>
-    <h3>Latar halaman</h3><div class="opsi">${[["bawaan", "Bawaan"], ["warna", "Warna"], ["gradasi", "Gradasi"], ["tekstur", "Tekstur"]].map(([v, t]) => b("lj", v, t, LAT.j === v)).join("")}</div>`;
-  if (LAT.j === "warna") h += `<div class="opsi">${WARNA.map(c => sw("wc", c, "background:" + c, c, LAT.w === c)).join("")}</div>${ci("lw", LAT.w, "Warna sendiri")}`;
-  if (LAT.j === "gradasi") h += `<div class="opsi">${GRAD.map((g, i) => sw("gp", i, `background:linear-gradient(180deg,${g[1]},${g[2]})`, g[0], LAT.g1 === g[1] && LAT.g2 === g[2])).join("")}</div>${ci("lg1", LAT.g1, "Warna atas")}${ci("lg2", LAT.g2, "Warna bawah")}<div class="opsi">${ARAH.map(([v, t]) => b("ga", v, t, LAT.ga === v)).join("")}</div>`;
-  if (LAT.j === "tekstur") h += `<div class="opsi">${TEKSTUR.map((t, i) => sw("tx", i, `background-color:${t[1]};background-image:${t[2]};background-size:${t[3] ? t[3] / 4 + "px" : "auto"};background-blend-mode:multiply`, t[0], LAT.tx === i)).join("")}</div><p class="hint" style="padding:0">${TEKSTUR[LAT.tx][0]}</p>${ci("ltw", LAT.tw || TEKSTUR[LAT.tx][1], "Warna dasar")}`;
+    <h3>Bagian yang diatur</h3><div class="opsi">${BAGIAN.map(([v, t]) => b("sel", v, t, LAT.sel === v)).join("")}</div>
+    <h3>Latar: ${nm}</h3><div class="opsi">${[["bawaan", "Bawaan"], ["warna", "Warna"], ["gradasi", "Gradasi"], ["tekstur", "Tekstur"]].map(([v, t]) => b("lj", v, t, C.j === v)).join("")}</div>`;
+  if (C.j === "warna") h += `<div class="opsi">${WARNA.map(c => sw("wc", c, "background:" + c, c, C.w === c)).join("")}</div>${ci("lw", C.w, "Warna sendiri")}`;
+  if (C.j === "gradasi") h += `<div class="opsi">${GRAD.map((g, i) => sw("gp", i, `background:linear-gradient(180deg,${g[1]},${g[2]})`, g[0], C.g1 === g[1] && C.g2 === g[2])).join("")}</div>${ci("lg1", C.g1, "Warna 1")}${ci("lg2", C.g2, "Warna 2")}<div class="opsi">${ARAH.map(([v, t]) => b("ga", v, t, C.ga === v)).join("")}</div>${LAT.sel === "bar" ? '<p class="hint" style="padding:0">Bar tombol terdiri dari dua blok bersambung; arah kiri → kanan terlihat paling menyatu.</p>' : ""}`;
+  if (C.j === "tekstur") h += `<div class="opsi">${TEKSTUR.map((t, i) => sw("tx", i, `background-color:${t[1]};background-image:${t[2]};background-size:${t[3] ? t[3] / 4 + "px" : "auto"};background-blend-mode:multiply`, t[0], C.tx === i)).join("")}</div><p class="hint" style="padding:0">${TEKSTUR[C.tx][0]}</p>${ci("ltw", C.tw || TEKSTUR[C.tx][1], "Warna dasar")}`;
   $("latar").innerHTML = h;
 }
 function latarKlik(k, v) {
+  const C = LAT.t[LAT.sel];
   if (k === "md") LAT.md = v;
-  else if (k === "lj") LAT.j = v;
-  else if (k === "wc") LAT.w = v;
-  else if (k === "gp") { LAT.g1 = GRAD[v][1]; LAT.g2 = GRAD[v][2]; }
-  else if (k === "ga") LAT.ga = v;
-  else if (k === "tx") { LAT.tx = Number(v); LAT.tw = null; }
+  else if (k === "sel") LAT.sel = v;
+  else if (k === "lj") C.j = v;
+  else if (k === "wc") C.w = v;
+  else if (k === "gp") { C.g1 = GRAD[v][1]; C.g2 = GRAD[v][2]; }
+  else if (k === "ga") C.ga = v;
+  else if (k === "tx") { C.tx = Number(v); C.tw = null; }
   applyLatar(); renderLatar();
 }
 document.addEventListener("input", e => {
   const m = { lw: "w", lg1: "g1", lg2: "g2", ltw: "tw" }[e.target.id]; if (!m) return;
-  LAT[m] = e.target.value; applyLatar();
+  LAT.t[LAT.sel][m] = e.target.value; applyLatar();
 });
+addEventListener("scroll", () => document.documentElement.classList.toggle("sc", scrollY > 8), { passive: true });
 applyLatar();
 
 /* ============ events ============ */
