@@ -577,6 +577,12 @@ body::before{background:var(--hdc,var(--hero))}
 :root.ck.grd:not(.tbl) .list .item.item.g4{background-image:var(--ki4)!important;background-size:100% 100%!important}
 :root.tbl.ck.grd .list li.item.g5 .who{background-color:var(--kc5)!important;background-image:var(--ki5)!important;text-shadow:var(--kts5,0 1px 2px rgba(0,0,0,.65))!important}
 :root.ck.grd:not(.tbl) .list .item.item.g5{background-image:var(--ki5)!important;background-size:100% 100%!important}
+/* ===== tekstur kartu: ditumpuk dua lapis agar serat terasa, tanpa lapisan kilap ===== */
+:root.tbl.ck.tks .list li.item.g1 .who,:root.ck.tks:not(.tbl) .list .item.item.g1{background-color:var(--kc1)!important;background-image:var(--ki1),var(--ki1)!important;background-size:var(--ks,100% 100%)!important;background-blend-mode:multiply!important}
+:root.tbl.ck.tks .list li.item.g2 .who,:root.ck.tks:not(.tbl) .list .item.item.g2{background-color:var(--kc2)!important;background-image:var(--ki2),var(--ki2)!important;background-size:var(--ks,100% 100%)!important;background-blend-mode:multiply!important}
+:root.tbl.ck.tks .list li.item.g3 .who,:root.ck.tks:not(.tbl) .list .item.item.g3{background-color:var(--kc3)!important;background-image:var(--ki3),var(--ki3)!important;background-size:var(--ks,100% 100%)!important;background-blend-mode:multiply!important}
+:root.tbl.ck.tks .list li.item.g4 .who,:root.ck.tks:not(.tbl) .list .item.item.g4{background-color:var(--kc4)!important;background-image:var(--ki4),var(--ki4)!important;background-size:var(--ks,100% 100%)!important;background-blend-mode:multiply!important}
+:root.tbl.ck.tks .list li.item.g5 .who,:root.ck.tks:not(.tbl) .list .item.item.g5{background-color:var(--kc5)!important;background-image:var(--ki5),var(--ki5)!important;background-size:var(--ks,100% 100%)!important;background-blend-mode:multiply!important}
 </style>
 
 </head>
@@ -1529,6 +1535,7 @@ function applyLatar() {
   }
   r.classList.toggle("ck", K.j !== "bawaan");
   r.classList.toggle("grd", K.j === "gradasi");
+  r.classList.toggle("tks", K.j === "tekstur");
   try { localStorage.setItem("aq-latar", JSON.stringify(LAT)); } catch (e) {}
   if (typeof refreshKode === "function" && $("kodebox")) refreshKode();
 }
