@@ -444,6 +444,8 @@ body{background-color:var(--bgc,var(--bg));background-image:var(--bgi,linear-gra
 .sw{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);padding:0;cursor:pointer;background-clip:padding-box}
 .sw[aria-pressed="true"]{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus)}
 .kw{display:inline-flex;align-items:center;gap:8px;margin:4px 14px 4px 0;font-size:13px;color:var(--ink)}
+.kodetema textarea{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical;word-break:break-all}
+.kodetema #kodepesan{min-height:18px;font-weight:600}
 .kw input{width:44px;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
 /* ===== nama anggota: tengah, satu baris (shrink to fit lewat pasNama), timbul tipis menempel di permukaan kartu ===== */
 .list .item .who{text-align:center}
@@ -539,6 +541,13 @@ body::before{background:var(--hdc,var(--hero))}
     <p class="hint">Pilihan hanya berubah di HP ini. Agar berlaku untuk semua anggota, isi tab Pengaturan di Sheet: kunci <b>tema</b>, nilai nama tema.</p>
     <div class="temalist" id="temalist"></div>
     <div class="latar" id="latar"></div>
+    <div class="latar kodetema" id="kodetema">
+      <h3>Salin / Tempel Tema</h3>
+      <p class="hint" style="padding:0 0 8px">Salin kode di bawah lalu tempel di HP lain atau aplikasi lain. Untuk memakai tema dari tempat lain, tempel kodenya di kotak ini lalu tekan Terapkan.</p>
+      <textarea id="kodebox" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Kode tema"></textarea>
+      <div class="opsi"><button type="button" class="chip" id="kodesalin">Salin kode</button><button type="button" class="chip" id="kodeterap">Terapkan kode</button></div>
+      <p id="kodepesan" aria-live="polite" class="hint" style="padding:0"></p>
+    </div>
   </div>
 </div>
 
@@ -1335,7 +1344,7 @@ function applyTema(nama) {
 function renderTema() {
   $("temalist").innerHTML = TEMA.map(t => `<button type="button" class="tm" data-tm="${esc(t[0])}" aria-pressed="${t[0] === temaAktif}"><span class="pv"><i style="background:linear-gradient(180deg,${t[1].join(",")});box-shadow:0 0 0 2px ${t[3]}"></i><i style="background:linear-gradient(180deg,${t[2].join(",")});box-shadow:0 0 0 2px ${t[3]}"></i></span><b>${esc(t[0])}</b></button>`).join("");
 }
-function openTema(open) { $("temasheet").hidden = !open; if (open) { renderTema(); renderLatar(); } }
+function openTema(open) { $("temasheet").hidden = !open; if (open) { renderTema(); renderLatar(); kodePesan("", true); refreshKode(); } }
 let temaSimpan = null;
 try { temaSimpan = localStorage.getItem("aq-tema"); } catch (e) {}
 applyTema(temaSimpan || TEMA[0][0]);
@@ -1411,6 +1420,7 @@ function applyLatar() {
   }
   r.classList.toggle("ck", K.j !== "bawaan");
   try { localStorage.setItem("aq-latar", JSON.stringify(LAT)); } catch (e) {}
+  if (typeof refreshKode === "function" && $("kodebox")) refreshKode();
 }
 function renderLatar() {
   const C = LAT.t[LAT.sel], nm = BAGIAN.find(x => x[0] === LAT.sel)[1];
@@ -1441,6 +1451,34 @@ document.addEventListener("input", e => {
   const m = { lw: "w", lg1: "g1", lg2: "g2", ltw: "tw" }[e.target.id]; if (!m) return;
   LAT.t[LAT.sel][m] = e.target.value; applyLatar();
 });
+/* ============ salin / tempel tema (kode untuk dipindah ke HP atau aplikasi lain) ============ */
+function buatKode() {
+  try { return "AQTEMA1:" + btoa(JSON.stringify({ tema: temaAktif, latar: LAT })); } catch (e) { return ""; }
+}
+function refreshKode() { const b = $("kodebox"); if (b && document.activeElement !== b) b.value = buatKode(); }
+function kodePesan(t, ok) { const p = $("kodepesan"); p.textContent = t; p.style.color = ok ? "var(--lunas)" : "var(--bethok)"; }
+function terapKode(txt) {
+  const m = String(txt).trim().match(/^AQTEMA1:([A-Za-z0-9+\/=]+)$/);
+  if (!m) return kodePesan("Kode tidak dikenali. Pastikan menyalin utuh, diawali AQTEMA1:", false);
+  let d; try { d = JSON.parse(atob(m[1])); } catch (e) { return kodePesan("Kode rusak atau terpotong.", false); }
+  if (!d || typeof d !== "object") return kodePesan("Kode rusak.", false);
+  if (d.tema) { applyTema(d.tema); try { localStorage.setItem("aq-tema", temaAktif); } catch (e) {} }
+  if (d.latar && typeof d.latar === "object") {
+    if (["auto", "light", "dark"].includes(d.latar.md)) LAT.md = d.latar.md;
+    if (d.latar.t) for (const k in LAT.t) Object.assign(LAT.t[k], d.latar.t[k] || {});
+    if (BAGIAN.some(x => x[0] === d.latar.sel)) LAT.sel = d.latar.sel;
+    applyLatar();
+  }
+  renderTema(); renderLatar(); $("kodebox").value = buatKode();
+  kodePesan("Tema berhasil diterapkan.", true);
+}
+$("kodesalin").addEventListener("click", async () => {
+  const b = $("kodebox"); b.value = buatKode(); b.select();
+  try { await navigator.clipboard.writeText(b.value); kodePesan("Kode tersalin. Tinggal tempel di tempat lain.", true); }
+  catch (e) { try { document.execCommand("copy"); kodePesan("Kode tersalin. Tinggal tempel di tempat lain.", true); } catch (e2) { kodePesan("Tekan lama kotak lalu pilih Salin.", false); } }
+});
+$("kodeterap").addEventListener("click", () => terapKode($("kodebox").value));
+
 function ukurBar() {
   const k = document.querySelector(".kasstrip"), t = document.querySelector(".tabsbar"); if (!k || !t) return;
   const st = document.documentElement.style;
@@ -1465,7 +1503,7 @@ document.addEventListener("click", e => {
   if (t.id === "themebtn") { openPin(true, "tema"); return; }
   if (t.id === "temaclose") { openTema(false); return; }
   if (t.dataset.lat) { latarKlik(t.dataset.lat, t.dataset.v); return; }
-  if (t.dataset.tm) { applyTema(t.dataset.tm); try { localStorage.setItem("aq-tema", temaAktif); } catch (err) {} renderTema(); return; }
+  if (t.dataset.tm) { applyTema(t.dataset.tm); try { localStorage.setItem("aq-tema", temaAktif); } catch (err) {} renderTema(); refreshKode(); return; }
   if (t.dataset.p) {
     state.period = Number(t.dataset.p);
     try { localStorage.setItem("aq-period", String(state.period)); } catch(err) {}
