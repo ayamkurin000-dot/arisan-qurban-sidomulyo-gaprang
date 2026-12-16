@@ -488,7 +488,7 @@ body::before{background:var(--hdc,var(--hero))}
 :root.tbl .list{gap:4px!important;margin:8px 0 0!important;margin-left:calc(-6px - max(16px,env(safe-area-inset-left,0px)))!important;margin-right:calc(-6px - max(16px,env(safe-area-inset-right,0px)))!important;padding:0!important;display:grid!important;height:var(--th,auto);grid-template-rows:var(--tr,none)}
 :root.tbl .list li.item.item.item{margin:0!important;border:0!important;border-radius:0!important;overflow:visible!important;position:relative;min-height:0;box-shadow:none!important;background:none!important;color:var(--it)!important;text-shadow:none!important}
 :root.tbl .list li.item .corner{display:none!important}
-:root.tbl .list li.item .row{display:grid!important;grid-template-columns:8.5% minmax(0,1fr) 31% 12.5%!important;grid-template-areas:"idx who stat bth"!important;align-items:stretch!important;gap:3px!important;padding:0!important;min-height:0!important;height:100%;width:100%}
+:root.tbl .list li.item .row{display:grid!important;grid-template-columns:13% minmax(0,1fr) 30% 12%!important;grid-template-areas:"idx who stat bth"!important;align-items:stretch!important;gap:3px!important;padding:0!important;min-height:0!important;height:100%;width:100%}
 /* bingkai sel */
 :root.tbl .list li.item :is(.idx,.who,.stat .pill,.stat small,.bth){
   border:2px solid var(--ring,#f2c230)!important;border-radius:10px!important;box-sizing:border-box;min-width:0;
@@ -504,6 +504,8 @@ body::before{background:var(--hdc,var(--hero))}
 :root.tbl .list li.item.item.item .idx{background:linear-gradient(180deg,#f6f8fa 0%,#d9dde1 50%,#a3a9b0 100%)!important;color:#1b2127!important;border-color:var(--ring,#f2c230)!important}
 :root.tbl .list li.item .who{grid-area:who!important;display:flex;align-items:center;justify-content:center;padding:0 3px;overflow:hidden}
 :root.tbl .list li.item .who b{font-family:var(--font)!important;font-size:var(--tfs,14px);font-weight:800;line-height:1.1;letter-spacing:.02em;padding:0!important;margin:0!important;width:100%;text-align:center;text-transform:uppercase;white-space:nowrap;overflow:hidden;background:none!important;color:inherit!important;text-shadow:none!important}
+:root.tbl .list li.item .who b.dua{white-space:normal!important;line-height:1.05!important;overflow:visible!important}
+:root.tbl .list li.item .who b.dua .brk{display:block;height:0;overflow:hidden}
 :root.tbl .list li.item .stat{grid-area:stat!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important;align-items:stretch!important;gap:3px!important;padding:0;min-width:0;background:none;text-align:center}
 :root.tbl .list li.item.st-kurang .stat{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important}
 :root.tbl .list li.item .stat .pill{grid-column:auto!important;width:auto!important;display:flex;align-items:center;justify-content:center;padding:0 1px!important;font-size:var(--tps,10px)!important;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
@@ -1393,6 +1395,11 @@ function detailHTML(g, r) {
     <h3>Pembayaran ${P}H</h3><ul>${lines}</ul>
   </div>`;
 }
+/* nama berpasangan "A / B" (mis. Ibu Emi Winarmi / P. Dwi Santoso): di mode tabel pecah jadi dua baris */
+function namaHTML(n) {
+  const p = String(n).split(" / ");
+  return p.length === 2 ? `${esc(p[0])} /<span class="brk"> </span>${esc(p[1])}` : esc(n);
+}
 function renderList() {
   const P = state.period, q = state.q.trim().toLowerCase();
   let items = [];
@@ -1410,7 +1417,7 @@ function renderList() {
       <span class="corner">${q ? `<span class="grp">Kelompok ${g.id}</span>` : ""}${r.sudah ? `<span class="qfr">${r.tahunIni ? "Qurban tahun ini" : r.qy + "H / " + tglMasehi(r.qy)}</span><span class="badge">BETHOK ${r.m.bethok}</span>` : tag}</span>
       <button type="button" class="row" data-k="${key}" aria-expanded="${open}">
         <span class="idx num${String(r.m.n).length > 1 ? " d2" : ""}">${r.m.n}</span>
-        <span class="who"><b>${esc(r.m.name)}</b></span>
+        <span class="who"><b${/ \/ /.test(r.m.name) ? ' class="dua"' : ""}>${namaHTML(r.m.name)}</b></span>
         <span class="stat">${statusPill(r)}</span>
         <span class="bth${r.tahunIni ? " ini" : ""}">${r.sudah ? `<i>BETHOK</i><b>${r.m.bethok}</b>` : ""}</span>
       </button>
@@ -1629,7 +1636,7 @@ function fitTabel() {
   const maks = (arr, ls) => Math.max(1, ...arr.map(t => lebar(t, ls)));
   const el1 = ul.querySelector(".who b"), stat = ul.querySelector(".stat"), bt = ul.querySelector(".bth");
   const ukur = (w, arr, ls, max, min) => w > 0 ? batas(Math.floor(w / maks(arr, ls) * 100 * 2) / 2, min, max) : max;
-  const nama = [].concat(...DATA.map(g => g.members.map(m => String(m.name).toUpperCase())));
+  const nama = [].concat(...DATA.map(g => g.members.map(m => String(m.name).toUpperCase()))).filter(t => !/ \/ /.test(t));
   let fn = batas(hRef * .4, 10, 17);
   if (el1) fn = Math.min(fn, ukur((el1.clientWidth - 1) / .8, nama, .02, fn, 8)); /* nama yang sangat panjang dirapatkan maks 20% (sepadat huruf, bukan dikecilkan) */
   let fs = batas(hRef * .26, 8, 12);
@@ -1660,7 +1667,12 @@ function fitStat() {
 }
 function rapatkanNama() {
   if (!document.documentElement.classList.contains("tbl")) return;
-  document.querySelectorAll("#list .who b").forEach(b => {
+  document.querySelectorAll("#list .who b.dua").forEach(b => {
+    b.style.removeProperty("font-size");
+    const w = b.parentElement; let u = parseFloat(getComputedStyle(b).fontSize);
+    while (u > 6 && (b.scrollHeight > w.clientHeight - 4 || b.scrollWidth > b.clientWidth + 1)) b.style.setProperty("font-size", (u -= .5) + "px", "important");
+  });
+  document.querySelectorAll("#list .who b:not(.dua)").forEach(b => {
     b.style.removeProperty("transform"); b.style.removeProperty("overflow"); b.style.removeProperty("transform-origin"); b.style.removeProperty("text-align");
     const lb = b.clientWidth, tw = b.scrollWidth;
     if (tw > lb + 1) { b.style.overflow = "visible"; b.style.textAlign = "left"; b.style.transformOrigin = "0 50%"; b.style.transform = `scaleX(${(lb / tw).toFixed(3)})`; }
