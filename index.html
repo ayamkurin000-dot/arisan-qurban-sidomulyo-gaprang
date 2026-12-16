@@ -500,13 +500,13 @@ body::before{background:var(--hdc,var(--hero))}
 :root.tbl.ck .list li.item.g4 :is(.idx,.who){background:var(--kc4)!important;color:var(--onk4)!important}
 :root.tbl.ck .list li.item.g5 :is(.idx,.who){background:var(--kc5)!important;color:var(--onk5)!important}
 :root.tbl .list li.item .idx{position:static!important;grid-area:idx!important;width:auto!important;height:auto!important;clip-path:none!important;transform:none!important;
-  display:flex;align-items:center;justify-content:center;padding:0!important;font-size:var(--tfs,14px)!important;font-weight:800;letter-spacing:0}
+  display:flex;align-items:center;justify-content:center;padding:0!important;font-size:var(--tn,14px)!important;font-weight:800;letter-spacing:0}
 :root.tbl .list li.item .who{grid-area:who!important;display:flex;align-items:center;justify-content:center;padding:0 3px;overflow:hidden}
 :root.tbl .list li.item .who b{font-family:var(--font)!important;font-size:var(--tfs,14px);font-weight:800;line-height:1.1;letter-spacing:.02em;padding:0!important;margin:0!important;width:100%;text-align:center;text-transform:uppercase;white-space:nowrap;overflow:hidden;background:none!important;color:inherit!important;text-shadow:none!important}
 :root.tbl .list li.item .stat{grid-area:stat!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important;align-items:stretch!important;gap:3px!important;padding:0;min-width:0;background:none;text-align:center}
 :root.tbl .list li.item.st-kurang .stat{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important}
-:root.tbl .list li.item .stat .pill{grid-column:auto!important;width:auto!important;display:flex;align-items:center;justify-content:center;padding:0 2px!important;font-size:var(--tps,10px)!important;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
-:root.tbl .list li.item .stat small{grid-column:auto!important;justify-self:stretch!important;display:flex;align-items:center;justify-content:center;padding:0 2px;font-size:var(--tps,10px)!important;font-weight:800;white-space:nowrap;overflow:hidden;text-align:center}
+:root.tbl .list li.item .stat .pill{grid-column:auto!important;width:auto!important;display:flex;align-items:center;justify-content:center;padding:0 1px!important;font-size:var(--tps,10px)!important;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+:root.tbl .list li.item .stat small{grid-column:auto!important;justify-self:stretch!important;display:flex;align-items:center;justify-content:center;padding:0 1px;font-size:var(--tps,10px)!important;font-weight:800;white-space:nowrap;overflow:hidden;text-align:center}
 :root.tbl .list li.item{--p1:#ff8a7a;--p2:#e01208;--p3:#9a0700;--pe:#5e0400;--pt:#fff;--pts:0 1px 1px rgba(0,0,0,.4)}
 :root.tbl .list li.item.st-lunas{--p1:#6fe27e;--p2:#14a02a;--p3:#0a6a1a;--pe:#06430f}
 :root.tbl .list li.item.st-kurang{--p1:#ffe27a;--p2:#f2a900;--p3:#b97800;--pe:#7a4f00;--pt:#3d2c00;--pts:0 1px 0 rgba(255,255,255,.5)}
@@ -516,7 +516,7 @@ body::before{background:var(--hdc,var(--hero))}
 /* kolom BETHOK */
 :root.tbl .list li.item .bth{grid-area:bth;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;overflow:hidden;font-weight:800}
 :root.tbl .list li.item .bth i{font-style:normal;font-size:var(--tbs,7px);letter-spacing:.02em}
-:root.tbl .list li.item .bth b{font-size:var(--tfs,14px);font-weight:800}
+:root.tbl .list li.item .bth b{font-size:var(--tn,14px);font-weight:800}
 :root.tbl .list li.item.done .bth{background:var(--bethok)!important;color:var(--on-bethok)!important;border-color:var(--bethok)!important}
 :root.tbl .list li.item.done .bth.ini{box-shadow:0 0 0 2px #ffd54a,0 2px 0 2px var(--ringd,#9a6c00)!important}
 :root.tbl .list li.item:not(.done) .bth{background:none!important;box-shadow:none!important;border:1.5px dashed color-mix(in srgb,var(--ringd,#888) 50%,transparent)!important;opacity:.55}
@@ -1372,7 +1372,7 @@ function rekapKelompok() {
 }
 /* shrink to fit: nama selalu satu baris */
 function pasNama() {
-  if (document.documentElement.classList.contains("tbl")) { if (typeof seragam === "function") seragam(document.querySelectorAll("#list .who b"), 7); return; }
+  if (document.documentElement.classList.contains("tbl")) return;
   document.querySelectorAll("#list .who b").forEach(el => {
     el.style.fontSize = "";
     let ukuran = parseFloat(getComputedStyle(el).fontSize);
@@ -1531,10 +1531,11 @@ $("modelkartu").addEventListener("click", e => {
   try { localStorage.setItem("aq-model", MODEL); modelSimpan = MODEL; } catch (err) {}
   refreshKode();
 });
+function hitungSeragam() {}
 const batas = (v, a, b) => Math.max(a, Math.min(b, v));
 function fitTabel() {
   const ul = $("list"), st = ul.style;
-  if (!document.documentElement.classList.contains("tbl")) { ["--th", "--tr", "--tfs", "--tps", "--tbs"].forEach(k => st.removeProperty(k)); return; }
+  if (!document.documentElement.classList.contains("tbl")) { ["--th", "--tr", "--tfs", "--tn", "--tps", "--tbs"].forEach(k => st.removeProperty(k)); return; }
   const n = ul.querySelectorAll("li.item").length; if (!n) return;
   const rek = ul.querySelector("li.rekap") ? 36 : 0, GAP = 4;
   const pb = document.createElement("div"); pb.style.cssText = "position:fixed;bottom:0;height:env(safe-area-inset-bottom,0px);visibility:hidden"; document.body.appendChild(pb);
@@ -1547,9 +1548,28 @@ function fitTabel() {
   if (h < MIN) { h = MIN; tinggi = false; }
   st.setProperty("--tr", (tinggi ? `repeat(${n},minmax(0,1fr))` : `repeat(${n},${MIN}px)`) + (rek ? ` ${rek}px` : ""));
   if (tinggi) st.setProperty("--th", avail + "px"); else st.removeProperty("--th");
-  st.setProperty("--tfs", batas(h * .4, 10, 17) + "px");
-  st.setProperty("--tps", batas(h * .26, 8, 12) + "px");
-  st.setProperty("--tbs", batas(h * .16, 6, 8.5) + "px");
+  /* ukuran huruf SERAGAM untuk semua kelompok: dihitung dari seluruh nama / teks status di DATA, bukan dari kelompok yang tampil */
+  const nMax = Math.max(n, ...DATA.map(g => g.members.length));
+  const hRef = Math.max(MIN, (avail - rek - (nMax - 1) * GAP - (rek ? GAP : 0)) / nMax);
+  const cv = hitungSeragam.cv || (hitungSeragam.cv = document.createElement("canvas").getContext("2d"));
+  const lebar = (teks, ls) => { cv.font = '800 100px "Plus Jakarta Sans", system-ui, sans-serif'; return cv.measureText(teks).width + teks.length * ls * 100; };
+  const maks = (arr, ls) => Math.max(1, ...arr.map(t => lebar(t, ls)));
+  const el1 = ul.querySelector(".who b"), stat = ul.querySelector(".stat"), bt = ul.querySelector(".bth");
+  const ukur = (w, arr, ls, max, min) => w > 0 ? batas(Math.floor(w / maks(arr, ls) * 100 * 2) / 2, min, max) : max;
+  const nama = [].concat(...DATA.map(g => g.members.map(m => String(m.name).toUpperCase())));
+  let fn = batas(hRef * .4, 10, 17);
+  if (el1) fn = Math.min(fn, ukur((el1.clientWidth - 1) / .8, nama, .02, fn, 8)); /* nama yang sangat panjang dirapatkan maks 20% (sepadat huruf, bukan dikecilkan) */
+  let fs = batas(hRef * .26, 8, 12);
+  if (stat) {
+    const W = stat.clientWidth, pad = 6, sisa = W - 3;
+    fs = Math.min(fs,
+      ukur(W - pad, ["BELUM BAYAR", "LUNAS"], .02, fs, 6),
+      ukur(sisa * .85 / 2 - pad, ["KURANG"], .02, fs, 6),
+      ukur(sisa * 1.15 / 2 - pad, [rp(TARGET)], 0, fs, 6));
+  }
+  let fb = batas(hRef * .16, 6, 8.5);
+  if (bt) fb = Math.min(fb, ukur(bt.clientWidth - 8, ["BETHOK"], .02, fb, 4.5));
+  st.setProperty("--tn", batas(hRef * .4, 10, 17) + "px"); st.setProperty("--tfs", fn + "px"); st.setProperty("--tps", fs + "px"); st.setProperty("--tbs", fb + "px");
 }
 /* ukuran huruf seragam: satu ukuran untuk semua, diturunkan sampai yang terpanjang muat */
 function seragam(els, min) {
@@ -1563,11 +1583,17 @@ function seragam(els, min) {
   els.forEach(el => el.style.setProperty("font-size", min + "px", "important"));
 }
 function fitStat() {
-  if (!document.documentElement.classList.contains("tbl")) return;
-  seragam(document.querySelectorAll("#list .stat .pill, #list .stat small"), 6);
-  seragam(document.querySelectorAll("#list .bth i"), 4.5);
+  /* mode tabel: ukuran sudah global dari fitTabel */
 }
-function fitSemua() { fitTabel(); pasNama(); fitStat(); }
+function rapatkanNama() {
+  if (!document.documentElement.classList.contains("tbl")) return;
+  document.querySelectorAll("#list .who b").forEach(b => {
+    b.style.removeProperty("transform"); b.style.removeProperty("overflow"); b.style.removeProperty("transform-origin"); b.style.removeProperty("text-align");
+    const lb = b.clientWidth, tw = b.scrollWidth;
+    if (tw > lb + 1) { b.style.overflow = "visible"; b.style.textAlign = "left"; b.style.transformOrigin = "0 50%"; b.style.transform = `scaleX(${(lb / tw).toFixed(3)})`; }
+  });
+}
+function fitSemua() { fitTabel(); pasNama(); fitStat(); rapatkanNama(); }
 addEventListener("resize", fitSemua); addEventListener("orientationchange", fitSemua); addEventListener("load", fitSemua);
 if (document.fonts) document.fonts.ready.then(fitSemua);
 
