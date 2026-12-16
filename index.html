@@ -494,13 +494,14 @@ body::before{background:var(--hdc,var(--hero))}
   border:2px solid var(--ring,#f2c230)!important;border-radius:10px!important;box-sizing:border-box;min-width:0;
   background:linear-gradient(180deg,var(--i1),var(--i2) 50%,var(--i3))!important;color:var(--it)!important;text-shadow:none!important;
   box-shadow:0 2px 0 var(--ringd,#9a6c00),inset 0 1px 0 rgba(255,255,255,.45)!important}
-:root.tbl.ck .list li.item.g1 :is(.idx,.who){background:var(--kc1)!important;color:var(--onk1)!important}
-:root.tbl.ck .list li.item.g2 :is(.idx,.who){background:var(--kc2)!important;color:var(--onk2)!important}
-:root.tbl.ck .list li.item.g3 :is(.idx,.who){background:var(--kc3)!important;color:var(--onk3)!important}
-:root.tbl.ck .list li.item.g4 :is(.idx,.who){background:var(--kc4)!important;color:var(--onk4)!important}
-:root.tbl.ck .list li.item.g5 :is(.idx,.who){background:var(--kc5)!important;color:var(--onk5)!important}
+:root.tbl.ck .list li.item.g1 :is(.who){background:var(--kc1)!important;color:var(--onk1)!important}
+:root.tbl.ck .list li.item.g2 :is(.who){background:var(--kc2)!important;color:var(--onk2)!important}
+:root.tbl.ck .list li.item.g3 :is(.who){background:var(--kc3)!important;color:var(--onk3)!important}
+:root.tbl.ck .list li.item.g4 :is(.who){background:var(--kc4)!important;color:var(--onk4)!important}
+:root.tbl.ck .list li.item.g5 :is(.who){background:var(--kc5)!important;color:var(--onk5)!important}
 :root.tbl .list li.item .idx{position:static!important;grid-area:idx!important;width:auto!important;height:auto!important;clip-path:none!important;transform:none!important;
-  display:flex;align-items:center;justify-content:center;padding:0!important;font-size:var(--tn,14px)!important;font-weight:800;letter-spacing:0}
+  display:flex;align-items:center;justify-content:center;padding:0!important;font-size:var(--tfs,14px)!important;font-weight:800;letter-spacing:0}
+:root.tbl .list li.item.item.item .idx{background:linear-gradient(180deg,#f6f8fa 0%,#d9dde1 50%,#a3a9b0 100%)!important;color:#1b2127!important;border-color:var(--ring,#f2c230)!important}
 :root.tbl .list li.item .who{grid-area:who!important;display:flex;align-items:center;justify-content:center;padding:0 3px;overflow:hidden}
 :root.tbl .list li.item .who b{font-family:var(--font)!important;font-size:var(--tfs,14px);font-weight:800;line-height:1.1;letter-spacing:.02em;padding:0!important;margin:0!important;width:100%;text-align:center;text-transform:uppercase;white-space:nowrap;overflow:hidden;background:none!important;color:inherit!important;text-shadow:none!important}
 :root.tbl .list li.item .stat{grid-area:stat!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important;align-items:stretch!important;gap:3px!important;padding:0;min-width:0;background:none;text-align:center}
@@ -519,7 +520,7 @@ body::before{background:var(--hdc,var(--hero))}
 :root.tbl .list li.item .bth b{font-size:var(--tn,14px);font-weight:800}
 :root.tbl .list li.item.done .bth{background:var(--bethok)!important;color:var(--on-bethok)!important;border-color:var(--bethok)!important}
 :root.tbl .list li.item.done .bth.ini{box-shadow:0 0 0 2px #ffd54a,0 2px 0 2px var(--ringd,#9a6c00)!important}
-:root.tbl .list li.item:not(.done) .bth{background:none!important;box-shadow:none!important;border:1.5px dashed color-mix(in srgb,var(--ringd,#888) 50%,transparent)!important;opacity:.55}
+:root.tbl .list li.item:not(.done) .bth{background:none!important;box-shadow:none!important;border:0!important}
 /* rincian saat baris diketuk */
 :root.tbl .list li.item .detail{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:20;margin:0;padding:10px 14px!important;background:var(--surface);color:var(--ink)!important;border:2px solid var(--ring,#888)!important;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.4);font-size:13px;text-transform:none}
 :root.tbl .list li.item:nth-last-child(-n+5) .detail{top:auto;bottom:calc(100% + 2px)}
