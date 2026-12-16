@@ -1949,6 +1949,33 @@ muatTitip();
 (() => {
   const NADA = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99];
   let ac;
+  /* 20 MODE SUARA (dibuat langsung dari gelombang, tanpa file suara).
+     t=jenis gelombang, o=pengali oktaf, a=attack (dtk), s=ditahan (organ/tiup/gesek), lp=saringan (x frekuensi),
+     v=[Hz, sen] getar nada, d=selisih sen antarlapis, p=[[pengali frekuensi, kerasnya, lama (dtk)], ...] */
+  const MODE = [
+    { n: "Piano", a: .008, p: [[1, .5, 1.8], [2, .18, 1.1], [3, .08, .7], [4, .04, .4]] },
+    { n: "Keyboard", a: .005, p: [[1, .45, 2.2], [2, .1, 1.2], [4, .1, .25]] },
+    { n: "Organ", s: 1, a: .02, p: [[1, .28, 1.1], [2, .22, 1.1], [3, .12, 1.1], [4, .08, 1.1]] },
+    { n: "Harpsichord", t: "sawtooth", a: .002, lp: 6, p: [[1, .2, .8], [2, .1, .5], [3, .06, .35]] },
+    { n: "Kotak Musik", o: 2, a: .004, p: [[1, .35, 1.3], [4, .1, .5], [6, .05, .25]] },
+    { n: "Marimba", a: .003, p: [[1, .6, .6], [4, .2, .15]] },
+    { n: "Xilofon", o: 2, a: .002, p: [[1, .4, .35], [3, .28, .2], [6, .14, .1]] },
+    { n: "Vibrafon", a: .005, v: [5, 8], p: [[1, .45, 2.4], [4, .15, 1.2]] },
+    { n: "Lonceng", a: .003, p: [[1, .3, 2.5], [2.76, .2, 1.8], [5.4, .12, 1.2], [8.93, .06, .8]] },
+    { n: "Kalimba", o: 2, a: .003, p: [[1, .5, .9], [5.4, .1, .15]] },
+    { n: "Gitar Akustik", t: "sawtooth", a: .003, lp: 5, p: [[1, .22, 1.4], [2, .14, 1], [3, .08, .7]] },
+    { n: "Harpa", t: "triangle", a: .004, p: [[1, .4, 1.8], [2, .15, 1], [3, .06, .6]] },
+    { n: "Suling", s: 1, a: .07, v: [5.5, 10], p: [[1, .4, .95], [2, .06, .95], [3, .03, .95]] },
+    { n: "Klarinet", t: "square", s: 1, a: .04, lp: 4, v: [5, 5], p: [[1, .16, .95]] },
+    { n: "Biola (Strings)", t: "sawtooth", s: 1, a: .12, lp: 3, v: [5, 12], d: 7, p: [[1, .1, 1.05], [1, .1, 1.05]] },
+    { n: "Synth Lead", t: "sawtooth", s: 1, a: .012, lp: 6, d: 12, p: [[1, .11, .9], [1, .11, .9]] },
+    { n: "Bass", t: "triangle", o: .5, a: .01, p: [[1, .55, 1], [2, .2, .5]] },
+    { n: "Chiptune 8-bit", t: "square", s: 1, a: .002, p: [[1, .16, .45]] },
+    { n: "Gamelan (Saron)", a: .003, p: [[1, .3, 1.6], [1.008, .3, 1.6], [2.3, .15, .9], [3.7, .07, .5]] },
+    { n: "Angklung", t: "triangle", o: 2, a: .004, v: [14, 25], p: [[1, .3, .7], [2, .2, .5], [3, .1, .4]] }
+  ];
+  let mode = 0;
+  try { const m = parseInt(localStorage.getItem("aq-suara"), 10); if (m >= 0 && m < MODE.length) mode = m; } catch (err) {}
   function bunyi(f, tunda = 0, keras = 1, ctx) {
     let C = ctx;
     if (!C) {
@@ -1956,15 +1983,19 @@ muatTitip();
       C = ac = ac || new AC();
       if (C.state !== "running") C.resume();
     }
-    const t = C.currentTime + tunda, suara = [];
-    /* nada dasar + 3 harmonik; harmonik tinggi padam lebih cepat, seperti senar piano */
-    [[1, .5, 1.8], [2, .18, 1.1], [3, .08, .7], [4, .04, .4]].forEach(([k, vol, lama]) => {
-      const o = C.createOscillator(), g = C.createGain();
-      o.frequency.value = f * k;
+    const m = MODE[mode], F = f * (m.o || 1), t = C.currentTime + tunda, suara = [];
+    m.p.forEach(([k, vol, lama], i) => {
+      const o = C.createOscillator(), g = C.createGain(), v = vol * keras, a = m.a || .008;
+      o.type = m.t || "sine"; o.frequency.value = F * k;
+      if (m.d) o.detune.value = i % 2 ? m.d : -m.d;
+      let hulu = o;
+      if (m.lp) { const fl = C.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = Math.min(F * m.lp, 12000); o.connect(fl); hulu = fl; }
+      if (m.v) { const l = C.createOscillator(), lg = C.createGain(); l.frequency.value = m.v[0]; lg.gain.value = m.v[1]; l.connect(lg).connect(o.detune); l.start(t); l.stop(t + lama + .05); suara.push(l); }
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol * keras, t + .008);
+      g.gain.exponentialRampToValueAtTime(v, t + a);
+      if (m.s) g.gain.setValueAtTime(v, t + lama * .72);
       g.gain.exponentialRampToValueAtTime(0.0001, t + lama);
-      o.connect(g).connect(C.destination);
+      hulu.connect(g).connect(C.destination);
       o.start(t); o.stop(t + lama + .05);
       suara.push(o);
     });
@@ -2076,17 +2107,60 @@ muatTitip();
   addEventListener("pointerdown", awal, { once: true, passive: true });
   setTimeout(awal, 2500);
   const NAMA_LAGU = /arwan/i; /* longgar: Arwani, Arwany, Arwan */
-  document.getElementById("list").addEventListener("click", e => {
-    const no = e.target.closest(".idx");
-    const baris = e.target.closest(".row");
-    const who = baris && baris.querySelector(".who");
-    /* seluruh baris Arwani memutar lagu, kecuali nomornya (nomor = nada piano) */
-    if (!no && who && NAMA_LAGU.test(who.textContent)) { e.preventDefault(); e.stopPropagation(); lagu(); return; }
-    if (!no) return;
-    e.preventDefault(); e.stopPropagation(); /* nomor hanya berbunyi, tidak membuka rincian */
-    const f = NADA[parseInt(no.textContent, 10) - 1]; if (!f) return;
+
+  /* ===== tombol MODE SUARA (kanan, sejajar tombol KAS) ===== */
+  (() => {
+    const css = document.createElement("style");
+    css.textContent = ".kasstrip .wrap>.kasaksi2{width:100%}" +
+      ".suarabtn{position:relative;margin-left:auto;border:0;border-radius:6px;min-height:22px;padding:3px 11px;line-height:1.2;font-size:10px;font-weight:800;letter-spacing:.1em;white-space:nowrap;color:#fff;cursor:pointer;text-shadow:0 1px 1px rgba(0,0,0,.45);" +
+      "background:linear-gradient(180deg,#5fd0ff,#1590e0 48%,#0a5ea8);box-shadow:inset 0 1px 0 #a9e6ff,inset 0 -2px 3px #07508f,0 3px 0 #04345f,0 4px 6px rgba(0,0,0,.45),0 0 8px 1px #1aa7ff;transition:transform .12s}" +
+      ".suarabtn::after{content:'';position:absolute;inset:-11px -4px}.suarabtn:active{transform:translateY(2px)}" +
+      ".msgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto}" +
+      ".msgrid .ms{min-height:44px;border-radius:12px;text-align:left;padding:8px 12px;font-weight:700;white-space:normal}" +
+      ".msgrid .ms.on{outline:3px solid #f2c230;outline-offset:-1px;background:#fff3c4!important;color:#3d2c00!important;font-weight:800}";
+    document.head.appendChild(css);
+    const aksi = document.querySelector(".kasaksi2"); if (!aksi) return;
+    const tb = document.createElement("button");
+    tb.type = "button"; tb.id = "suarabtn"; tb.className = "suarabtn"; tb.textContent = "MODE SUARA"; tb.setAttribute("aria-haspopup", "dialog");
+    aksi.appendChild(tb);
+    const sh = document.createElement("div");
+    sh.className = "sheet"; sh.id = "suarasheet"; sh.hidden = true;
+    sh.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-labelledby="suaratitle"><header><h2 id="suaratitle">Mode Suara</h2><button type="button" id="suaraclose">Tutup</button></header>' +
+      '<p class="hint">Pilih suara untuk nomor (tuts putih), nama (tuts hitam) dan lagu Arwani. Pilihan hanya berlaku di HP ini.</p><div class="msgrid" id="msgrid"></div></div>';
+    document.body.appendChild(sh);
+    const grid = sh.querySelector("#msgrid");
+    const gambar = () => { grid.innerHTML = MODE.map((m, i) => `<button type="button" class="chip ms${i === mode ? " on" : ""}" data-ms="${i}">${i + 1}. ${m.n}</button>`).join(""); };
+    const buka = ya => { sh.hidden = !ya; if (ya) { gambar(); const on = grid.querySelector(".on"); on && on.scrollIntoView({ block: "center" }); } };
+    tb.addEventListener("click", () => buka(true));
+    sh.addEventListener("click", e => {
+      if (e.target === sh || e.target.closest("#suaraclose")) { buka(false); return; }
+      const b = e.target.closest("[data-ms]"); if (!b) return;
+      mode = parseInt(b.dataset.ms, 10);
+      try { localStorage.setItem("aq-suara", mode); } catch (err) {}
+      /* lagu Arwani ikut berganti suara: buang hasil render lama */
+      henti(); if (pemutar) { try { pemutar.pause(); } catch (err) {} pemutar = null; }
+      wavSiap = null; selesai = 0;
+      gambar();
+      bunyi(NADA[0]); bunyi(NADA[2], .16); bunyi(NADA[4], .32); bunyi(NADA[7], .48); /* contoh: do mi sol do */
+    });
+  })();
+  /* nomor anggota = tuts putih (do re mi...), nama anggota = tuts hitam (setengah nada di atasnya) */
+  function tuts(el, hitam) {
+    const row = el.closest(".row"), n = parseInt(row.querySelector(".idx").textContent, 10) - 1;
+    if (!(n >= 0)) return;
+    const f = NADA[n % 12] * Math.pow(2, Math.floor(n / 12)) * (hitam ? Math.pow(2, 1 / 12) : 1);
     bunyi(f);
-    no.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.5) drop-shadow(0 0 8px #ffd54a)" }, { filter: "brightness(1)" }], { duration: 350 });
+    el.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.5) drop-shadow(0 0 8px #ffd54a)" }, { filter: "brightness(1)" }], { duration: 350 });
+  }
+  document.getElementById("list").addEventListener("click", e => {
+    const baris = e.target.closest(".row"); if (!baris) return;
+    const no = e.target.closest(".idx"), who = e.target.closest(".who");
+    const nm = baris.querySelector(".who");
+    /* baris Arwani (selain nomornya) = lagu */
+    if (!no && nm && NAMA_LAGU.test(nm.textContent)) { e.preventDefault(); e.stopPropagation(); lagu(); return; }
+    if (no) { e.preventDefault(); e.stopPropagation(); tuts(no, false); return; }
+    if (who) { e.preventDefault(); e.stopPropagation(); tuts(who, true); }
+    /* ketuk status / bethok tetap membuka rincian */
   }, true);
 })();
 </script>
