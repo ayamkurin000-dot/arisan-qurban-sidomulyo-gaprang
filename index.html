@@ -2132,30 +2132,28 @@ muatTitip();
     hentiPemutar();
     const p = pemutar[id].play();
     selesai = Date.now() + (SONGS[id].dur + 1) * 1000; laguAktif = id;
-    info("♪ " + SONGS[id].judul + " — ketuk lagi untuk berhenti", 4000);
-    if (p && p.catch) p.catch(() => { selesai = 0; laguAktif = null; info("Ketuk nama sekali lagi untuk memutar lagu", 4000); });
+    if (p && p.catch) p.catch(() => { selesai = 0; laguAktif = null; void 0; });
   }
   function mulai(id) {
     const t = SONGS[id].susun(ac, main);
     selesai = Date.now() + t * 1000; laguAktif = id;
-    info("♪ " + SONGS[id].judul + " — ketuk lagi untuk berhenti", 4000);
     tmSelesai = setTimeout(() => { selesai = 0; laguAktif = null; }, t * 1000);
   }
   function laguLangsung(id) {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) { info("Peramban ini tidak mendukung suara", 3000); return; }
+    if (!AC) { void 0; return; }
     ac = ac || buatAC(AC);
     const siap = ac.state === "running" ? Promise.resolve() : Promise.resolve(ac.resume());
     siap.then(() => {
-      if (ac.state !== "running") { info("Suara terblokir. Naikkan volume media lalu ketuk lagi", 5000); return; }
+      if (ac.state !== "running") { void 0; return; }
       mulai(id);
-    }).catch(() => info("Suara tidak bisa diputar di peramban ini", 4000));
+    }).catch(() => void 0);
   }
   function lagu(id) {
     if (!SONGS[id]) return;
     const sama = Date.now() < selesai && laguAktif === id, berjalan = Date.now() < selesai;
     henti(); hentiPemutar(); selesai = 0; laguAktif = null;
-    if (sama) { info("Lagu dihentikan", 1500); return; } /* ketuk kartu yang sama = berhenti; kartu lain = ganti lagu */
+    if (sama) return; /* ketuk kartu yang sama = berhenti; kartu lain = ganti lagu */
     void berjalan;
     siapkanWav(id).then(w => putarWav(id, w), () => laguLangsung(id));
   }
