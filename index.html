@@ -2019,7 +2019,8 @@ muatTitip();
     [/wika/i, "lagu/wika.mp3"],
     [/charisya/i, "lagu/charisya.mp3"],
     [/rofiq\s+ashari/i, "lagu/rofiq.mp3"],
-    [/toyani/i, "lagu/toyani.mp3"]
+    [/toyani/i, "lagu/toyani.mp3"],
+    [/aziz/i, "lagu/aziz.mp3"]
   ];
   const idLagu = nama => (SONGS.find(x => x[0].test(nama)) || [])[1] || null;
   const pemutar = new Audio(); /* satu pemutar untuk semua lagu */
