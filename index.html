@@ -2010,7 +2010,9 @@ muatTitip();
      Lagu baru diunduh saat kartunya diketuk. Ketuk lagi = berhenti. */
   const SONGS = [
     [/arwan/i, "lagu/arwani.mp3"],
-    [/khotimatun/i, "lagu/khotimatun.mp3"]
+    [/khotimatun/i, "lagu/khotimatun.mp3"],
+    [/suwondo/i, "lagu/karto.mp3"],
+    [/ratri\s*set[iy]awan/i, "lagu/ratri.mp3"]
   ];
   const idLagu = nama => (SONGS.find(x => x[0].test(nama)) || [])[1] || null;
   const pemutar = new Audio(); /* satu pemutar untuk semua lagu */
