@@ -2021,7 +2021,8 @@ muatTitip();
     [/rofiq\s+ashari/i, "lagu/rofiq.mp3"],
     [/toyani/i, "lagu/toyani.mp3"],
     [/abd(ul)?\.?\s*azi[sz](?!ah)/i, "lagu/aziz.mp3"],
-    [/nur\s*azizah/i, "lagu/azizah.mp3"]
+    [/nur\s*azizah/i, "lagu/azizah.mp3"],
+    [/etik/i, "lagu/etik.mp3"]
   ];
   const idLagu = nama => (SONGS.find(x => x[0].test(nama)) || [])[1] || null;
   const pemutar = new Audio(); /* satu pemutar untuk semua lagu */
