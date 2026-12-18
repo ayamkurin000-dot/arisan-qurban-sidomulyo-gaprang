@@ -2068,7 +2068,7 @@ muatTitip();
         const AC2 = window.AudioContext || window.webkitAudioContext; if (!AC2) return;
         actx = new AC2();
         const src = actx.createMediaElementSource(pemutar);
-        const a = actx.createAnalyser(); a.fftSize = 512; a.smoothingTimeConstant = 0.25;
+        const a = actx.createAnalyser(); a.fftSize = 512; a.smoothingTimeConstant = 0.05;
         src.connect(a); a.connect(actx.destination);
         an = a; data = new Uint8Array(a.frequencyBinCount);
         if (actx.state !== "running") actx.resume();
@@ -2083,7 +2083,7 @@ muatTitip();
       if (an && nolFrame < 180) {
         const idx = Math.min(data.length - 1, Math.round(2 * Math.pow(90, i / (BAR - 1))));
         const v = Math.max(data[idx], (data[idx - 1] || 0) * 0.8) / 255 / kuat; /* disesuaikan otomatis dengan keras-pelannya lagu */
-        return Math.min(1, Math.pow(v, 1.15) * (1 + i / BAR * 0.5));
+        return Math.min(1, Math.pow(v, 1.7) * (1 + i / BAR * 0.6)); /* pangkat > 1: yang keras melonjak, yang pelan mengecil */
       }
       const x = Math.sin(t * 7.1 + i * 0.7) + Math.sin(t * 11.3 + i * 1.9) * 0.7 + Math.sin(t * 4.7 - i * 0.35) * 0.8;
       return Math.max(0.08, Math.min(1, 0.45 + x * 0.22 - i / BAR * 0.12));
@@ -2112,19 +2112,17 @@ muatTitip();
       c.shadowBlur = 5 * dpr;
       for (let i = 0; i < BAR; i++) {
         const v = nilai(i, t);
-        tinggi[i] = v > tinggi[i] ? v : tinggi[i] * 0.78 + v * 0.22; /* naik seketika, turun cepat */
-        puncak[i] = Math.max(tinggi[i], puncak[i] - 0.02);
-        const h = Math.max(2 * dpr, tinggi[i] * H * 0.58), x = i * lebar + x0;
-        const hue = 185 + i / (BAR - 1) * 150; /* biru kehijauan -> ungu -> merah muda */
-        const g = c.createLinearGradient(0, H, 0, H - h);
-        g.addColorStop(0, `hsla(${hue},95%,55%,.92)`); g.addColorStop(1, `hsla(${(hue + 45) % 360},100%,72%,.95)`);
-        c.fillStyle = g; c.shadowColor = `hsla(${hue},100%,60%,.9)`;
+        tinggi[i] = v > tinggi[i] ? v : tinggi[i] * 0.6 + v * 0.4; /* naik seketika, turun sangat cepat */
+        puncak[i] = Math.max(tinggi[i], puncak[i] - 0.035);
+        const h = Math.max(2 * dpr, tinggi[i] * H * 0.36), x = i * lebar + x0;
+        const hue = i / (BAR - 1) * 300; /* pelangi: merah -> kuning -> hijau -> biru -> ungu */
+        c.fillStyle = `hsl(${hue},95%,55%)`; c.shadowColor = `hsla(${hue},100%,60%,.8)`; /* warna polos per batang, tanpa gradasi */
         c.beginPath();
         if (c.roundRect) c.roundRect(x, H - h, isi, h, rad); else c.rect(x, H - h, isi, h);
         c.fill();
         c.shadowBlur = 0;
         c.fillStyle = "rgba(255,255,255,.9)";
-        c.fillRect(x, Math.max(0, H - puncak[i] * H * 0.58 - 3 * dpr), isi, 2 * dpr);
+        c.fillRect(x, Math.max(0, H - puncak[i] * H * 0.36 - 3 * dpr), isi, 1.5 * dpr);
         c.shadowBlur = 5 * dpr;
       }
     }
