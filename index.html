@@ -2028,17 +2028,110 @@ muatTitip();
   const idLagu = nama => (SONGS.find(x => x[0].test(nama)) || [])[1] || null;
   const pemutar = new Audio(); /* satu pemutar untuk semua lagu */
   let laguAktif = null;
-  pemutar.addEventListener("ended", () => { laguAktif = null; });
-  function henti() { pemutar.pause(); laguAktif = null; }
+  pemutar.addEventListener("ended", () => { laguAktif = null; spek.stop(); });
+  pemutar.addEventListener("pause", () => spek.stop());
+  pemutar.addEventListener("error", () => { if (pemutar.getAttribute("src")) { laguAktif = null; spek.stop(); } });
+  function henti() { pemutar.pause(); laguAktif = null; spek.stop(); }
   function lagu(berkas) {
     const sama = laguAktif === berkas;
     henti();
     if (sama) return;
     laguAktif = berkas;
+    spek.pasang();
     pemutar.src = berkas;
     const p = pemutar.play();
-    if (p && p.catch) p.catch(e => { if (e.name !== "AbortError" && laguAktif === berkas) laguAktif = null; });
+    if (p && p.then) p.then(() => { if (laguAktif === berkas) spek.mulai(berkas); });
+    if (p && p.catch) p.catch(e => { if (e.name !== "AbortError" && laguAktif === berkas) { laguAktif = null; spek.stop(); } });
   }
+
+  /* ===== SPEKTRUM di bingkai nama kartu yang lagunya sedang berjalan ===== */
+  const spek = (() => {
+    const cv = document.createElement("canvas");
+    cv.className = "spekcv"; cv.setAttribute("aria-hidden", "true");
+    const st = document.createElement("style");
+    st.textContent = ".spekon{position:relative}.spekcv{position:absolute;left:-4px;top:-3px;width:calc(100% + 8px);height:calc(100% + 6px);pointer-events:none;z-index:3;border-radius:inherit}";
+    document.head.appendChild(st);
+    const BAR = 30, tinggi = new Float32Array(BAR), puncak = new Float32Array(BAR);
+    let actx = null, an = null, data = null, raf = 0, berkasAktif = null, el = null, nolFrame = 0, t0 = 0;
+    /* analisis suara hanya dipasang bila halaman dibuka lewat http/https (satu asal dengan lagu);
+       selain itu (atau bila gagal) spektrum tetap tampil sebagai animasi irama */
+    function pasang() {
+      if (an !== null) { if (actx && actx.state !== "running") actx.resume(); return; }
+      an = false;
+      try {
+        if (!/^https?:$/.test(location.protocol)) return;
+        const AC2 = window.AudioContext || window.webkitAudioContext; if (!AC2) return;
+        actx = new AC2();
+        const src = actx.createMediaElementSource(pemutar);
+        const a = actx.createAnalyser(); a.fftSize = 256; a.smoothingTimeConstant = 0.7;
+        src.connect(a); a.connect(actx.destination);
+        an = a; data = new Uint8Array(a.frequencyBinCount);
+        if (actx.state !== "running") actx.resume();
+      } catch (e) { an = false; }
+    }
+    function cari() {
+      const baris = daftar.querySelectorAll(".row .who");
+      for (const w of baris) if (idLagu(w.textContent) === berkasAktif) return w;
+      return null;
+    }
+    function nilai(i, t) {
+      if (an && nolFrame < 180) {
+        const idx = Math.min(data.length - 1, Math.round(Math.pow(90, i / (BAR - 1))));
+        const v = data[idx] / 255;
+        return Math.min(1, Math.pow(v, 1.25) * (1 + i / BAR * 0.7));
+      }
+      const x = Math.sin(t * 3.1 + i * 0.7) + Math.sin(t * 5.3 + i * 1.9) * 0.6 + Math.sin(t * 1.7 - i * 0.35) * 0.8;
+      return Math.max(0.08, Math.min(1, 0.45 + x * 0.22 - i / BAR * 0.12));
+    }
+    function gambar(ts) {
+      raf = requestAnimationFrame(gambar);
+      if (!el || !el.isConnected) {
+        el = cari();
+        if (!el) { cv.remove(); return; }
+      }
+      if (cv.parentNode !== el) { el.classList.add("spekon"); el.appendChild(cv); }
+      const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      const t = (ts - t0) / 1000;
+      if (an) {
+        an.getByteFrequencyData(data);
+        let jml = 0; for (let i = 0; i < 40; i++) jml += data[i];
+        nolFrame = jml < 3 ? nolFrame + 1 : 0;
+      }
+      const c = cv.getContext("2d");
+      c.clearRect(0, 0, W, H);
+      const lebar = W / BAR, isi = lebar * 0.68, x0 = (lebar - isi) / 2, rad = Math.min(isi / 2, 3 * dpr);
+      c.shadowBlur = 5 * dpr;
+      for (let i = 0; i < BAR; i++) {
+        const v = nilai(i, t);
+        tinggi[i] = Math.max(v, tinggi[i] * 0.86);
+        puncak[i] = Math.max(tinggi[i], puncak[i] - 0.012);
+        const h = Math.max(2 * dpr, tinggi[i] * H * 0.92), x = i * lebar + x0;
+        const hue = 185 + i / (BAR - 1) * 150; /* biru kehijauan -> ungu -> merah muda */
+        const g = c.createLinearGradient(0, H, 0, H - h);
+        g.addColorStop(0, `hsla(${hue},95%,55%,.92)`); g.addColorStop(1, `hsla(${(hue + 45) % 360},100%,72%,.95)`);
+        c.fillStyle = g; c.shadowColor = `hsla(${hue},100%,60%,.9)`;
+        c.beginPath();
+        if (c.roundRect) c.roundRect(x, H - h, isi, h, rad); else c.rect(x, H - h, isi, h);
+        c.fill();
+        c.shadowBlur = 0;
+        c.fillStyle = "rgba(255,255,255,.9)";
+        c.fillRect(x, Math.max(0, H - puncak[i] * H * 0.92 - 3 * dpr), isi, 2 * dpr);
+        c.shadowBlur = 5 * dpr;
+      }
+    }
+    function mulai(b) {
+      berkasAktif = b; el = null; nolFrame = 0; t0 = performance.now(); tinggi.fill(0); puncak.fill(0);
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(gambar);
+    }
+    function stop() {
+      cancelAnimationFrame(raf); raf = 0; berkasAktif = null;
+      const p = cv.parentNode; cv.remove(); if (p) p.classList.remove("spekon"); el = null;
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && actx && actx.state !== "running" && laguAktif) actx.resume(); });
+    return { pasang, mulai, stop };
+  })();
 
   /* ===== tombol MODE SUARA (kanan, sejajar tombol KAS) ===== */
   (() => {
