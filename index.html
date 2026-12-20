@@ -4,131 +4,117 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Menu Utama — Lingkungan Sidomulyo Gaprang</title>
-<meta name="description" content="Menu utama: Arisan Qurban, Infaq Musholla &amp; Kas Arwah, Iuran / Kas Lingkungan, dan Kas Yasinan Jl. Sidomulyo, Gaprang, Kanigoro, Blitar.">
+<meta name="description" content="Menu utama: Arisan Qurban, Iuran / Kas Lingkungan, Infaq Musholla &amp; Kas Arwah, dan Kas Yasinan Jl. Sidomulyo, Gaprang, Kanigoro, Blitar.">
 <meta name="theme-color" content="#0b1511">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Menu Utama — Lingkungan Sidomulyo Gaprang">
-<meta property="og:description" content="Arisan Qurban, Infaq Musholla &amp; Kas Arwah, Iuran / Kas Lingkungan, Kas Yasinan.">
+<meta property="og:description" content="Arisan Qurban, Iuran / Kas Lingkungan, Infaq Musholla &amp; Kas Arwah, Kas Yasinan.">
 <meta property="og:image" content="https://ayamkurin000-dot.github.io/arisan-qurban-sidomulyo-gaprang/og-image.jpg">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap">
 <style>
-/* Layout: 4 tombol besar bertumpuk memenuhi layar HP. Tiap tombol = pil biru + lingkaran logo di kiri (model 3D). */
+/* 4 tombol besar memenuhi layar HP: pil berbingkai emas + lingkaran logo di kiri. */
 :root{
-  --bg:#0b1511; --bg2:#14352399;
-  --b1:#8fb0ea; --b2:#4472c4; --b3:#2b4f8f; --garis:#000; --teks-tebal:#1b3568;
-  --pad:16px;
-  --gap:clamp(12px,2.4dvh,22px);
-  --dep:8px;
+  --bg:#0b1511;
+  --pad:16px; --gap:clamp(12px,2.4dvh,22px); --dep:8px;
   --vpad:calc(2*var(--pad) + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));
-  /* diameter lingkaran = tinggi satu baris tombol */
-  --d:min(max(84px,calc((100vh - var(--vpad) - 3*var(--gap) - var(--dep))/4)),40vw);
+  --d:min(max(84px,calc((100vh - var(--vpad) - 3*var(--gap) - var(--dep))/4)),40vw); /* diameter lingkaran = tinggi satu baris */
   --fs:20px;
-  --font:"Orbitron","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --emas:linear-gradient(180deg,#fff0a0 0%,#f0b92b 38%,#c98a0b 70%,#f3cd4f 100%);
+  --emas-gelap:#6b4300;
+  --font:"Montserrat","Arial Black","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
   --focus:#6cb0ff;
 }
-@supports (height:100dvh){
-  :root{--d:min(max(84px,calc((100dvh - var(--vpad) - 3*var(--gap) - var(--dep))/4)),40vw)}
-}
+@supports (height:100dvh){:root{--d:min(max(84px,calc((100dvh - var(--vpad) - 3*var(--gap) - var(--dep))/4)),40vw)}}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{
-  min-height:100vh;min-height:100dvh;
-  background:radial-gradient(120% 70% at 50% 0%,#17402b 0%,var(--bg) 62%) var(--bg);
-  color:#fff;font-family:var(--font);
-  -webkit-tap-highlight-color:transparent;
-}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 50% 0%,#17402b 0%,var(--bg) 62%) var(--bg);color:#fff;font-family:var(--font);-webkit-tap-highlight-color:transparent}
 .menu{
-  min-height:100vh;min-height:100dvh;
+  min-height:100vh;min-height:100dvh;margin:0 auto;max-width:560px;
   display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;gap:var(--gap);
   padding:max(var(--pad),env(safe-area-inset-top,0px)) max(var(--pad),env(safe-area-inset-right,0px))
           max(var(--pad),env(safe-area-inset-bottom,0px)) max(var(--pad),env(safe-area-inset-left,0px));
-  margin:0 auto;max-width:560px;
 }
-.tombol{
-  --depth:var(--dep);
-  position:relative;display:flex;align-items:center;width:100%;height:var(--d);
-  color:#fff;text-decoration:none;cursor:pointer;
-  transition:transform .08s ease-out;
-}
-/* badan pil */
-.tombol::before{
-  content:"";position:absolute;z-index:1;
-  left:calc(var(--d)*.32);right:0;top:50%;height:calc(var(--d)*.66);transform:translateY(-50%);
-  border:calc(var(--d)*.028) solid var(--garis);border-radius:999px;
-  background:linear-gradient(180deg,var(--b1) 0%,var(--b2) 46%,var(--b3) 100%);
-  box-shadow:inset 0 calc(var(--d)*.04) 0 rgba(255,255,255,.38),
-             inset 0 calc(var(--d)*-.05) 0 rgba(0,0,0,.28),
-             0 var(--depth) 0 var(--garis),
-             0 calc(var(--depth) + 8px) 16px rgba(0,0,0,.45);
+.tombol{--depth:var(--dep);position:relative;display:block;width:100%;height:var(--d);color:#fff;text-decoration:none;cursor:pointer;transition:transform .08s ease-out}
+/* pil */
+.pil{
+  position:absolute;z-index:1;left:calc(var(--d)*.38);right:0;top:50%;height:calc(var(--d)*.82);transform:translateY(-50%);
+  display:flex;align-items:center;overflow:hidden;
+  padding-left:calc(var(--d)*.66);padding-right:calc(var(--d)*.12);
+  border:calc(var(--d)*.035) solid transparent;border-radius:999px;
+  background:linear-gradient(180deg,var(--c1) 0%,var(--c2) 55%,var(--c3) 100%) padding-box,var(--emas) border-box;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.2),0 var(--depth) 0 var(--emas-gelap),0 calc(var(--depth) + 8px) 16px rgba(0,0,0,.45);
   transition:box-shadow .08s ease-out;
 }
-/* lingkaran logo */
-.bulat{
-  position:relative;z-index:2;flex:none;display:grid;place-items:center;
-  width:var(--d);height:var(--d);border-radius:50%;
-  border:calc(var(--d)*.028) solid var(--garis);
-  background:radial-gradient(circle at 34% 26%,var(--b1) 0%,var(--b2) 52%,var(--b3) 100%);
-  box-shadow:inset 0 calc(var(--d)*.04) 0 rgba(255,255,255,.38),
-             inset 0 calc(var(--d)*-.05) 0 rgba(0,0,0,.28),
-             0 var(--depth) 0 var(--garis),
-             0 calc(var(--depth) + 8px) 16px rgba(0,0,0,.45);
-  transition:box-shadow .08s ease-out;
-}
-.bulat img{width:86%;height:86%;object-fit:contain;display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
-/* judul di kanan logo */
-.judul{
-  position:relative;z-index:3;flex:1;min-width:0;
-  margin-left:calc(var(--d)*.06);padding-right:calc(var(--d)*.16);
-  text-align:center;font-family:var(--font);font-weight:800;font-size:var(--fs);line-height:1.16;letter-spacing:.02em;
-  -webkit-text-stroke:calc(var(--fs)*.07) var(--teks-tebal);paint-order:stroke fill;
-  text-shadow:0 1px 0 var(--teks-tebal),0 2px 0 var(--teks-tebal),0 3px 0 var(--teks-tebal),0 6px 6px rgba(0,0,0,.45);
-}
-.judul span{display:block;white-space:nowrap}
-/* warna tiap tombol (hanya ubah 4 variabel ini) */
-.warna-hijau {--b1:#86dca0;--b2:#2e9e57;--b3:#1b6b3a;--teks-tebal:#0f4226}
-.warna-biru  {--b1:#8fb0ea;--b2:#4472c4;--b3:#2b4f8f;--teks-tebal:#1b3568}
-.warna-oranye{--b1:#ffc27d;--b2:#f08a24;--b3:#b85d0e;--teks-tebal:#6b3507}
-.warna-ungu  {--b1:#c9a6ef;--b2:#8a55c9;--b3:#5c3490;--teks-tebal:#3a1f60}
+.pil::after{content:"";position:absolute;z-index:0;left:3%;right:3%;top:5%;height:42%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.03));pointer-events:none}
+/* lingkaran logo: gambar lencana utuh (ring emas + pita sudah di dalam gambar) */
+.bulat{position:absolute;z-index:2;left:0;top:0;width:var(--d);height:var(--d)}
+.foto{display:block;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 var(--depth) 0 rgba(70,40,0,.9)) drop-shadow(0 calc(var(--depth) + 6px) 9px rgba(0,0,0,.5));transition:filter .08s ease-out}
+/* judul */
+.judul{position:relative;z-index:1;flex:1;min-width:0;text-align:center;font:900 var(--fs)/1.12 var(--font);letter-spacing:.01em}
+.judul span{display:block;white-space:nowrap;-webkit-text-stroke:calc(var(--fs)*.2) var(--s);paint-order:stroke fill;text-shadow:0 2px 0 var(--s),0 3px 0 var(--s),0 6px 5px rgba(0,0,0,.4)}
+.judul .p{color:#fff;--s:#13235a}
+.judul .k{color:#ffd51a;--s:#4a2f00}
+/* hiasan siluet di kanan */
+.deko{position:absolute;z-index:0;right:calc(var(--d)*.05);bottom:11%;height:60%;width:auto;color:var(--deko);fill:currentColor;pointer-events:none}
+/* warna tiap tombol */
+.warna-hijau {--c1:#44c84f;--c2:#1f9a2e;--c3:#127420;--deko:rgba(0,70,10,.5)}
+.warna-oranye{--c1:#ffae45;--c2:#f27c12;--c3:#d25a06;--deko:#1d7a2c}
+.warna-biru  {--c1:#46a2ff;--c2:#1f6fe0;--c3:#1250b0;--deko:rgba(8,35,125,.5)}
+.warna-ungu  {--c1:#b955ec;--c2:#8a2bc4;--c3:#621896;--deko:rgba(255,236,214,.85)}
 .tombol:active{transform:translateY(calc(var(--dep) - 2px));--depth:2px}
 .tombol:focus-visible{outline:3px solid var(--focus);outline-offset:6px;border-radius:999px}
-/* pemberitahuan "segera hadir" */
-.info{
-  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);
-  padding:12px 20px;border-radius:999px;background:#fff;color:#10241a;border:3px solid #000;
-  font:700 13px/1.2 var(--font);box-shadow:0 4px 0 #000;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:10;white-space:nowrap
-}
+.info{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);padding:12px 20px;border-radius:999px;background:#fff;color:#10241a;border:3px solid #000;font:800 13px/1.2 var(--font);box-shadow:0 4px 0 #000;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:10;white-space:nowrap}
 .info.tampil{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){.tombol,.tombol::before,.bulat,.info{transition:none}}
+@media (prefers-reduced-motion:reduce){.tombol,.pil,.foto,.info{transition:none}}
 </style>
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="s-masjid"><path d="M34 70V44a26 26 0 0 1 52 0V70Z"/><rect x="58.5" y="8" width="3" height="10"/><path d="M8 70V30l6-14 6 14V70Z"/><path d="M100 70V30l6-14 6 14V70Z"/><path d="M20 70V58a7 7 0 0 1 14 0V70Z"/><path d="M86 70V58a7 7 0 0 1 14 0V70Z"/></g>
+  <g id="s-tunas"><path d="M50 44C28 46 14 32 16 14C38 14 52 26 50 44Z"/><path d="M50 34C64 34 82 26 86 8C68 6 50 18 50 34Z"/><path d="M4 78C30 56 70 56 96 78Z"/><rect x="48.5" y="40" width="3" height="30"/></g>
+  <g id="s-buku"><path d="M6 14C28 6 46 10 55 20V64C46 54 28 52 6 60Z"/><path d="M104 14C82 6 64 10 55 20V64C64 54 82 52 104 60Z"/></g>
+</defs></svg>
 
 <nav class="menu" aria-label="Menu utama">
 
   <!-- 1. Arisan Qurban -->
   <a class="tombol warna-hijau" href="arisan.html">
-    <span class="bulat"><img src="img/logo-arisan.webp" alt="" width="180" height="175"></span>
-    <span class="judul"><span>ARISAN</span><span>QURBAN</span></span>
+    <span class="bulat"><img class="foto" src="img/logo-arisan.webp" alt="" width="420" height="420"></span>
+    <span class="pil">
+      <span class="judul"><span class="p">ARISAN</span><span class="k">QURBAN</span></span>
+      <svg class="deko" viewBox="0 0 120 70" aria-hidden="true"><use href="#s-masjid"/></svg>
+    </span>
   </a>
 
-  <!-- 2. Iuran / Kas Lingkungan -->
+  <!-- 2. Iuran / Kas Lingkungan. Belum ada halaman: ganti href="#" dengan nama file, hapus data-segera -->
   <a class="tombol warna-oranye" href="#" data-segera>
-    <span class="bulat"></span>
-    <span class="judul"><span>IURAN /</span><span>KAS</span><span>LINGKUNGAN</span></span>
+    <span class="bulat"><img class="foto" src="img/logo-lingkungan.webp" alt="" width="420" height="420"></span>
+    <span class="pil">
+      <span class="judul"><span class="p">IURAN /</span><span class="p">KAS</span><span class="k">LINGKUNGAN</span></span>
+      <svg class="deko" viewBox="0 0 100 80" aria-hidden="true"><use href="#s-tunas"/></svg>
+    </span>
   </a>
 
-  <!-- 3. Infaq Musholla & Kas Arwah. Belum ada halaman: ganti href="#" dengan nama file, hapus data-segera. Logo: isi dalam .bulat -->
+  <!-- 3. Infaq Musholla & Kas Arwah -->
   <a class="tombol warna-biru" href="#" data-segera>
-    <span class="bulat"></span>
-    <span class="judul"><span>INFAQ</span><span>MUSHOLLA</span><span>&amp; KAS ARWAH</span></span>
+    <span class="bulat"><img class="foto" src="img/logo-musholla.webp" alt="" width="420" height="420"></span>
+    <span class="pil">
+      <span class="judul"><span class="p">INFAQ</span><span class="p">MUSHOLLA</span><span class="k">&amp; KAS ARWAH</span></span>
+      <svg class="deko" viewBox="0 0 120 70" aria-hidden="true"><use href="#s-masjid"/></svg>
+    </span>
   </a>
 
   <!-- 4. Kas Yasinan -->
   <a class="tombol warna-ungu" href="#" data-segera>
-    <span class="bulat"></span>
-    <span class="judul"><span>KAS</span><span>YASINAN</span></span>
+    <span class="bulat"><img class="foto" src="img/logo-yasinan.webp" alt="" width="420" height="420"></span>
+    <span class="pil">
+      <span class="judul"><span class="p">KAS</span><span class="k">YASINAN</span></span>
+      <svg class="deko" viewBox="0 0 110 70" aria-hidden="true"><use href="#s-buku"/></svg>
+    </span>
   </a>
 
 </nav>
@@ -137,15 +123,14 @@ body{
 
 <script>
 (function(){
-  var root=document.documentElement, judul=[].slice.call(document.querySelectorAll('.judul'));
+  var root=document.documentElement, judul=[].slice.call(document.querySelectorAll('.judul')), bulat=document.querySelector('.bulat');
   // Ukuran huruf disamakan di semua tombol: turunkan sampai semua baris muat di dalam pil (lebar dan tinggi).
-  var bulat=document.querySelector('.bulat');
   function keluar(j){
-    var lebar=[].some.call(j.children,function(s){return s.scrollWidth>s.clientWidth+.5});
-    return lebar || j.offsetHeight>bulat.offsetHeight*.54;
+    var lebar=[].some.call(j.children,function(s){return s.scrollWidth>s.clientWidth*.96});
+    return lebar || j.offsetHeight>bulat.offsetHeight*.6;
   }
   function pas(){
-    var fs=26; root.style.setProperty('--fs',fs+'px');
+    var fs=30; root.style.setProperty('--fs',fs+'px');
     while(fs>8 && judul.some(keluar)){ fs-=.5; root.style.setProperty('--fs',fs+'px'); }
   }
   pas();
