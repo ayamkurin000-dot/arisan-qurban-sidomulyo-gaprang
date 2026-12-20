@@ -80,12 +80,17 @@ body{
 /* judul di kanan logo */
 .judul{
   position:relative;z-index:3;flex:1;min-width:0;
-  margin-left:calc(var(--d)*.06);padding-right:calc(var(--d)*.2);
-  text-align:center;font-family:var(--font);font-weight:800;font-size:var(--fs);line-height:1.22;letter-spacing:.03em;
+  margin-left:calc(var(--d)*.06);padding-right:calc(var(--d)*.16);
+  text-align:center;font-family:var(--font);font-weight:800;font-size:var(--fs);line-height:1.16;letter-spacing:.02em;
   -webkit-text-stroke:calc(var(--fs)*.07) var(--teks-tebal);paint-order:stroke fill;
   text-shadow:0 1px 0 var(--teks-tebal),0 2px 0 var(--teks-tebal),0 3px 0 var(--teks-tebal),0 6px 6px rgba(0,0,0,.45);
 }
 .judul span{display:block;white-space:nowrap}
+/* warna tiap tombol (hanya ubah 4 variabel ini) */
+.warna-hijau {--b1:#86dca0;--b2:#2e9e57;--b3:#1b6b3a;--teks-tebal:#0f4226}
+.warna-biru  {--b1:#8fb0ea;--b2:#4472c4;--b3:#2b4f8f;--teks-tebal:#1b3568}
+.warna-oranye{--b1:#ffc27d;--b2:#f08a24;--b3:#b85d0e;--teks-tebal:#6b3507}
+.warna-ungu  {--b1:#c9a6ef;--b2:#8a55c9;--b3:#5c3490;--teks-tebal:#3a1f60}
 .tombol:active{transform:translateY(calc(var(--dep) - 2px));--depth:2px}
 .tombol:focus-visible{outline:3px solid var(--focus);outline-offset:6px;border-radius:999px}
 /* pemberitahuan "segera hadir" */
@@ -103,25 +108,25 @@ body{
 <nav class="menu" aria-label="Menu utama">
 
   <!-- 1. Arisan Qurban -->
-  <a class="tombol" href="arisan.html">
+  <a class="tombol warna-hijau" href="arisan.html">
     <span class="bulat"><img src="img/logo-arisan.webp" alt="" width="180" height="175"></span>
     <span class="judul"><span>ARISAN</span><span>QURBAN</span></span>
   </a>
 
-  <!-- 2. Infaq Musholla & Kas Arwah. Belum ada halaman: ganti href="#" dengan nama file, hapus data-segera. Logo: isi dalam .bulat -->
-  <a class="tombol" href="#" data-segera>
+  <!-- 2. Iuran / Kas Lingkungan -->
+  <a class="tombol warna-oranye" href="#" data-segera>
     <span class="bulat"></span>
-    <span class="judul"><span>INFAQ MUSHOLLA</span><span>&amp; KAS ARWAH</span></span>
+    <span class="judul"><span>IURAN /</span><span>KAS</span><span>LINGKUNGAN</span></span>
   </a>
 
-  <!-- 3. Iuran / Kas Lingkungan -->
-  <a class="tombol" href="#" data-segera>
+  <!-- 3. Infaq Musholla & Kas Arwah. Belum ada halaman: ganti href="#" dengan nama file, hapus data-segera. Logo: isi dalam .bulat -->
+  <a class="tombol warna-biru" href="#" data-segera>
     <span class="bulat"></span>
-    <span class="judul"><span>IURAN /</span><span>KAS LINGKUNGAN</span></span>
+    <span class="judul"><span>INFAQ</span><span>MUSHOLLA</span><span>&amp; KAS ARWAH</span></span>
   </a>
 
   <!-- 4. Kas Yasinan -->
-  <a class="tombol" href="#" data-segera>
+  <a class="tombol warna-ungu" href="#" data-segera>
     <span class="bulat"></span>
     <span class="judul"><span>KAS</span><span>YASINAN</span></span>
   </a>
@@ -133,12 +138,15 @@ body{
 <script>
 (function(){
   var root=document.documentElement, judul=[].slice.call(document.querySelectorAll('.judul'));
-  // Ukuran huruf disamakan di semua tombol: turunkan sampai judul terpanjang muat.
+  // Ukuran huruf disamakan di semua tombol: turunkan sampai semua baris muat di dalam pil (lebar dan tinggi).
+  var bulat=document.querySelector('.bulat');
+  function keluar(j){
+    var lebar=[].some.call(j.children,function(s){return s.scrollWidth>s.clientWidth+.5});
+    return lebar || j.offsetHeight>bulat.offsetHeight*.54;
+  }
   function pas(){
     var fs=26; root.style.setProperty('--fs',fs+'px');
-    while(fs>9 && judul.some(function(j){return [].some.call(j.children,function(s){return s.scrollWidth>j.clientWidth+.5})})){
-      fs-=.5; root.style.setProperty('--fs',fs+'px');
-    }
+    while(fs>8 && judul.some(keluar)){ fs-=.5; root.style.setProperty('--fs',fs+'px'); }
   }
   pas();
   window.addEventListener('resize',pas); window.addEventListener('orientationchange',pas);
