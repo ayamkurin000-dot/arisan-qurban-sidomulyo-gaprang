@@ -32,6 +32,7 @@
 html,body{margin:0}
 body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 50% 0%,#17402b 0%,var(--bg) 62%) var(--bg);color:#fff;font-family:var(--font);-webkit-tap-highlight-color:transparent}
 .menu{
+  position:relative;z-index:1; /* di atas kanvas ular yang lewat 'di bawah' tombol */
   min-height:100vh;min-height:100dvh;margin:0 auto;max-width:560px;
   display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;gap:var(--gap);
   padding:max(var(--pad),env(safe-area-inset-top,0px)) max(var(--pad),env(safe-area-inset-right,0px))
@@ -145,5 +146,6 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 5
   });
 })();
 </script>
+<script src="ular-listrik.js" defer></script>
 </body>
 </html>
