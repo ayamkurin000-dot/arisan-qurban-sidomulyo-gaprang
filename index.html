@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://ayamkurin000-dot.github.io/arisan-qurban-sidomulyo-gaprang/og-image.jpg">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@800&display=swap">
 <style>
 /* 4 tombol besar memenuhi layar HP: pil berbingkai emas + lingkaran logo di kiri. */
 :root{
@@ -23,7 +23,8 @@
   --fs:20px;
   --emas:linear-gradient(180deg,#fff0a0 0%,#f0b92b 38%,#c98a0b 70%,#f3cd4f 100%);
   --emas-gelap:#6b4300;
-  --font:"Montserrat","Arial Black","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --font:"Montserrat","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --font-judul:"Anton","Oswald","Bebas Neue",Impact,"Haettenschweiler","Arial Narrow Bold","Arial Narrow",sans-serif; /* huruf tebal sempit: teks bisa besar */
   --focus:#6cb0ff;
 }
 @supports (height:100dvh){:root{--d:min(max(84px,calc((100dvh - var(--vpad) - 3*var(--gap) - var(--dep))/4)),36vw)}}
@@ -41,7 +42,7 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 5
 .pil{
   position:absolute;z-index:1;left:calc(var(--d)*.38);right:0;top:50%;height:calc(var(--d)*.82);transform:translateY(-50%);
   display:flex;align-items:center;overflow:hidden;
-  padding-left:calc(var(--d)*.64);padding-right:calc(var(--d)*.04);
+  padding-left:calc(var(--d)*.64);padding-right:calc(var(--d)*.1);
   border:calc(var(--d)*.035) solid transparent;border-radius:999px;
   background:linear-gradient(180deg,var(--c1) 0%,var(--c2) 55%,var(--c3) 100%) padding-box,var(--emas) border-box;
   box-shadow:inset 0 0 0 2px rgba(0,0,0,.2),0 var(--depth) 0 var(--emas-gelap),0 calc(var(--depth) + 8px) 16px rgba(0,0,0,.45);
@@ -53,8 +54,8 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 5
 .foto{display:block;width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 var(--depth) 0 rgba(70,40,0,.9)) drop-shadow(0 calc(var(--depth) + 6px) 9px rgba(0,0,0,.5));transition:filter .08s ease-out}
 /* judul */
-.judul{position:relative;z-index:1;flex:1;min-width:0;text-align:center;font:900 var(--fs)/1.12 var(--font);letter-spacing:0}
-.judul span{display:block;color:#fff;white-space:nowrap;-webkit-text-stroke:calc(var(--fs)*.2) var(--s);paint-order:stroke fill;text-shadow:0 2px 0 var(--s),0 3px 0 var(--s),0 6px 5px rgba(0,0,0,.4)}
+.judul{position:relative;z-index:1;flex:1;min-width:0;text-align:center;font:400 var(--fs)/1.04 var(--font-judul);letter-spacing:.02em}
+.judul span{display:block;color:#fff;white-space:nowrap;-webkit-text-stroke:calc(var(--fs)*.15) var(--s);paint-order:stroke fill;text-shadow:0 2px 0 var(--s),0 3px 0 var(--s),0 6px 5px rgba(0,0,0,.4)}
 /* warna tiap tombol */
 .warna-hijau {--c1:#44c84f;--c2:#1f9a2e;--c3:#127420;--s:#0f4226}
 .warna-oranye{--c1:#ffae45;--c2:#f27c12;--c3:#d25a06;--s:#6b3507}
@@ -113,11 +114,11 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 5
   // Ukuran huruf dicari per tombol: judul pendek bisa besar, judul panjang mengecil sampai muat di dalam pil.
   function keluar(j){
     var lebar=[].some.call(j.children,function(s){return s.scrollWidth>s.clientWidth*.97});
-    return lebar || j.offsetHeight>bulat.offsetHeight*.6;
+    return lebar || j.offsetHeight>bulat.offsetHeight*.66;
   }
   function pas(){
     judul.forEach(function(j){
-      var fs=46; j.style.setProperty('--fs',fs+'px');
+      var fs=64; j.style.setProperty('--fs',fs+'px');
       while(fs>8 && keluar(j)){ fs-=.5; j.style.setProperty('--fs',fs+'px'); }
     });
   }
