@@ -19,14 +19,14 @@
   --bg:#0b1511;
   --pad:16px; --gap:clamp(12px,2.4dvh,22px); --dep:8px;
   --vpad:calc(2*var(--pad) + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));
-  --d:min(max(84px,calc((100vh - var(--vpad) - 3*var(--gap) - var(--dep))/4)),38vw); /* diameter lingkaran = tinggi satu baris */
+  --d:min(max(84px,calc((100vh - var(--vpad) - 3*var(--gap) - var(--dep))/4)),36vw); /* diameter lingkaran = tinggi satu baris */
   --fs:20px;
   --emas:linear-gradient(180deg,#fff0a0 0%,#f0b92b 38%,#c98a0b 70%,#f3cd4f 100%);
   --emas-gelap:#6b4300;
   --font:"Montserrat","Arial Black","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
   --focus:#6cb0ff;
 }
-@supports (height:100dvh){:root{--d:min(max(84px,calc((100dvh - var(--vpad) - 3*var(--gap) - var(--dep))/4)),38vw)}}
+@supports (height:100dvh){:root{--d:min(max(84px,calc((100dvh - var(--vpad) - 3*var(--gap) - var(--dep))/4)),36vw)}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 50% 0%,#17402b 0%,var(--bg) 62%) var(--bg);color:#fff;font-family:var(--font);-webkit-tap-highlight-color:transparent}
@@ -53,7 +53,7 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 5
 .foto{display:block;width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 var(--depth) 0 rgba(70,40,0,.9)) drop-shadow(0 calc(var(--depth) + 6px) 9px rgba(0,0,0,.5));transition:filter .08s ease-out}
 /* judul */
-.judul{position:relative;z-index:1;flex:1;min-width:0;text-align:center;font:900 var(--fs)/1.12 var(--font);letter-spacing:.01em}
+.judul{position:relative;z-index:1;flex:1;min-width:0;text-align:center;font:900 var(--fs)/1.12 var(--font);letter-spacing:0}
 .judul span{display:block;color:#fff;white-space:nowrap;-webkit-text-stroke:calc(var(--fs)*.2) var(--s);paint-order:stroke fill;text-shadow:0 2px 0 var(--s),0 3px 0 var(--s),0 6px 5px rgba(0,0,0,.4)}
 /* warna tiap tombol */
 .warna-hijau {--c1:#44c84f;--c2:#1f9a2e;--c3:#127420;--s:#0f4226}
@@ -83,7 +83,7 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 5
   <a class="tombol warna-oranye" href="#" data-segera>
     <span class="bulat"><img class="foto" src="img/logo-lingkungan.webp" alt="" width="420" height="420"></span>
     <span class="pil">
-      <span class="judul"><span>IURAN /</span><span>KAS</span><span>LINGKUNGAN</span></span>
+      <span class="judul"><span>IURAN / KAS</span><span>LINGKUNGAN</span></span>
     </span>
   </a>
 
@@ -110,14 +110,16 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 5
 <script>
 (function(){
   var root=document.documentElement, judul=[].slice.call(document.querySelectorAll('.judul')), bulat=document.querySelector('.bulat');
-  // Ukuran huruf disamakan di semua tombol: turunkan sampai semua baris muat di dalam pil (lebar dan tinggi).
+  // Ukuran huruf dicari per tombol: judul pendek bisa besar, judul panjang mengecil sampai muat di dalam pil.
   function keluar(j){
     var lebar=[].some.call(j.children,function(s){return s.scrollWidth>s.clientWidth*.97});
     return lebar || j.offsetHeight>bulat.offsetHeight*.6;
   }
   function pas(){
-    var fs=30; root.style.setProperty('--fs',fs+'px');
-    while(fs>8 && judul.some(keluar)){ fs-=.5; root.style.setProperty('--fs',fs+'px'); }
+    judul.forEach(function(j){
+      var fs=46; j.style.setProperty('--fs',fs+'px');
+      while(fs>8 && keluar(j)){ fs-=.5; j.style.setProperty('--fs',fs+'px'); }
+    });
   }
   pas();
   window.addEventListener('resize',pas); window.addEventListener('orientationchange',pas);
