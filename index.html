@@ -63,6 +63,10 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 5
 .warna-ungu  {--c1:#b955ec;--c2:#8a2bc4;--c3:#621896;--s:#3a1f60}
 .tombol:active{transform:translateY(calc(var(--dep) - 2px));--depth:2px}
 .tombol:focus-visible{outline:3px solid var(--focus);outline-offset:6px;border-radius:999px}
+/* baris berisi dua tombol logo saja (tanpa teks), berdampingan 1 baris */
+.baris{display:flex;justify-content:center;align-items:center;gap:clamp(12px,5vw,32px);width:100%}
+.logo-btn{width:var(--d);max-width:calc(50% - clamp(6px,2.5vw,16px));height:auto;aspect-ratio:1}
+.logo-btn .foto{height:auto}
 .info{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);padding:12px 20px;border-radius:999px;background:#fff;color:#10241a;border:3px solid #000;font:800 13px/1.2 var(--font);box-shadow:0 4px 0 #000;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:10;white-space:nowrap}
 .info.tampil{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.tombol,.pil,.foto,.info{transition:none}}
@@ -88,21 +92,25 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 5
     </span>
   </a>
 
-  <!-- 3. Infaq Musholla & Kas Arwah -->
-  <a class="tombol warna-biru" href="#" data-segera>
-    <span class="bulat"><img class="foto" src="img/logo-musholla.webp" alt="" width="420" height="420"></span>
-    <span class="pil">
-      <span class="judul"><span>INFAQ</span><span>MUSHOLLA &amp;</span><span>KAS ARWAH</span></span>
-    </span>
-  </a>
+  <!-- 3. Baris: Musholla & Kas Arwah | Kas Yasinan (logo saja). Belum ada halaman: ganti href="#" dengan nama file, hapus data-segera -->
+  <div class="baris">
+    <a class="tombol logo-btn" href="#" data-segera aria-label="Musholla &amp; Kas Arwah">
+      <img class="foto" src="img/logo-musholla.webp" alt="" width="420" height="420">
+    </a>
+    <a class="tombol logo-btn" href="#" data-segera aria-label="Kas Yasinan">
+      <img class="foto" src="img/logo-yasinan.webp" alt="" width="420" height="420">
+    </a>
+  </div>
 
-  <!-- 4. Kas Yasinan -->
-  <a class="tombol warna-ungu" href="#" data-segera>
-    <span class="bulat"><img class="foto" src="img/logo-yasinan.webp" alt="" width="420" height="420"></span>
-    <span class="pil">
-      <span class="judul"><span>KAS</span><span>YASINAN</span></span>
-    </span>
-  </a>
+  <!-- 4. Baris: Daftar Ta'jil Tadarus | Daftar Imam Tarawih (logo saja). Rencana halaman: tajil.html dan imam.html -->
+  <div class="baris">
+    <a class="tombol logo-btn" href="#" data-segera aria-label="Daftar Ta'jil Tadarus">
+      <img class="foto" src="img/logo-tajil.webp" alt="" width="420" height="420">
+    </a>
+    <a class="tombol logo-btn" href="#" data-segera aria-label="Daftar Imam Tarawih">
+      <img class="foto" src="img/logo-imam.webp" alt="" width="420" height="420">
+    </a>
+  </div>
 
 </nav>
 

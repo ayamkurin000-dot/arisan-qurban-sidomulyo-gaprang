@@ -4,7 +4,7 @@ Arisan Qurban Linkungan Jl. Sidomulyo Gaprang Kanigoro Blitar 66171
 ## Struktur
 - `index.html` : menu utama (4 tombol)
 - `arisan.html` : aplikasi Arisan Qurban (sebelumnya `index.html`)
-- `img/` : logo untuk lingkaran tombol menu
+- `img/` : logo untuk tombol menu (Arisan, Iuran, Musholla & Kas Arwah, Kas Yasinan, Ta'jil Tadarus, Imam Tarawih)
 
 Menambah tujuan baru: di `index.html`, ganti `href="#"` pada tombolnya dengan nama file halaman, hapus atribut `data-segera`, lalu taruh logo di dalam `<span class="bulat">` seperti tombol Arisan Qurban.
 
