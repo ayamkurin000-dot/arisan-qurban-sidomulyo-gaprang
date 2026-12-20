@@ -111,6 +111,7 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 5
 <script>
 (function(){
   var root=document.documentElement, judul=[].slice.call(document.querySelectorAll('.judul')), bulat=document.querySelector('.bulat');
+  var SKALA=.5; // ubah angka ini untuk mengatur ukuran teks (1 = ukuran penuh)
   // Ukuran huruf dicari per tombol: judul pendek bisa besar, judul panjang mengecil sampai muat di dalam pil.
   function keluar(j){
     var lebar=[].some.call(j.children,function(s){return s.offsetWidth>j.clientWidth*.97});
@@ -120,6 +121,7 @@ body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 5
     judul.forEach(function(j){
       var fs=64; j.style.setProperty('--fs',fs+'px');
       while(fs>8 && keluar(j)){ fs-=.5; j.style.setProperty('--fs',fs+'px'); }
+      fs*=SKALA; j.style.setProperty('--fs',fs+'px'); // teks judul = 50% dari ukuran maksimal yang muat
     });
   }
   pas();
