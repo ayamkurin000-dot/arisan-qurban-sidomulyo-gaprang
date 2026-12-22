@@ -93,3 +93,10 @@ const atas=document.createElement('div');atas.className='atas';t.before(atas);at
 const c=document.createElement('style');c.textContent=`main{overflow:visible!important}
 .atas{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:10px;padding:8px 0 11px;background:#081030;box-shadow:0 8px 12px #040713cc,0 -20px 0 #081030}
 .atas h1{flex:1;margin:0!important;font-size:19px!important;text-align:center}`;document.head.append(c)})();
+
+// nama musholla besar, alamat kecil di baris bawahnya
+(()=>{const p=document.querySelector('header p');if(!p)return;
+const teks=p.textContent,i=teks.indexOf(', ');if(i<0)return;
+const nama=document.createElement('div');nama.className='musholla';nama.textContent=teks.slice(0,i);p.before(nama);p.textContent=teks.slice(i+2);
+const c=document.createElement('style');c.textContent=`.atas h1{font-size:21px!important}
+.musholla{font:400 17px/1.3 Anton,Impact,sans-serif;color:#fff0a0;margin:8px 0 2px;text-align:center}`;document.head.append(c)})();
