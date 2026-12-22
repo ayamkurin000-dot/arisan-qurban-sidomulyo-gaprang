@@ -101,3 +101,8 @@ if(!diam)requestAnimationFrame(jalan);
 (()=>{const c=document.createElement('style'),M='body main article.regu.mati';c.textContent=`${M}{background:linear-gradient(180deg,#969390 0%,#aca8a5 35%,#c1bdba 100%)!important;border:5px solid #e9dcc0!important;color:#2b2820!important;box-shadow:0 0 0 1.5px #87806f,inset 0 0 0 1px #87806f,inset 0 3px 5px #0004,0 5px 0 1.5px #87806f,0 10px 14px #0008!important}
 ${M} .nama{background:#ffffff59!important;border-color:#e9dcc0!important;color:#2b2820!important}
 ${M} .waktu,${M} .bulan b{color:#2b2820!important;text-shadow:0 1px 0 #fff8}`;document.head.append(c)})();
+
+// kartu aktif: bentuk sama dengan yang tidak aktif, warna hijau cerah
+(()=>{const c=document.createElement('style'),A='body main article.regu:not(.mati)';c.textContent=`${A}{background:linear-gradient(180deg,#22b83a 0%,#3fd955 35%,#72f57f 100%)!important;border:5px solid #c9ffc4!important;color:#06300f!important;box-shadow:0 0 0 1.5px #12752a,inset 0 0 0 1px #12752a,inset 0 3px 5px #0004,0 5px 0 1.5px #12752a,0 10px 14px #0008,0 0 18px #4dff6a88!important}
+${A} .nama{background:#ffffff73!important;border-color:#c9ffc4!important;color:#06300f!important}
+${A} .waktu,${A} .bulan b{color:#06300f!important;text-shadow:0 1px 0 #fff8}`;document.head.append(c)})();
