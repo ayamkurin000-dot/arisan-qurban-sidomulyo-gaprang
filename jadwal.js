@@ -26,7 +26,10 @@ function tgl(v){
 }
 const hari=d=>d?`${HARI[d.getDay()]} malam ${HARI[(d.getDay()+1)%7]}`:'';
 const pendek=d=>d?d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'';
-const malamIni=d=>d&&d.toDateString()===new Date().toDateString();
+// pergantian hari jadwal pukul 22.00 (waktu HP)
+const acuan=()=>{const d=new Date(Date.now()+2*36e5);d.setHours(0,0,0,0);return d};
+const malamIni=d=>d&&d.toDateString()===acuan().toDateString();
+const sapa=()=>{const j=new Date().getHours();return j>=22||j<4?'Besuk Malam':j<17?'Nanti Malam':'Malam ini'};
 try{
   const imam=await ambil('ImamTarawih',['tahun','malam','tanggal','imam']);
   const data=jenis==='imam'?imam:await ambil('TajilTadarus',['tahun','malam','nama_1']);
@@ -46,7 +49,7 @@ try{
   function tampil(){
     const th=+pilih.value; isi.textContent=''; dekat.textContent='';
     const tanggal={}; imam.filter(x=>+x.tahun===th).forEach(x=>tanggal[+x.malam]=tgl(x.tanggal));
-    const nol=new Date(); nol.setHours(0,0,0,0);
+    const nol=acuan();
     const semua=data.filter(x=>+x.tahun===th).flatMap(x=>{
       const nama=(jenis==='imam'?[x.imam]:[x.nama_1,x.nama_2,x.nama_3]).filter(v=>v&&v!=='-');
       return (jenis==='imam'?[+x.malam]:[+x.malam,+x.malam+15]).map(n=>({n,d:tanggal[n],nama,cer:x.penceramah}));
@@ -72,7 +75,7 @@ try{
     };
     const next=semua.find(x=>x.d&&x.d>=nol);
     if(next){
-      dekat.append(el('h2',null,malamIni(next.d)?'Malam ini':'Jadwal terdekat'));
+      dekat.append(el('h2',null,malamIni(next.d)||location.search==='?coba'?sapa():'Jadwal terdekat'));
       dekat.append(isiKartu(next,el('article','utama')));
     }
     const q=cari.value.trim().toLowerCase();
@@ -86,6 +89,8 @@ try{
   }
   cari.oninput=tampil;
   pilih.onchange=tampil;
+  let waktu=sapa()+acuan();
+  setInterval(()=>{const w=sapa()+acuan(); if(w!==waktu&&tahun.length){waktu=w;tampil()}},30000);
   if(tahun.length)tampil(); else isi.textContent='Belum ada jadwal. Isi tabnya di Google Sheet.';
 }catch(e){
   isi.textContent='Jadwal belum bisa dibuka. Periksa internet, tab ImamTarawih dan TajilTadarus beserta judul kolomnya, dan akses berbagi Google Sheet.';
