@@ -1,0 +1,70 @@
+(async()=>{
+const ID="1pjkuOSVj4l9VJXkEReENKS-xYeyKn-1sNGEQwPuEhPg", jenis=document.body.dataset.jenis, isi=document.getElementById('isi');
+const HARI=['Ahad','Senin','Selasa','Rabu','Kamis',"Jum'at",'Sabtu'];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+async function ambil(tab,wajib){
+  const r=await fetch(`https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?tqx=out:json&headers=1&sheet=${tab}`,{cache:'no-store'});
+  const s=await r.text(), j=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1));
+  const h=(j.table?.cols||[]).map(c=>c.label.trim().toLowerCase());
+  if(!wajib.every(w=>h.includes(w))) throw Error(tab);
+  return j.table.rows.map(b=>Object.fromEntries(h.map((k,i)=>[k,b.c[i]?.v??''])));
+}
+function tgl(v){
+  let m=String(v).match(/^Date\((\d+),(\d+),(\d+)/); if(m)return new Date(+m[1],+m[2],+m[3]);
+  m=String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m?new Date(+m[3],m[2]-1,+m[1]):null;
+}
+const hari=d=>d?`${HARI[d.getDay()]} malam ${HARI[(d.getDay()+1)%7]}`:'';
+const pendek=d=>d?d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'';
+const malamIni=d=>d&&d.toDateString()===new Date().toDateString();
+try{
+  const imam=await ambil('ImamTarawih',['tahun','malam','tanggal','imam']);
+  const data=jenis==='imam'?imam:await ambil('TajilTadarus',['tahun','malam','nama_1']);
+  const tahun=[...new Set(data.map(x=>+x.tahun).filter(Boolean))].sort((a,b)=>b-a);
+  const pilih=document.getElementById('tahun');
+  tahun.forEach(t=>pilih.add(new Option(t+' H',t)));
+  const cari=el('input'); cari.type='search'; cari.placeholder='Cari nama'; cari.setAttribute('aria-label','Cari nama');
+  const dekat=el('section'); pilih.after(cari); isi.before(dekat);
+  // bulan sesuai umur malam ke-n
+  function bulan(n){
+    const k=Math.cos(2*Math.PI*n/29.5), rx=Math.max(Math.abs(k)*18,.1).toFixed(1), muda=n<14.75;
+    const d=`M20 2A18 18 0 0 1 20 38A${rx} 18 0 0 ${(k>0)?0:1} 20 2Z`;
+    const w=el('div','bulan');
+    w.innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/><path d="${d}"${muda?'':' transform="matrix(-1 0 0 1 40 0)"'}/></svg>`;
+    w.append(el('b',null,n)); return w;
+  }
+  function tampil(){
+    const th=+pilih.value; isi.textContent=''; dekat.textContent='';
+    const tanggal={}; imam.filter(x=>+x.tahun===th).forEach(x=>tanggal[+x.malam]=tgl(x.tanggal));
+    const nol=new Date(); nol.setHours(0,0,0,0);
+    const semua=data.filter(x=>+x.tahun===th).flatMap(x=>{
+      const nama=(jenis==='imam'?[x.imam]:[x.nama_1,x.nama_2,x.nama_3]).filter(v=>v&&v!=='-');
+      return (jenis==='imam'?[+x.malam]:[+x.malam,+x.malam+15]).map(n=>({n,d:tanggal[n],nama,cer:x.penceramah}));
+    }).sort((a,b)=>a.n-b.n);
+    const isiKartu=(x,k)=>{
+      const b=el('div','badan');
+      (x.nama.length?x.nama:['Belum diisi']).forEach(v=>b.append(el('p','nama',v)));
+      if(x.cer) b.append(el('p','waktu','Penceramah: '+x.cer));
+      b.append(el('p','waktu',x.d?`${hari(x.d)}, ${pendek(x.d)}`:'Tanggal belum diisi'));
+      k.append(bulan(x.n),b); return k;
+    };
+    const next=semua.find(x=>x.d&&x.d>=nol);
+    if(next){
+      dekat.append(el('h2',null,malamIni(next.d)?'Malam ini':'Jadwal terdekat'));
+      dekat.append(isiKartu(next,el('article','utama')));
+    }
+    const q=cari.value.trim().toLowerCase();
+    let kel=0;
+    semua.filter(x=>x.nama.join(' ').toLowerCase().includes(q)).forEach(x=>{
+      const g=Math.min(3,Math.ceil(x.n/10));
+      if(g!==kel){kel=g; isi.append(el('h2',null,['Sepuluh malam pertama','Sepuluh malam kedua','Sepuluh malam terakhir'][g-1]))}
+      isi.append(isiKartu(x,el('article',malamIni(x.d)?'kini':x.d&&x.d<nol?'lewat':'')));
+    });
+    if(!isi.childElementCount) isi.textContent='Nama tidak ditemukan.';
+  }
+  cari.oninput=tampil;
+  pilih.onchange=tampil;
+  if(tahun.length)tampil(); else isi.textContent='Belum ada jadwal. Isi tabnya di Google Sheet.';
+}catch(e){
+  isi.textContent='Jadwal belum bisa dibuka. Periksa internet, tab ImamTarawih dan TajilTadarus beserta judul kolomnya, dan akses berbagi Google Sheet.';
+}
+})();
