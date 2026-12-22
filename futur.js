@@ -96,3 +96,8 @@ if(!diam)requestAnimationFrame(jalan);
 .regu.mati .nama{background:#ffffff0a!important;border-color:#ffffff14;box-shadow:none}
 .regu.mati .waktu,.regu.mati .bulan b{color:#8a93a8!important}
 .regu.mati .bulan canvas.bola{filter:grayscale(1) brightness(.75)}`;document.head.append(c)})();
+
+// kartu tidak aktif: gradasi krem-abu seperti kapsul contoh
+(()=>{const c=document.createElement('style'),M='body main article.regu.mati';c.textContent=`${M}{background:linear-gradient(180deg,#969390 0%,#aca8a5 35%,#c1bdba 100%)!important;border:5px solid #e9dcc0!important;color:#2b2820!important;box-shadow:0 0 0 1.5px #87806f,inset 0 0 0 1px #87806f,inset 0 3px 5px #0004,0 5px 0 1.5px #87806f,0 10px 14px #0008!important}
+${M} .nama{background:#ffffff59!important;border-color:#e9dcc0!important;color:#2b2820!important}
+${M} .waktu,${M} .bulan b{color:#2b2820!important;text-shadow:0 1px 0 #fff8}`;document.head.append(c)})();
