@@ -91,3 +91,8 @@ try{
   isi.textContent='Jadwal belum bisa dibuka. Periksa internet, tab ImamTarawih dan TajilTadarus beserta judul kolomnya, dan akses berbagi Google Sheet.';
 }
 })();
+
+// header: kapsul merah 3D mengilap
+(()=>{const c=document.createElement('style');c.textContent=`body main .atas{padding:12px 16px 14px;box-shadow:none}
+body main .atas::before{content:"";position:absolute;z-index:-1;inset:3px 2px 8px;border-radius:32px;border:2px solid #8e1f1f;background:linear-gradient(180deg,#f4caca 0%,#e37d7d 5%,#da4f4f 22%,#d33232 50%,#bf2a2a 70%,#aa2525 82%,#831d1d 100%);box-shadow:inset 0 2px 0 #ffffffaa,inset 0 -2px 3px #0005,0 5px 0 #6c1616,0 9px 12px #0009}
+body main .atas :is(h1,.musholla,p){color:#fff!important;text-shadow:0 1px 2px #5a0f0f!important}`;document.head.append(c)})();
