@@ -6,7 +6,7 @@ body{background:radial-gradient(120% 500px at 50% 0,#14265c,#040713 70%) no-repe
 h1,h2{color:#8fe9ff!important;text-shadow:0 0 12px #00b7ff}
 #isi{perspective:none}
 article.regu,article.regu.utama{position:relative;overflow:hidden;border:1.5px solid hsl(var(--w) 100% 65%)!important;border-radius:18px!important;margin-bottom:18px!important;padding:14px 12px!important;color:#eef9ff!important;opacity:1!important;outline:0!important;
-background:linear-gradient(145deg,hsl(var(--w) 60% 20%),#0a1026 55%,hsl(var(--w) 70% 11%))!important;transform:perspective(900px) rotateX(5deg);
+background:linear-gradient(145deg,hsl(var(--w) 60% 20%),#0a1026 55%,hsl(var(--w) 70% 11%))!important;
 box-shadow:0 1px 0 #ffffff55 inset,0 -10px 20px #0008 inset,0 7px 0 hsl(var(--w) 70% 20%),0 16px 24px #000c,0 0 14px hsl(var(--w) 100% 55%/.45);transition:box-shadow .12s,filter .12s}
 article.regu.sambar{filter:brightness(1.35);box-shadow:0 0 0 1px #dff6ff inset,0 0 34px #38bdf8 inset,0 7px 0 hsl(var(--w) 70% 25%),0 0 30px #38bdf8,0 0 60px hsl(var(--w) 100% 60%/.6)}
 .regu .nama{background:#ffffff14!important;border:1px solid #ffffff33;box-shadow:0 3px 8px #0006}
@@ -16,13 +16,16 @@ article.regu.sambar{filter:brightness(1.35);box-shadow:0 0 0 1px #dff6ff inset,0
 .regu .bulan svg{display:none!important}
 .regu .bulan canvas.bola{width:76px;height:76px;display:block;margin:auto;filter:drop-shadow(0 0 9px #9fd8ff)}
 .regu .bulan b{color:#8fe9ff;margin-top:4px!important;display:block}
-#isi,article.regu{font-family:Orbitron,'Trebuchet MS',sans-serif}
+#isi,article.regu{font-family:system-ui,-apple-system,Roboto,sans-serif}
+.tbl{display:inline-flex;align-items:center;gap:7px;padding:5px 14px 5px 9px;border-radius:12px;background:linear-gradient(#1b2b55,#0b1430);border:1px solid #38bdf888;color:#e8f6ff!important;text-decoration:none;font:600 14px system-ui,sans-serif;box-shadow:0 4px 0 #050a1c,0 7px 12px #000a}
+select,input{font-size:13px!important;padding-top:7px!important;padding-bottom:7px!important}
+h1{font-size:24px!important}header p{font-size:12px!important}h2{font-size:16px!important}
 article.regu,article.regu.utama{margin-bottom:11px!important;padding:7px 10px!important;gap:9px;border-radius:13px!important}
-.regu .nama{font-size:11.5px!important;font-weight:600;padding:3px 8px!important;margin:2px 0!important;letter-spacing:.3px}
-.regu .waktu{font-size:9.5px!important;line-height:1.55;margin:3px 0 0!important;white-space:pre-line}
+.regu .nama{font-size:13px!important;font-weight:600;padding:3px 8px!important;margin:2px 0!important;letter-spacing:.3px}
+.regu .waktu{font-size:11px!important;line-height:1.55;margin:3px 0 0!important;white-space:pre-line}
 .regu .bulan{flex:0 0 52px!important}
 .regu .bulan canvas.bola{width:48px!important;height:48px!important}
-.regu .bulan b{font-family:Orbitron,sans-serif;font-size:13px!important;margin-top:2px!important}
+.regu .bulan b{font-family:Orbitron,sans-serif;font-weight:700;font-size:13px!important;margin-top:2px!important}
 .regu .bulan.listrik canvas.bola{width:52px!important;height:52px!important;filter:drop-shadow(0 0 10px #38bdf8)}
 canvas.petir{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}`;
 document.head.append(css);
