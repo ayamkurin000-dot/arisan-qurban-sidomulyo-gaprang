@@ -1,4 +1,4 @@
-// Tampilan futuristik halaman ta'jil: bulan 3D berputar, kartu timbul, petir menyambar.
+// Tampilan futuristik halaman ta'jil: kartu timbul; bumi berputar dan petir hanya untuk jadwal hari ini.
 (()=>{
 const css=document.createElement('style');
 css.textContent=`
@@ -11,13 +11,29 @@ box-shadow:0 1px 0 #ffffff55 inset,0 -10px 20px #0008 inset,0 7px 0 hsl(var(--w)
 article.regu.sambar{filter:brightness(1.35);box-shadow:0 0 0 1px #dff6ff inset,0 0 34px #38bdf8 inset,0 7px 0 hsl(var(--w) 70% 25%),0 0 30px #38bdf8,0 0 60px hsl(var(--w) 100% 60%/.6)}
 .regu .nama{background:#ffffff14!important;border:1px solid #ffffff33;box-shadow:0 3px 8px #0006}
 .regu .waktu{color:#a9dcff!important}
-.regu .badan{position:relative;z-index:1}
+.regu .badan{position:relative;z-index:1;flex:1}
 .regu .bulan{flex:0 0 78px;position:relative;z-index:1}
 .regu .bulan svg{display:none!important}
 .regu .bulan canvas.bola{width:76px;height:76px;display:block;margin:auto;filter:drop-shadow(0 0 9px #9fd8ff)}
 .regu .bulan b{color:#8fe9ff;margin-top:4px!important;display:block}
+#isi,article.regu{font-family:Orbitron,'Trebuchet MS',sans-serif}
+article.regu,article.regu.utama{margin-bottom:11px!important;padding:7px 10px!important;gap:9px;border-radius:13px!important}
+.regu .nama{font-size:11.5px!important;font-weight:600;padding:3px 8px!important;margin:2px 0!important;letter-spacing:.3px}
+.regu .waktu{font-size:9.5px!important;line-height:1.55;margin:3px 0 0!important;white-space:pre-line}
+.regu .bulan{flex:0 0 52px!important}
+.regu .bulan canvas.bola{width:48px!important;height:48px!important}
+.regu .bulan b{font-family:Orbitron,sans-serif;font-size:13px!important;margin-top:2px!important}
+.regu .bulan.listrik canvas.bola{width:52px!important;height:52px!important;filter:drop-shadow(0 0 10px #38bdf8)}
 canvas.petir{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}`;
 document.head.append(css);
+const huruf=document.createElement('link');huruf.rel='stylesheet';huruf.href='https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap';document.head.append(huruf);
+
+// bumi: benua sederhana [bujur, lintang, lebar, tinggi] dalam derajat
+const BENUA=[[20,5,22,30],[15,22,30,13],[45,50,55,20],[95,55,65,18],[105,32,28,18],[78,22,10,15],[-100,48,32,18],[-90,32,16,12],[-85,14,6,9],[-60,-8,20,22],[-66,-33,9,20],[134,-25,20,13],[113,-1,7,6],[102,0,4,7],[121,-2,3,5],[141,-5,9,4],[111,-7,7,1.6],[-42,73,15,11]];
+function warnaBumi(lon,lat){const x=lon*360-180,y=90-lat*180,g=peta[Math.min(H-1,lat*H|0)*W+(lon*W|0)]-.78;
+ const darat=BENUA.some(([a,b,c,d])=>{const dx=((x-a+540)%360)-180;return (dx/c)**2+((y-b)/d)**2<1+g*2.2});
+ let w=Math.abs(y)>72+g*20?[235,245,250]:darat?(Math.abs(y-22)<9&&x>-20&&x<60?[201,170,105]:[52+g*90,140+g*80,62]):[18,82+g*40,170+g*60];
+ const awan=Math.max(0,peta[((lat*H*1.7|0)%H)*W+((lon*W*1.3+80|0)%W)]-.84)*2.6;return w.map(v=>v+(250-v)*Math.min(.8,awan))}
 
 // permukaan bulan: bercak "maria" + kawah dengan bibir terang
 const W=256,H=128,peta=new Float32Array(W*H);let z=7;const acak=()=>(z=z*16807%2147483647)/2147483647;
@@ -30,11 +46,12 @@ for(let i=0;i<150;i++)noda(1.5+acak()**3*9,-.12,.2);
 for(let i=0;i<W*H;i++)peta[i]+=(acak()-.5)*.09;
 
 const S=114;
-function bola(c,n,t){const g=c.getContext('2d'),im=g.createImageData(S,S),p=im.data,a=2*Math.PI*n/29.5,lx=Math.sin(a),lz=-Math.cos(a),R=S/2-1;
+function bola(c,n,t,bumi){const g=c.getContext('2d'),im=g.createImageData(S,S),p=im.data,a=2*Math.PI*n/29.5,lx=Math.sin(a),lz=-Math.cos(a),R=S/2-1;
  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const u=(x-S/2)/R,v=(y-S/2)/R,q=u*u+v*v;if(q>1)continue;const w=Math.sqrt(1-q);
   const lon=((Math.atan2(u,w)/6.2832+t)%1+1)%1,lat=Math.asin(v)/3.1416+.5;
   const alb=peta[Math.min(H-1,lat*H|0)*W+(lon*W|0)],terang=.55+.75*Math.pow(Math.max(0,u*lx+w*lz),.6),k=alb*terang*(.65+.35*w)*255,i=(y*S+x)*4;
-  p[i]=k*1.04;p[i+1]=k*1.02;p[i+2]=k*.96+14;p[i+3]=Math.min(1,(1-q)*30)*255}
+  if(bumi){const e=warnaBumi(lon,lat),c2=.3+.85*Math.max(0,-.45*u-.3*v+.84*w),tepi=(1-w)**3*150;
+   p[i]=e[0]*c2+tepi*.3;p[i+1]=e[1]*c2+tepi*.8;p[i+2]=e[2]*c2+tepi}else{p[i]=k*1.04;p[i+1]=k*1.02;p[i+2]=k*.96+14}p[i+3]=Math.min(1,(1-q)*30)*255}
  g.putImageData(im,0,0)}
 
 function petir(g,x1,y1,x2,y2){const t=[[x1,y1]];for(let i=1;i<10;i++)t.push([x1+(x2-x1)*i/10+(Math.random()-.5)*22,y1+(y2-y1)*i/10+(Math.random()-.5)*22]);t.push([x2,y2]);
@@ -45,20 +62,21 @@ const lihat=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting?tampak.add
 function pasang(){document.querySelectorAll('article.regu:not([data-f])').forEach(k=>{k.dataset.f=1;
  const b=k.querySelector('.bulan'),c=document.createElement('canvas'),p=document.createElement('canvas');
  c.className='bola';c.width=c.height=S;p.className='petir';b.prepend(c);k.append(p);
- k.n=+b.querySelector('b').textContent;k.bola=c;k.petir=p;k.jadwal=performance.now()+Math.random()*1800;k.sampai=0;
- bola(c,k.n,k.n/30);lihat.observe(k)})}
+ k.n=+b.querySelector('b').textContent;k.kini=b.classList.contains('listrik');
+ const wk=k.querySelector('.waktu:last-child');wk.textContent=wk.textContent.replace(', ','\n');k.bola=c;k.petir=p;k.jadwal=performance.now()+Math.random()*1800;k.sampai=0;
+ bola(c,k.n,k.kini?.82:k.n/30,k.kini);if(k.kini)lihat.observe(k)})}
 new MutationObserver(pasang).observe(document.getElementById('isi').parentNode,{childList:true,subtree:true});pasang();
 
 let lalu=0;
 function jalan(now){requestAnimationFrame(jalan);if(now-lalu<60)return;lalu=now;
  tampak.forEach(k=>{if(!k.isConnected)return tampak.delete(k);
-  bola(k.bola,k.n,k.n/30+now/14000);
+  bola(k.bola,k.n,.82+now/9000,true);
   const p=k.petir,w=k.clientWidth,h=k.clientHeight;if(p.width!==w||p.height!==h){p.width=w;p.height=h}
   const g=p.getContext('2d');g.clearRect(0,0,w,h);g.lineJoin='round';
   if(now>k.jadwal){k.sampai=now+320;k.jadwal=now+1400+Math.random()*2600}
   const nyala=now<k.sampai;k.classList.toggle('sambar',nyala);if(!nyala)return;
   // sambaran dari bulan ke tepi bingkai, lalu merambat mengelilinginya
-  const r=k.bola.getBoundingClientRect(),o=k.getBoundingClientRect(),x=r.left-o.left+38,y=r.top-o.top+38;
+  const r=k.bola.getBoundingClientRect(),o=k.getBoundingClientRect(),x=r.left-o.left+r.width/2,y=r.top-o.top+r.height/2;
   petir(g,x,y,w-3,Math.random()*h);petir(g,x,y,Math.random()*w,Math.random()<.5?3:h-3);
   const s=[[3,3],[w-3,3],[w-3,h-3],[3,h-3]];s.forEach((q,i)=>petir(g,...q,...s[(i+1)%4]))})}
 if(!diam)requestAnimationFrame(jalan);
