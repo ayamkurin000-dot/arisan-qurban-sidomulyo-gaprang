@@ -1,4 +1,4 @@
-// Tombol Kembali / Menu model "bingkai emas": bulat ‹ + kapsul berlabel + bulat ^ (ke atas)
+// Tombol Kembali / Menu model "bingkai emas": kapsul berlabel + bulat ^ (ke atas)
 (()=>{
 if(!document.getElementById('kb-css')){const c=document.createElement('style');c.id='kb-css';c.textContent=`
 .kb{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;margin-bottom:5px}
@@ -16,7 +16,7 @@ const ikon=d=>`<i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></
 document.querySelectorAll('a[data-kb]').forEach(a=>{
   const label=a.dataset.kb, href=a.getAttribute('href'), w=document.createElement('div');
   w.className='kb '+a.className;
-  w.innerHTML=`<a class="kb-o" aria-hidden="true" tabindex="-1">${ikon('M10 3 5 8l5 5')}</a><div class="kb-k"><a class="kb-t"></a><button type="button" class="kb-o" aria-label="Ke atas">${ikon('M3 10l5-5 5 5')}</button></div>`;
+  w.innerHTML=`<div class="kb-k"><a class="kb-t"></a><button type="button" class="kb-o" aria-label="Ke atas">${ikon('M3 10l5-5 5 5')}</button></div>`;
   w.querySelectorAll('a').forEach(x=>x.href=href);
   w.querySelector('.kb-t').textContent=label;
   w.querySelector('button').onclick=()=>scrollTo({top:0,behavior:'smooth'});
