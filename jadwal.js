@@ -1,3 +1,14 @@
+// judul, nama musholla, dan alamat: rapat serta tetap tampak saat digulir
+(()=>{const h=document.querySelector('h1'),p=document.querySelector('header p');if(!h||!p)return;
+const atas=document.createElement('div');atas.className='atas';h.closest('header').before(atas);
+const t=p.textContent,i=t.indexOf(', ');const nama=document.createElement('div');nama.className='musholla';
+if(i>0){nama.textContent=t.slice(0,i);p.textContent=t.slice(i+2)}
+atas.append(h,nama,p);
+const c=document.createElement('style');c.textContent=`main{overflow:visible!important}
+.atas{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;text-align:center;padding:4px 0 6px;background:${document.body.dataset.jenis==='tajil'?'#081030':'#143222'};box-shadow:0 8px 12px #0008}
+.atas h1{margin:0!important;font-size:21px!important;line-height:1.2!important}
+.atas .musholla{margin:0;font:400 16px/1.2 Anton,Impact,sans-serif;color:#fff0a0}
+.atas p{margin:0!important;font-size:11px!important;line-height:1.3!important;color:#b9d3c2}`;document.head.append(c)})();
 (async()=>{
 const ID="1pjkuOSVj4l9VJXkEReENKS-xYeyKn-1sNGEQwPuEhPg", jenis=document.body.dataset.jenis, isi=document.getElementById('isi');
 const HARI=['Ahad','Senin','Selasa','Rabu','Kamis',"Jum'at",'Sabtu'];

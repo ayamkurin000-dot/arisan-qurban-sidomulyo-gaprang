@@ -87,20 +87,6 @@ function jalan(now){requestAnimationFrame(jalan);if(now-lalu<60)return;lalu=now;
 if(!diam)requestAnimationFrame(jalan);
 })();
 
-// tombol Kembali dan judul menempel di atas saat digulir
-(()=>{const t=document.querySelector('main .kb'),h=document.querySelector('h1');if(!t||!h)return;
-const atas=document.createElement('div');atas.className='atas';t.before(atas);atas.append(t,h);
-const c=document.createElement('style');c.textContent=`main{overflow:visible!important}
-.atas{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0 11px;background:#081030;box-shadow:0 8px 12px #040713cc,0 -20px 0 #081030}
-.atas h1{flex:1 0 100%;margin:0!important;font-size:19px!important;text-align:center}`;document.head.append(c)})();
-
-// nama musholla besar, alamat kecil di baris bawahnya
-(()=>{const p=document.querySelector('header p');if(!p)return;
-const teks=p.textContent,i=teks.indexOf(', ');if(i<0)return;
-const nama=document.createElement('div');nama.className='musholla';nama.textContent=teks.slice(0,i);p.before(nama);p.textContent=teks.slice(i+2);
-const c=document.createElement('style');c.textContent=`.atas h1{font-size:21px!important}
-.musholla{font:400 17px/1.3 Anton,Impact,sans-serif;color:#fff0a0;margin:8px 0 2px;text-align:center}`;document.head.append(c)})();
-
 // kartu di luar jadwal hari ini: padam dan seragam
 (()=>{const c=document.createElement('style');c.textContent=`article.regu.mati{background:#111522!important;border:1.5px solid #333a4d!important;color:#aab2c4!important;box-shadow:0 5px 0 #080a12,0 10px 16px #0009!important;filter:none}
 .regu.mati .nama{background:#ffffff0a!important;border-color:#ffffff14;box-shadow:none}
