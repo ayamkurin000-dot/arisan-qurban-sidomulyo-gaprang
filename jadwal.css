@@ -59,3 +59,6 @@ a.cetak:active{transform:translateY(2px);filter:brightness(1.1)}
 
 /* keterangan waktu: kapsul hijau di tengah, di atas kartu */
 body main section h2,body main #isi h2{width:max-content;max-width:100%;margin:14px auto 12px!important;padding:7px 28px;text-align:center;border-radius:999px;border:4px solid #c9ffc4;background:linear-gradient(180deg,#22b83a 0%,#3fd955 35%,#72f57f 100%);color:#06300f!important;text-shadow:0 1px 0 #fff8!important;box-shadow:0 0 0 1.5px #12752a,inset 0 3px 5px #0004,0 5px 0 1.5px #12752a,0 9px 12px #0008}
+
+/* judul sepuluh malam: warna sama dengan kartu tidak aktif */
+body main #isi h2{border-color:#e9dcc0;background:linear-gradient(180deg,#969390 0%,#aca8a5 35%,#c1bdba 100%);color:#2b2820!important;box-shadow:0 0 0 1.5px #87806f,inset 0 0 0 1px #87806f,inset 0 3px 5px #0004,0 5px 0 1.5px #87806f,0 9px 12px #0008}
