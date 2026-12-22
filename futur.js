@@ -34,7 +34,7 @@ document.head.append(css);
 const huruf=document.createElement('link');huruf.rel='stylesheet';huruf.href='https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap';document.head.append(huruf);
 
 // sudut sama untuk semua kartu; yang terjadwal berwarna hijau
-(()=>{const c=document.createElement('style');c.textContent=`body main article.regu{border-radius:32px!important;padding:10px 16px!important}
+(()=>{const c=document.createElement('style');c.textContent=`body main article.regu.regu.regu{border-radius:32px!important;padding:10px 16px!important}
 body main article.regu.utama,body main article.regu:has(.listrik){--w:135!important}`;document.head.append(c)})();
 
 // bumi: benua sederhana [bujur, lintang, lebar, tinggi] dalam derajat
