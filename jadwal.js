@@ -45,11 +45,17 @@ try{
       (x.nama.length?x.nama:['Belum diisi']).forEach(v=>b.append(el('p','nama',v)));
       if(x.cer) b.append(el('p','waktu','Penceramah: '+x.cer));
       b.append(el('p','waktu',x.d?`${hari(x.d)}, ${pendek(x.d)}`:'Tanggal belum diisi'));
-      k.append(bulan(x.n),b);
+      const bl=bulan(x.n);
+      // listrik hanya untuk giliran malam ini (?coba di alamat = contoh tampilan)
+      if(malamIni(x.d)||(location.search==='?coba'&&x.n===1)){
+        bl.classList.add('listrik');
+        const kilat=(r)=>'M'+Array.from({length:24},(_,i)=>{const a=i*Math.PI/12,j=r+(i%2?4:-2)+Math.random()*3;return `${(30+j*Math.cos(a)).toFixed(1)} ${(30+j*Math.sin(a)).toFixed(1)}`}).join('L')+'Z';
+        bl.insertAdjacentHTML('beforeend',`<svg class="kilat" viewBox="0 0 60 60" aria-hidden="true"><path d="${kilat(24)}"/><path d="${kilat(25)}"/></svg>`);
+      }
+      k.append(bl,b);
       if(jenis==='tajil'){
         // satu regu = satu warna, sama untuk malam n dan n+15
         k.classList.add('regu'); k.style.setProperty('--w',(((x.n-1)%15)*137+20)%360);
-        if(x.nama.length>1) b.prepend(el('p','bareng',`Bertugas bersama (${x.nama.length} nama)`));
       }
       return k;
     };

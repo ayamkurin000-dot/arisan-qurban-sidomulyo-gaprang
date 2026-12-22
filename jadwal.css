@@ -39,3 +39,14 @@ article.regu{background:hsl(var(--w) 70% 93%);color:#14201a;border:0;border-left
 .regu .bareng{font-size:13px;color:hsl(var(--w) 70% 24%)}
 .regu .bulan circle{fill:#10241a}
 article.regu.lewat{opacity:.85}
+
+/* giliran malam ini: bulan berputar dengan listrik */
+.bulan.listrik{position:relative}
+.listrik>svg:first-child{animation:putar 3s linear infinite;border-radius:50%;box-shadow:0 0 14px 4px #38bdf8}
+.bulan svg.kilat{position:absolute;left:50%;top:-12px;width:70px;margin-left:-35px;overflow:visible;pointer-events:none}
+.bulan .kilat path{fill:none;stroke:#1d9bf0;stroke-width:1.4;filter:drop-shadow(0 0 3px #38bdf8);transform-origin:30px 30px;animation:putar 1.6s linear infinite,kedip .35s steps(2) infinite}
+.bulan .kilat path+path{stroke:#7c5cff;animation:putar 2.3s linear infinite reverse,kedip .27s steps(2) infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
+@keyframes kedip{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.listrik svg,.bulan .kilat path{animation:none!important}}
+.listrik b{display:block;margin-top:14px}
