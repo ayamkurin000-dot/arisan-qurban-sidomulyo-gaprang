@@ -56,9 +56,9 @@ function gambar(D){const th=+$('th').value,T={};D.imam.filter(x=>+x.tahun===th).
 $('judul').textContent=`JADWAL KONSUMSI TADARUS ${th}H`;
 $('isi').innerHTML=D.tajil.filter(x=>+x.tahun===th).sort((a,b)=>a.malam-b.malam).map(x=>{const n=+x.malam;
 return `<div class="k"><div class="no"><span>${n}</span><hr><span>${n+15}</span></div><div class="nm">${[x.nama_1,x.nama_2,x.nama_3].filter(v=>v&&v!=='-').map(v=>`<div>${aman(v)}</div>`).join('')}</div><div class="tg">${teks(T[n])}<b>&amp;</b>${teks(T[n+15])}</div></div>`}).join('')+'<div class="dua">KONSUMSI TADARUS DIBERIKAN<br>2X DENGAN SELANG 15 HARI</div>';
-$('info').textContent=D.info+(T[1]>new Date()?' Tanggal masih perkiraan sampai sidang isbat.':'')}
+$('info').textContent=D.info+(T[1]>new Date()?'Tanggal masih perkiraan sampai sidang isbat.':'')}
 function mulai(D){
 const t=[...new Set(D.tajil.map(x=>+x.tahun).filter(Boolean))].sort((a,b)=>b-a);$('th').innerHTML=t.map(v=>`<option value="${v}">${v} H</option>`).join('');$('th').onchange=()=>gambar(D);gambar(D)}
-Promise.all([ambil('ImamTarawih'),ambil('TajilTadarus')]).then(([imam,tajil])=>mulai({imam,tajil,info:'Data dari Google Sheet.'}),()=>{$('info').textContent='Google Sheet belum terbaca. Periksa internet, nama tab, dan akses berbagi, lalu muat ulang.'});
+Promise.all([ambil('ImamTarawih'),ambil('TajilTadarus')]).then(([imam,tajil])=>mulai({imam,tajil,info:''}),()=>{$('info').textContent='Google Sheet belum terbaca. Periksa internet, nama tab, dan akses berbagi, lalu muat ulang.'});
 const pas=()=>$('hal').style.zoom=Math.min(1,innerWidth/820);pas();onresize=pas;
 </script></body></html>

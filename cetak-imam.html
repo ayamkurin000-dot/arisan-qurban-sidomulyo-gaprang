@@ -32,7 +32,7 @@ const w=cer?['9mm','44mm','','36mm']:['12mm','56mm',''];
 const tabel=r=>`<table><colgroup>${w.map(v=>`<col style="width:${v}">`).join('')}</colgroup><tr><th>Ke</th><th>Hari &amp; Tanggal</th><th>Imam</th>${cer?'<th>Penceramah</th>':''}</tr>${r.map(x=>{const d=tgl(x.tanggal);
 return `<tr><td class="n">${aman(x.malam)}</td><td>${d?`${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`:''}</td><td class="m">${aman(x.imam)}</td>${cer?`<td>${aman(x.penceramah)}</td>`:''}</tr>`}).join('')}</table>`;
 $('isi').innerHTML=tabel(R.filter(x=>+x.malam<=15))+tabel(R.filter(x=>+x.malam>15));
-$('info').textContent='Data dari Google Sheet.'+(tgl(R[0]?.tanggal)>new Date()?' Tanggal masih perkiraan sampai sidang isbat.':'')}
+$('info').textContent=(tgl(R[0]?.tanggal)>new Date()?'Tanggal masih perkiraan sampai sidang isbat.':'')}
 ambil('ImamTarawih').then(D=>{const t=[...new Set(D.map(x=>+x.tahun).filter(Boolean))].sort((a,b)=>b-a);$('th').innerHTML=t.map(v=>`<option value="${v}">${v} H</option>`).join('');$('th').onchange=()=>gambar(D);gambar(D)},()=>{$('info').textContent='Google Sheet belum terbaca. Periksa internet, nama tab, dan akses berbagi, lalu muat ulang.'});
 const pas=()=>$('hal').style.zoom=Math.min(1,innerWidth/1260);pas();onresize=pas;
 </script></body></html>
