@@ -45,7 +45,13 @@ try{
       (x.nama.length?x.nama:['Belum diisi']).forEach(v=>b.append(el('p','nama',v)));
       if(x.cer) b.append(el('p','waktu','Penceramah: '+x.cer));
       b.append(el('p','waktu',x.d?`${hari(x.d)}, ${pendek(x.d)}`:'Tanggal belum diisi'));
-      k.append(bulan(x.n),b); return k;
+      k.append(bulan(x.n),b);
+      if(jenis==='tajil'){
+        // satu regu = satu warna, sama untuk malam n dan n+15
+        k.classList.add('regu'); k.style.setProperty('--w',(((x.n-1)%15)*137+20)%360);
+        if(x.nama.length>1) b.prepend(el('p','bareng',`Bertugas bersama (${x.nama.length} nama)`));
+      }
+      return k;
     };
     const next=semua.find(x=>x.d&&x.d>=nol);
     if(next){

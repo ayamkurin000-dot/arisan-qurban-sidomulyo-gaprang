@@ -30,3 +30,12 @@ article.lewat{opacity:.55}
 .bulan circle{fill:#24402f}.bulan path{fill:#f3cd4f}
 .utama .bulan circle{fill:#10241a}
 .bulan b{font:400 16px Anton,Impact,sans-serif}
+
+/* regu tajil: satu bingkai berwarna per malam */
+article.regu{background:hsl(var(--w) 70% 93%);color:#14201a;border:0;border-left:12px solid hsl(var(--w) 70% 45%);border-radius:14px;margin-bottom:10px;padding:12px}
+.regu.utama{border-radius:14px}
+.regu .waktu{color:#34443a}
+.regu .nama{background:#fff;border-radius:8px;padding:5px 10px;margin:4px 0}
+.regu .bareng{font-size:13px;color:hsl(var(--w) 70% 24%)}
+.regu .bulan circle{fill:#10241a}
+article.regu.lewat{opacity:.85}
