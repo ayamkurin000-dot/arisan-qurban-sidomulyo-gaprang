@@ -31,8 +31,8 @@ const acuan=()=>{const d=new Date(Date.now()+2*36e5);d.setHours(0,0,0,0);return 
 const malamIni=d=>d&&d.toDateString()===acuan().toDateString();
 const sapa=()=>{const j=new Date().getHours();return j>=22||j<4?'Besuk Malam':j<17?'Nanti Malam':'Malam ini'};
 try{
-  const imam=await ambil('ImamTarawih',['tahun','malam','tanggal','imam']);
-  const data=jenis==='imam'?imam:await ambil('TajilTadarus',['tahun','malam','nama_1']);
+  const [imam,regu]=await Promise.all([ambil('ImamTarawih',['tahun','malam','tanggal','imam']),jenis==='tajil'?ambil('TajilTadarus',['tahun','malam','nama_1']):null]);
+  const data=regu||imam;
   const tahun=[...new Set(data.map(x=>+x.tahun).filter(Boolean))].sort((a,b)=>b-a);
   const pilih=document.getElementById('tahun');
   tahun.forEach(t=>pilih.add(new Option(t+' H',t)));

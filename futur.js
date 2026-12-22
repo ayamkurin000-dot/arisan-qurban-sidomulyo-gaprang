@@ -68,16 +68,18 @@ function petir(g,x1,y1,x2,y2){const t=[[x1,y1]];for(let i=1;i<10;i++)t.push([x1+
 
 const tampak=new Set(),diam=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lihat=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting?tampak.add(x.target):tampak.delete(x.target)));
+// bulan baru digambar saat kartunya mendekati layar
+const nanti=new IntersectionObserver((e,o)=>e.forEach(x=>{if(!x.isIntersecting)return;const k=x.target;o.unobserve(k);bola(k.bola,k.n,k.kini?.82:k.n/30,k.kini)}),{rootMargin:'150px'});
 function pasang(){document.querySelectorAll('article.regu:not([data-f])').forEach(k=>{k.dataset.f=1;
  const b=k.querySelector('.bulan'),c=document.createElement('canvas'),p=document.createElement('canvas');
  c.className='bola';c.width=c.height=S;p.className='petir';b.prepend(c);k.append(p);
  k.n=+b.querySelector('b').textContent;k.kini=b.classList.contains('listrik');k.classList.toggle('mati',!k.kini&&!k.classList.contains('utama'));
  const wk=k.querySelector('.waktu:last-child');wk.textContent=wk.textContent.replace(', ','\n');k.bola=c;k.petir=p;k.jadwal=performance.now()+Math.random()*1800;k.sampai=0;
- bola(c,k.n,k.kini?.82:k.n/30,k.kini);if(k.kini)lihat.observe(k)})}
+ nanti.observe(k);if(k.kini)lihat.observe(k)})}
 new MutationObserver(pasang).observe(document.getElementById('isi').parentNode,{childList:true,subtree:true});pasang();
 
 let lalu=0;
-function jalan(now){requestAnimationFrame(jalan);if(now-lalu<60)return;lalu=now;
+function jalan(now){requestAnimationFrame(jalan);if(now-lalu<120)return;lalu=now;
  tampak.forEach(k=>{if(!k.isConnected)return tampak.delete(k);
   bola(k.bola,k.n,.82+now/9000,true);
   const p=k.petir,w=k.clientWidth,h=k.clientHeight;if(p.width!==w||p.height!==h){p.width=w;p.height=h}
