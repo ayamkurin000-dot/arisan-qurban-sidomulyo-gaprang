@@ -88,11 +88,11 @@ if(!diam)requestAnimationFrame(jalan);
 })();
 
 // tombol Kembali dan judul menempel di atas saat digulir
-(()=>{const t=document.querySelector('main a.tbl'),h=document.querySelector('h1');if(!t||!h)return;
+(()=>{const t=document.querySelector('main .kb'),h=document.querySelector('h1');if(!t||!h)return;
 const atas=document.createElement('div');atas.className='atas';t.before(atas);atas.append(t,h);
 const c=document.createElement('style');c.textContent=`main{overflow:visible!important}
-.atas{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:10px;padding:8px 0 11px;background:#081030;box-shadow:0 8px 12px #040713cc,0 -20px 0 #081030}
-.atas h1{flex:1;margin:0!important;font-size:19px!important;text-align:center}`;document.head.append(c)})();
+.atas{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0 11px;background:#081030;box-shadow:0 8px 12px #040713cc,0 -20px 0 #081030}
+.atas h1{flex:1 0 100%;margin:0!important;font-size:19px!important;text-align:center}`;document.head.append(c)})();
 
 // nama musholla besar, alamat kecil di baris bawahnya
 (()=>{const p=document.querySelector('header p');if(!p)return;
