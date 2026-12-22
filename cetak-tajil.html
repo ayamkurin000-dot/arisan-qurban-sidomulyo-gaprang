@@ -23,6 +23,7 @@ h2{font-size:4.8mm;color:#7a4b00;margin-top:1.5mm}
 .nb{left:33mm;width:116mm;top:240mm;background:#fff6d8ee;border:.5mm solid #d9ab2c;border-radius:3mm;padding:2.5mm!important;font:italic 3mm/1.4 Georgia}
 .ttd{left:92mm;width:80mm;top:292mm;display:flex;gap:3mm}.ttd p{flex:1;padding:1.5mm}
 .salam{left:92mm;width:80mm;top:310mm;font:italic 700 6mm Georgia;color:#fff3a8;text-shadow:0 .5mm 1mm #000}
+.no span{line-height:1.1}.no hr{width:8mm;border:0;border-top:.5mm solid #ffe27a;margin:.5mm 0}
 @media print{body{background:none}nav{display:none}#hal{zoom:1!important}}
 </style></head><body>
 <nav><a href="tajil.html">Kembali</a><select id="th" aria-label="Tahun"></select><button onclick="print()">Cetak (F4/Folio)</button><div id="info">Memuat data…</div></nav>
@@ -47,7 +48,7 @@ const aman=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}
 function gambar(D){const th=+$('th').value,T={};D.imam.filter(x=>+x.tahun===th).forEach(x=>T[+x.malam]=tgl(x.tanggal));
 $('judul').textContent=`JADWAL KONSUMSI TADARUS ${th}H${T[1]?'/'+T[1].getFullYear()+'M':''}`;
 $('isi').innerHTML=D.tajil.filter(x=>+x.tahun===th).sort((a,b)=>a.malam-b.malam).map(x=>{const n=+x.malam;
-return `<div class="k"><div class="no">${n}<small>&amp; ${n+15}</small></div><div class="nm">${[x.nama_1,x.nama_2,x.nama_3].filter(v=>v&&v!=='-').map(v=>`<div>${aman(v)}</div>`).join('')}</div><div class="tg">${teks(T[n])}<b>&amp;</b>${teks(T[n+15])}</div></div>`}).join('')+'<div class="dua">KONSUMSI TADARUS DIBERIKAN<br>2X DENGAN SELANG 15 HARI</div>';
+return `<div class="k"><div class="no"><span>${n}</span><hr><span>${n+15}</span></div><div class="nm">${[x.nama_1,x.nama_2,x.nama_3].filter(v=>v&&v!=='-').map(v=>`<div>${aman(v)}</div>`).join('')}</div><div class="tg">${teks(T[n])}<b>&amp;</b>${teks(T[n+15])}</div></div>`}).join('')+'<div class="dua">KONSUMSI TADARUS DIBERIKAN<br>2X DENGAN SELANG 15 HARI</div>';
 $('info').textContent=D.info+(T[1]>new Date()?' Tanggal masih perkiraan sampai sidang isbat.':'')}
 function mulai(D){
 const t=[...new Set(D.tajil.map(x=>+x.tahun).filter(Boolean))].sort((a,b)=>b-a);$('th').innerHTML=t.map(v=>`<option value="${v}">${v} H</option>`).join('');$('th').onchange=()=>gambar(D);gambar(D)}
