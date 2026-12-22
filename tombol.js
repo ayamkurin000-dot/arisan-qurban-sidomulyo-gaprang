@@ -11,6 +11,8 @@ if(!document.getElementById('kb-css')){const c=document.createElement('style');c
 .kb .kb-k .kb-o{position:relative;width:30px;height:30px;padding:0;border:0;box-shadow:none;background:none}
 .kb a:active,.kb button:active{filter:brightness(1.2);transform:translateY(2px)}
 .kb a:focus-visible,.kb button:focus-visible{outline:3px solid #6cb0ff;outline-offset:2px}
+.kb:not(.kemenu){position:fixed;z-index:60;zoom:.75;margin:0;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+body:has(.kb:not(.kemenu)){padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))!important}
 @media print{.kb{display:none!important}}`;document.head.append(c)}
 const ikon=d=>`<i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg></i>`;
 document.querySelectorAll('a[data-kb]').forEach(a=>{
