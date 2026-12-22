@@ -5,7 +5,7 @@ const t=p.textContent,i=t.indexOf(', ');const nama=document.createElement('div')
 if(i>0){nama.textContent=t.slice(0,i);p.textContent=t.slice(i+2)}
 atas.append(h,nama,p);
 const c=document.createElement('style');c.textContent=`main{overflow:visible!important}
-.atas{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;text-align:center;padding:4px 0 6px;background:${document.body.dataset.jenis==='tajil'?'#081030':'#143222'};box-shadow:0 8px 12px #0008}
+.atas{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;text-align:center;padding:4px 0 6px;background:${'#081030'};box-shadow:0 8px 12px #0008}
 .atas h1{margin:0!important;font-size:21px!important;line-height:1.2!important}
 .atas .musholla{margin:0;font:400 16px/1.2 Anton,Impact,sans-serif;color:#fff0a0}
 .atas p{margin:0!important;font-size:11px!important;line-height:1.3!important;color:#b9d3c2}`;document.head.append(c)})();
@@ -64,7 +64,7 @@ try{
         bl.insertAdjacentHTML('beforeend',`<svg class="kilat" viewBox="0 0 60 60" aria-hidden="true"><path d="${kilat(24)}"/><path d="${kilat(25)}"/></svg>`);
       }
       k.append(bl,b);
-      if(jenis==='tajil'){
+      {
         // satu regu = satu warna, sama untuk malam n dan n+15
         k.classList.add('regu'); k.style.setProperty('--w',(((x.n-1)%15)*137+20)%360);
       }
@@ -91,14 +91,3 @@ try{
   isi.textContent='Jadwal belum bisa dibuka. Periksa internet, tab ImamTarawih dan TajilTadarus beserta judul kolomnya, dan akses berbagi Google Sheet.';
 }
 })();
-
-// bingkai kartu model kapsul mengilap: hijau = terjadwal, merah = tidak aktif
-(()=>{const c=document.createElement('style');
-const M='body main article',H=['body main section article.utama.utama','body main #isi article.kini','body main article:has(.listrik)'];
-const rupa=(a,b,d)=>`background:linear-gradient(180deg,${a} 0%,${b} 45%,${d} 100%)!important;border:3px solid ${d}!important;border-radius:32px!important;color:#fff!important;opacity:1!important;outline:0!important;box-shadow:inset 0 2px 0 #ffffff99,inset 0 0 0 1px #ffffff40,0 0 0 2px #f4f6fa,0 6px 0 2px ${d},0 11px 14px #0009!important`;
-c.textContent=`${M}{${rupa('#f25a9d','#d21d6b','#8f0d47')};margin:4px 4px 14px!important;padding:10px 16px!important}
-${H.join(',')}{${rupa('#55cf62','#18983b','#08601f')}}
-${M} .nama,${M} .waktu,${M} .bulan b{color:#fff!important;text-shadow:0 1px 2px #0008}
-${M}.regu .nama{background:#0000002e!important;border-color:#ffffff55!important}
-${H.map(s=>s+' .bulan canvas.bola').join(',')}{filter:drop-shadow(0 0 9px #9fd8ff)!important}`;
-document.head.append(c)})();

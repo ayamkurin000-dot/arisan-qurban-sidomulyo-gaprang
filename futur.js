@@ -33,6 +33,10 @@ canvas.petir{position:absolute;inset:0;width:100%;height:100%;pointer-events:non
 document.head.append(css);
 const huruf=document.createElement('link');huruf.rel='stylesheet';huruf.href='https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap';document.head.append(huruf);
 
+// sudut sama untuk semua kartu; yang terjadwal berwarna hijau
+(()=>{const c=document.createElement('style');c.textContent=`body main article.regu{border-radius:32px!important;padding:10px 16px!important}
+body main article.regu.utama,body main article.regu:has(.listrik){--w:135!important}`;document.head.append(c)})();
+
 // bumi: benua sederhana [bujur, lintang, lebar, tinggi] dalam derajat
 const BENUA=[[20,5,22,30],[15,22,30,13],[45,50,55,20],[95,55,65,18],[105,32,28,18],[78,22,10,15],[-100,48,32,18],[-90,32,16,12],[-85,14,6,9],[-60,-8,20,22],[-66,-33,9,20],[134,-25,20,13],[113,-1,7,6],[102,0,4,7],[121,-2,3,5],[141,-5,9,4],[111,-7,7,1.6],[-42,73,15,11]];
 function warnaBumi(lon,lat){const x=lon*360-180,y=90-lat*180,g=peta[Math.min(H-1,lat*H|0)*W+(lon*W|0)]-.78;
@@ -67,7 +71,7 @@ const lihat=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting?tampak.add
 function pasang(){document.querySelectorAll('article.regu:not([data-f])').forEach(k=>{k.dataset.f=1;
  const b=k.querySelector('.bulan'),c=document.createElement('canvas'),p=document.createElement('canvas');
  c.className='bola';c.width=c.height=S;p.className='petir';b.prepend(c);k.append(p);
- k.n=+b.querySelector('b').textContent;k.kini=b.classList.contains('listrik');k.classList.toggle('mati',!k.kini);
+ k.n=+b.querySelector('b').textContent;k.kini=b.classList.contains('listrik');k.classList.toggle('mati',!k.kini&&!k.classList.contains('utama'));
  const wk=k.querySelector('.waktu:last-child');wk.textContent=wk.textContent.replace(', ','\n');k.bola=c;k.petir=p;k.jadwal=performance.now()+Math.random()*1800;k.sampai=0;
  bola(c,k.n,k.kini?.82:k.n/30,k.kini);if(k.kini)lihat.observe(k)})}
 new MutationObserver(pasang).observe(document.getElementById('isi').parentNode,{childList:true,subtree:true});pasang();
