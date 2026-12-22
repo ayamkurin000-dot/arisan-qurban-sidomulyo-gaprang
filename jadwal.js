@@ -101,3 +101,7 @@ try{
 (()=>{const c=document.createElement('style');c.textContent=`body main .atas{padding:12px 16px 14px;box-shadow:none}
 body main .atas::before{content:"";position:absolute;z-index:-1;inset:3px 2px 8px;border-radius:32px;border:2px solid #8e1f1f;background:linear-gradient(180deg,#f4caca 0%,#e37d7d 5%,#da4f4f 22%,#d33232 50%,#bf2a2a 70%,#aa2525 82%,#831d1d 100%);box-shadow:inset 0 2px 0 #ffffffaa,inset 0 -2px 3px #0005,0 5px 0 #6c1616,0 9px 12px #0009}
 body main .atas :is(h1,.musholla,p){color:#fff!important;text-shadow:0 1px 2px #5a0f0f!important}`;document.head.append(c)})();
+
+// bingkai header sama persis dengan kartu nama, warna merah
+(()=>{const c=document.createElement('style');c.textContent=`body main .atas{padding:14px 16px 16px}
+body main .atas::before{inset:3px 3px 9px;border-radius:32px;border:5px solid #ffc9c9;background:linear-gradient(180deg,#b82222 0%,#d93f3f 35%,#f57272 100%);box-shadow:0 0 0 1.5px #751212,inset 0 0 0 1px #751212,inset 0 3px 5px #0004,0 5px 0 1.5px #751212,0 10px 14px #0008}`;document.head.append(c)})();
