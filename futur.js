@@ -67,7 +67,7 @@ const lihat=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting?tampak.add
 function pasang(){document.querySelectorAll('article.regu:not([data-f])').forEach(k=>{k.dataset.f=1;
  const b=k.querySelector('.bulan'),c=document.createElement('canvas'),p=document.createElement('canvas');
  c.className='bola';c.width=c.height=S;p.className='petir';b.prepend(c);k.append(p);
- k.n=+b.querySelector('b').textContent;k.kini=b.classList.contains('listrik');
+ k.n=+b.querySelector('b').textContent;k.kini=b.classList.contains('listrik');k.classList.toggle('mati',!k.kini);
  const wk=k.querySelector('.waktu:last-child');wk.textContent=wk.textContent.replace(', ','\n');k.bola=c;k.petir=p;k.jadwal=performance.now()+Math.random()*1800;k.sampai=0;
  bola(c,k.n,k.kini?.82:k.n/30,k.kini);if(k.kini)lihat.observe(k)})}
 new MutationObserver(pasang).observe(document.getElementById('isi').parentNode,{childList:true,subtree:true});pasang();
@@ -100,3 +100,9 @@ const teks=p.textContent,i=teks.indexOf(', ');if(i<0)return;
 const nama=document.createElement('div');nama.className='musholla';nama.textContent=teks.slice(0,i);p.before(nama);p.textContent=teks.slice(i+2);
 const c=document.createElement('style');c.textContent=`.atas h1{font-size:21px!important}
 .musholla{font:400 17px/1.3 Anton,Impact,sans-serif;color:#fff0a0;margin:8px 0 2px;text-align:center}`;document.head.append(c)})();
+
+// kartu di luar jadwal hari ini: padam dan seragam
+(()=>{const c=document.createElement('style');c.textContent=`article.regu.mati{background:#111522!important;border:1.5px solid #333a4d!important;color:#aab2c4!important;box-shadow:0 5px 0 #080a12,0 10px 16px #0009!important;filter:none}
+.regu.mati .nama{background:#ffffff0a!important;border-color:#ffffff14;box-shadow:none}
+.regu.mati .waktu,.regu.mati .bulan b{color:#8a93a8!important}
+.regu.mati .bulan canvas.bola{filter:grayscale(1) brightness(.75)}`;document.head.append(c)})();
