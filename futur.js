@@ -86,3 +86,10 @@ function jalan(now){requestAnimationFrame(jalan);if(now-lalu<60)return;lalu=now;
   const s=[[3,3],[w-3,3],[w-3,h-3],[3,h-3]];s.forEach((q,i)=>petir(g,...q,...s[(i+1)%4]))})}
 if(!diam)requestAnimationFrame(jalan);
 })();
+
+// tombol Kembali dan judul menempel di atas saat digulir
+(()=>{const t=document.querySelector('main a.tbl'),h=document.querySelector('h1');if(!t||!h)return;
+const atas=document.createElement('div');atas.className='atas';t.before(atas);atas.append(t,h);
+const c=document.createElement('style');c.textContent=`main{overflow:visible!important}
+.atas{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:10px;padding:8px 0 11px;background:#081030;box-shadow:0 8px 12px #040713cc,0 -20px 0 #081030}
+.atas h1{flex:1;margin:0!important;font-size:19px!important;text-align:center}`;document.head.append(c)})();
