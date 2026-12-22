@@ -19,6 +19,8 @@ article.regu.sambar{filter:brightness(1.35);box-shadow:0 0 0 1px #dff6ff inset,0
 #isi,article.regu{font-family:system-ui,-apple-system,Roboto,sans-serif}
 .tbl{display:inline-flex;align-items:center;gap:7px;padding:5px 14px 5px 9px;border-radius:12px;background:linear-gradient(#1b2b55,#0b1430);border:1px solid #38bdf888;color:#e8f6ff!important;text-decoration:none;font:600 14px system-ui,sans-serif;box-shadow:0 4px 0 #050a1c,0 7px 12px #000a}
 select,input{font-size:13px!important;padding-top:7px!important;padding-bottom:7px!important}
+footer,footer p,header p{font-family:system-ui,-apple-system,Roboto,sans-serif!important;font-weight:400!important}
+footer p{font-size:12px!important;line-height:1.6}
 h1{font-size:24px!important}header p{font-size:12px!important}h2{font-size:16px!important}
 article.regu,article.regu.utama{margin-bottom:11px!important;padding:7px 10px!important;gap:9px;border-radius:13px!important}
 .regu .nama{font-size:13px!important;font-weight:600;padding:3px 8px!important;margin:2px 0!important;letter-spacing:.3px}
