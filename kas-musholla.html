@@ -35,15 +35,21 @@ article{display:grid;grid-template-columns:42px 1fr;gap:11px;margin-bottom:12px;
 article.masuk .nilai{color:#0d7a37}article.keluar .nilai{color:#c01d15}article.awal .nilai{color:#8a6100}
 .sisa{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding-top:6px;border-top:1px dashed #c99a22;font-size:11px;color:#56665c}
 .sisa b{color:#10241a}
-details{margin-bottom:10px}summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;border-radius:16px;border:2px solid #d9ab2c;background:linear-gradient(#1f6b41,#0c3b23);box-shadow:0 3px 0 #7a5605;font-weight:800}
-summary::-webkit-details-marker{display:none}summary span:last-child{text-align:right;font-size:10px;color:#bcd9c6;font-weight:600}summary b{display:block;font-size:15px;color:#ffe98a}
-summary::after{content:"▾";color:#ffe98a}details[open] summary::after{content:"▴"}details[open] summary{margin-bottom:12px}summary>span:first-child{margin-right:auto}
+.ringkasan{margin-top:14px;padding:11px 14px;border-radius:16px;background:#fbf1cf;color:#10241a;border:2px solid #d9ab2c;box-shadow:0 3px 0 #7a5605}
+.ringkasan>p{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;font-size:12px}.ringkasan>p b{font-size:15px}
+.ringkasan>.kecil{display:block;margin-top:2px;font-size:11px;color:#56665c;white-space:nowrap}
+summary{list-style:none;cursor:pointer;width:max-content;margin:8px 0 0 auto;padding:6px 18px;border-radius:99px;border:1px solid #e5b93c;background:linear-gradient(#22a04a,#0b5a2b);box-shadow:0 3px 0 #6b4300;color:#fff;font-size:12px;font-weight:800}
+summary::-webkit-details-marker{display:none}summary::after{content:" ▾"}details[open]>summary::after{content:" ▴"}
+details>article,details>.ringkasan,.kosong{margin-top:10px}.kosong{text-align:center;font-size:12px;color:#56665c}
+.lama{margin-top:14px}.lama>summary{margin:0 auto}
+#daftar{margin-top:18px}
 #info{text-align:center;padding:14px}#info:empty{display:none}
 </style></head><body><main>
 <a data-kb="KEMBALI" href="index.html">Kembali</a><script src="tombol.js"></script>
 <div class="atas"><h1>Kas Langgar &amp; Arwah</h1><div class="musholla">Musholla Mamba’ul Huda</div><p>Jl. Sido Mulyo Gaprang I, Rt.2 Rw.3, Kanigoro, Blitar</p></div>
 
-<section class="saldo" aria-live="polite"><div><h2>Saldo Saat Ini</h2><strong id="saldo">…</strong><small>Uang kas yang ada sekarang</small>
+<div id="lalu"></div>
+<section class="saldo" aria-live="polite"><div><h2 id="judul">Saldo Saat Ini</h2><strong id="saldo">…</strong><small>Uang kas yang ada sekarang</small>
 <div class="arus"><p class="masuk">▼ Masuk bulan ini<b id="masuk">…</b></p><p class="keluar">▲ Keluar bulan ini<b id="keluar">…</b></p></div></div></section>
 <p id="info" role="status">Memuat data…</p><div id="daftar"></div>
 </main>
@@ -92,26 +98,31 @@ function tampil(tb){
   if(pertama){const lain=baris.filter(x=>x!==pertama);if(lain.length)pertama.bln=Math.min(...lain.map(x=>x.bln));pertama.tgl=null}
   baris.sort((a,b)=>a.bln-b.bln||(b===pertama)-(a===pertama)||(a.tgl&&b.tgl?a.tgl-b.tgl:0));
   const aktif=Math.max(kini,...baris.map(x=>x.bln));
-  const daftarBulan=[...new Set([...baris.map(x=>x.bln),aktif])].sort((a,b)=>a-b);
-  let sisa=0;
-  $('daftar').textContent='';
-  daftarBulan.forEach((n,i)=>{
-    const isi=el('div');let masuk=0,keluar=0;
-    if(i>0)kartu(isi,'awal','Saldo pindahan',{uraian:'Sisa saldo '+namaBulan(daftarBulan[i-1])},sisa,sisa);
-    baris.filter(x=>x.bln===n).forEach(x=>{
-      if(x===pertama){sisa+=x.masuk-x.keluar;kartu(isi,'awal','Saldo pindahan',{uraian:'Sisa saldo '+namaBulan(n-1)},x.masuk-x.keluar,sisa);return}
+  // pembukuan mulai November 2026; saldo pindahan di Sheet = saldo awal bulan itu
+  const mulai=Math.min(2026*12+10,...baris.map(x=>x.bln));
+  let sisa=pertama?pertama.masuk-pertama.keluar:0;
+  const lama=el('details','lama');lama.append(el('summary',null,'Bulan lebih lama'));
+  for(let n=mulai;n<=aktif;n++){
+    const isi=el('div'),awalBulan=sisa;let masuk=0,keluar=0;
+    baris.filter(x=>x.bln===n&&x!==pertama).forEach(x=>{
       if(x.masuk){sisa+=x.masuk;masuk+=x.masuk;kartu(isi,'masuk','Uang masuk',x,x.masuk,sisa)}
       if(x.keluar){sisa-=x.keluar;keluar+=x.keluar;kartu(isi,'keluar','Uang keluar',x,x.keluar,sisa)}
     });
-    // bulan lalu dan bulan ini terbuka; yang lebih lama dilipat
-    if(i>=daftarBulan.length-2){
-      $('daftar').append(el('h3',null,namaBulan(n)),...isi.childNodes);
+    if(n===aktif){
+      $('judul').textContent=`Saldo Saat Ini (${BLN[n%12]})`;
+      $('masuk').textContent=rp(masuk);$('keluar').textContent=rp(keluar);
+      if(n>mulai)kartu($('daftar'),'awal','Saldo pindahan',{uraian:'Sisa saldo '+namaBulan(n-1)},awalBulan,awalBulan);
+      $('daftar').append(...isi.childNodes);
     }else{
-      const d=el('details'),r=el('summary'),ki=el('span',null,namaBulan(n)),ka=el('span',null,'Saldo akhir');
-      ka.append(el('b',null,rp(sisa)));r.append(ki,ka);d.append(r,...isi.childNodes);$('daftar').append(d);
+      const k=el('section','ringkasan'),a=el('p',null,'Saldo awal '+namaBulan(n)),d=el('details');
+      a.append(el('b',null,rp(awalBulan)));
+      d.append(el('summary',null,'Detail'));
+      if(isi.childNodes.length)d.append(...isi.childNodes);else d.append(el('p','kosong','Belum ada rincian.'));
+      k.append(a,el('p','kecil',`Pemasukan ${rp(masuk)} · Pengeluaran ${rp(keluar)}`),d);
+      // hanya bulan lalu yang tampil langsung, yang lebih lama dikumpulkan
+      if(n===aktif-1){if(lama.children.length>1)$('lalu').append(lama);$('lalu').append(k)}else lama.append(k);
     }
-    if(n===aktif){$('masuk').textContent=rp(masuk);$('keluar').textContent=rp(keluar)}
-  });
+  }
   $('saldo').textContent=rp(sisa);
   $('info').textContent=baris.length?'':'Belum ada data.';
 }
