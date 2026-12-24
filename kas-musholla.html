@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kas Musholla &amp; Kas Arwah — Musholla Mamba’ul Huda</title>
+<link rel="icon" href="logo.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,Roboto,sans-serif;background:#0b1511;color:#10241a;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:620px;margin:auto;padding:12px}
+header{text-align:center;color:#fff;padding:14px;border-radius:22px;border:3px solid #e5b93c;background:linear-gradient(#22a04a,#0b6128);box-shadow:0 5px 0 #6b4300}
+h1{font-size:21px;color:#ffe45c}header p{font-size:12px}
+a{color:#ffe45c;display:inline-block;margin:14px 0 4px;font-weight:700}
+input{font:inherit;width:100%;border-radius:12px;padding:11px}
+input{border:2px solid #e5b93c;margin-bottom:10px}
+.ringkas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.ringkas div{background:linear-gradient(#fffbe8,#f6e7a6);border-radius:14px;padding:10px;text-align:center;font-size:12px}
+.ringkas b{display:block;font-size:20px}
+article{background:#fffdf2;border:2px solid #d9ab2c;border-radius:14px;padding:9px 12px;margin-bottom:9px;box-shadow:0 3px 0 #7a5605}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}
+dt{color:#5d6f64;text-transform:capitalize}dd{text-align:right;font-weight:700;overflow-wrap:anywhere}
+#info{color:#fff;text-align:center;padding:14px}
+</style></head><body><main>
+<a href="index.html">← Menu utama</a>
+<header><h1>Kas Langgar &amp; Arwah</h1><p>Musholla Mamba’ul Huda, Jl. Sidomulyo, Gaprang, Kanigoro, Blitar</p></header>
+<input id="cari" type="search" placeholder="Cari nama atau keterangan" aria-label="Cari">
+<section class="ringkas" id="ringkas"></section><p id="info" role="status"></p><div id="daftar"></div>
+</main>
+<script>
+const ID='1pjkuOSVj4l9VJXkEReENKS-xYeyKn-1sNGEQwPuEhPg';
+const $=i=>document.getElementById(i),data={};const SUMBER={KasLanggar:'Langgar'}; // arwah dicatat di tab yang sama, ditandai (arwah)
+let urut=0;
+const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+const rp=n=>(n<0?'-':'')+'Rp '+Math.abs(n).toLocaleString('id-ID');
+const UANG=/masuk|keluar|jumlah|nominal|saldo|debet|debit|kredit|infaq|infak/i;
+function ambil(tab){return new Promise((ok,gagal)=>{
+  const f='cb'+(++urut),s=document.createElement('script'),t=setTimeout(()=>gagal(Error('waktu habis')),15000);
+  window[f]=j=>{clearTimeout(t);s.remove();j.status==='error'?gagal(Error(tab)):ok(j.table)};
+  s.onerror=()=>{clearTimeout(t);gagal(Error(tab))};
+  s.src=`https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?sheet=${tab}&headers=1&tqx=responseHandler:${f}`;
+  document.head.append(s);
+})}
+function olah(tb){
+  const label=tb.cols.map(c=>(c.label||'').trim().replace(/_/g,' '));
+  const baris=tb.rows.map(r=>label.map((k,i)=>{const c=r.c[i],v=c?.v??'';
+    const d=String(v).match(/^Date\((\d+),(\d+),(\d+)/);
+    let teks=d?new Date(+d[1],+d[2],+d[3]).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):String(c?.f??v);
+    if(typeof v==='number'&&UANG.test(k))teks=rp(v);
+    return{k,v,teks}}).filter(x=>x.k&&x.teks.trim()!=='')).filter(b=>b.length);
+  return{label,baris};
+}
+function ringkasan({label,baris}){
+  const isi=baris.filter(b=>!b.some(x=>/^\s*(sub)?(total|jumlah|saldo akhir)\b/i.test(x.teks)));
+  const kolom=re=>label.find(k=>re.test(k));
+  const angka=(b,k)=>{const x=b.find(y=>y.k===k);if(!x)return 0;if(typeof x.v==='number')return x.v;
+    const n=+String(x.v).replace(/[^\d]/g,'')||0;return /^\s*[-(]/.test(x.v)?-n:n};
+  const total=k=>isi.reduce((a,b)=>a+angka(b,k),0);
+  const m=kolom(/masuk|debet|debit/i),k=kolom(/keluar|kredit/i),s=kolom(/saldo/i),j=kolom(/jumlah|nominal|infaq|infak/i);
+  const hasil=[];
+  if(m)hasil.push(['Pemasukan',total(m)]);
+  if(k)hasil.push(['Pengeluaran',total(k)]);
+  if(s){const akhir=[...isi].reverse().find(b=>b.some(x=>x.k===s));if(akhir)hasil.push(['Saldo terakhir',angka(akhir,s)])}
+  else if(m&&k)hasil.push(['Saldo',total(m)-total(k)]);
+  else if(!m&&!k&&j){
+    const keluar=isi.filter(b=>b.some(x=>/jenis|kategori|tipe/i.test(x.k)&&/keluar/i.test(x.teks))).reduce((a,b)=>a+Math.abs(angka(b,j)),0);
+    if(keluar){const semua=total(j),masuk=semua-keluar;hasil.push(['Pemasukan',masuk],['Pengeluaran',keluar],['Saldo',masuk-keluar])}
+    else hasil.push(['Total',total(j)]);
+  }
+  return hasil;
+}
+function tampil(){
+  $('daftar').textContent='';$('ringkas').textContent='';
+  const semua=Object.keys(SUMBER).map(t=>data[t]);
+  if(semua.some(d=>d?.galat)){$('info').textContent='Data belum terbaca lengkap. Periksa internet lalu muat ulang.';return}
+  if(semua.some(d=>!d)){$('info').textContent='Memuat data…';return}
+  // ringkasan pemasukan, pengeluaran, saldo
+  let masuk=0,keluar=0,saldo=0;
+  semua.forEach(d=>{
+    const r=Object.fromEntries(ringkasan(d)),m=r.Pemasukan??r.Total??0,k=r.Pengeluaran??0;
+    masuk+=m;keluar+=k;saldo+=r['Saldo terakhir']??r.Saldo??m-k;
+  });
+  [['Pemasukan',masuk],['Pengeluaran',keluar],['Saldo',saldo]].forEach(([n,v])=>{const x=el('div',n);x.append(el('b',rp(v)));$('ringkas').append(x)});
+  const baris=data.KasLanggar.baris; // urutan mengikuti Sheet
+  const q=$('cari').value.trim().toLowerCase();
+  const cocok=baris.filter(b=>b.some(x=>x.teks.toLowerCase().includes(q)));
+  $('info').textContent=cocok.length?'':baris.length?'Tidak ditemukan.':'Belum ada data.';
+  cocok.forEach(b=>{const a=el('article'),l=el('dl');b.forEach(x=>l.append(el('dt',x.k),el('dd',x.teks)));a.append(l);$('daftar').append(a)});
+}
+Object.keys(SUMBER).forEach(tab=>ambil(tab).then(t=>data[tab]=olah(t)).catch(()=>data[tab]={galat:true}).finally(tampil));
+$('cari').oninput=tampil;tampil();
+</script></body></html>
