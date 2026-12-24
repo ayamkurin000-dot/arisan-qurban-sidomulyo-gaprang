@@ -35,7 +35,6 @@ article{display:grid;grid-template-columns:42px 1fr;gap:11px;margin-bottom:12px;
 article.masuk .nilai{color:#0d7a37}article.keluar .nilai{color:#c01d15}article.awal .nilai{color:#8a6100}
 .sisa{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding-top:6px;border-top:1px dashed #c99a22;font-size:11px;color:#56665c}
 .sisa b{color:#10241a}
-.petunjuk{text-align:center;font-size:11px;color:#bcd9c6;margin-bottom:10px}
 details{margin-bottom:10px}summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;border-radius:16px;border:2px solid #d9ab2c;background:linear-gradient(#1f6b41,#0c3b23);box-shadow:0 3px 0 #7a5605;font-weight:800}
 summary::-webkit-details-marker{display:none}summary span:last-child{text-align:right;font-size:10px;color:#bcd9c6;font-weight:600}summary b{display:block;font-size:15px;color:#ffe98a}
 summary::after{content:"▾";color:#ffe98a}details[open] summary::after{content:"▴"}details[open] summary{margin-bottom:12px}summary>span:first-child{margin-right:auto}
@@ -46,8 +45,7 @@ summary::after{content:"▾";color:#ffe98a}details[open] summary::after{content:
 
 <section class="saldo" aria-live="polite"><div><h2>Saldo Saat Ini</h2><strong id="saldo">…</strong><small>Uang kas yang ada sekarang</small>
 <div class="arus"><p class="masuk">▼ Masuk bulan ini<b id="masuk">…</b></p><p class="keluar">▲ Keluar bulan ini<b id="keluar">…</b></p></div></div></section>
-<h3 id="bulan">Riwayat Kas</h3><p id="info" role="status">Memuat data…</p><div id="daftar"></div>
-<section id="lalu" hidden><h3>Bulan Sebelumnya</h3><p class="petunjuk">Ketuk nama bulan untuk melihat riwayatnya</p></section>
+<p id="info" role="status">Memuat data…</p><div id="daftar"></div>
 </main>
 <script>
 // Hanya tab KasLanggar; uang arwah dicatat di tab yang sama dengan tanda (arwah)
@@ -96,7 +94,7 @@ function tampil(tb){
   const aktif=Math.max(kini,...baris.map(x=>x.bln));
   const daftarBulan=[...new Set([...baris.map(x=>x.bln),aktif])].sort((a,b)=>a-b);
   let sisa=0;
-  $('daftar').textContent='';$('lalu').querySelectorAll('details').forEach(d=>d.remove());
+  $('daftar').textContent='';
   daftarBulan.forEach((n,i)=>{
     const isi=el('div');let masuk=0,keluar=0;
     if(i>0)kartu(isi,'awal','Saldo pindahan',{uraian:'Sisa saldo '+namaBulan(daftarBulan[i-1])},sisa,sisa);
@@ -105,15 +103,14 @@ function tampil(tb){
       if(x.masuk){sisa+=x.masuk;masuk+=x.masuk;kartu(isi,'masuk','Uang masuk',x,x.masuk,sisa)}
       if(x.keluar){sisa-=x.keluar;keluar+=x.keluar;kartu(isi,'keluar','Uang keluar',x,x.keluar,sisa)}
     });
-    if(n===aktif){
-      $('bulan').textContent=namaBulan(n);$('daftar').append(...isi.childNodes);
-      $('masuk').textContent=rp(masuk);$('keluar').textContent=rp(keluar);
+    // bulan lalu dan bulan ini terbuka; yang lebih lama dilipat
+    if(i>=daftarBulan.length-2){
+      $('daftar').append(el('h3',null,namaBulan(n)),...isi.childNodes);
     }else{
       const d=el('details'),r=el('summary'),ki=el('span',null,namaBulan(n)),ka=el('span',null,'Saldo akhir');
-      ka.append(el('b',null,rp(sisa)));r.append(ki,ka);d.append(r,...isi.childNodes);
-      $('lalu').querySelector('.petunjuk').after(d); // bulan terbaru di atas
-      $('lalu').hidden=false;
+      ka.append(el('b',null,rp(sisa)));r.append(ki,ka);d.append(r,...isi.childNodes);$('daftar').append(d);
     }
+    if(n===aktif){$('masuk').textContent=rp(masuk);$('keluar').textContent=rp(keluar)}
   });
   $('saldo').textContent=rp(sisa);
   $('info').textContent=baris.length?'':'Belum ada data.';
