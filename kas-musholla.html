@@ -35,14 +35,19 @@ article{display:grid;grid-template-columns:42px 1fr;gap:11px;margin-bottom:12px;
 article.masuk .nilai{color:#0d7a37}article.keluar .nilai{color:#c01d15}article.awal .nilai{color:#8a6100}
 .sisa{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding-top:6px;border-top:1px dashed #c99a22;font-size:11px;color:#56665c}
 .sisa b{color:#10241a}
+.petunjuk{text-align:center;font-size:11px;color:#bcd9c6;margin-bottom:10px}
+details{margin-bottom:10px}summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;border-radius:16px;border:2px solid #d9ab2c;background:linear-gradient(#1f6b41,#0c3b23);box-shadow:0 3px 0 #7a5605;font-weight:800}
+summary::-webkit-details-marker{display:none}summary span:last-child{text-align:right;font-size:10px;color:#bcd9c6;font-weight:600}summary b{display:block;font-size:15px;color:#ffe98a}
+summary::after{content:"▾";color:#ffe98a}details[open] summary::after{content:"▴"}details[open] summary{margin-bottom:12px}summary>span:first-child{margin-right:auto}
 #info{text-align:center;padding:14px}#info:empty{display:none}
 </style></head><body><main>
 <a data-kb="KEMBALI" href="index.html">Kembali</a><script src="tombol.js"></script>
 <div class="atas"><h1>Kas Langgar &amp; Arwah</h1><div class="musholla">Musholla Mamba’ul Huda</div><p>Jl. Sido Mulyo Gaprang I, Rt.2 Rw.3, Kanigoro, Blitar</p></div>
 
 <section class="saldo" aria-live="polite"><div><h2>Saldo Saat Ini</h2><strong id="saldo">…</strong><small>Uang kas yang ada sekarang</small>
-<div class="arus"><p class="masuk">▼ Total uang masuk<b id="masuk">…</b></p><p class="keluar">▲ Total uang keluar<b id="keluar">…</b></p></div></div></section>
-<h3>Riwayat Kas</h3><p id="info" role="status">Memuat data…</p><div id="daftar"></div>
+<div class="arus"><p class="masuk">▼ Masuk bulan ini<b id="masuk">…</b></p><p class="keluar">▲ Keluar bulan ini<b id="keluar">…</b></p></div></div></section>
+<h3 id="bulan">Riwayat Kas</h3><p id="info" role="status">Memuat data…</p><div id="daftar"></div>
+<section id="lalu" hidden><h3>Bulan Sebelumnya</h3><p class="petunjuk">Ketuk nama bulan untuk melihat riwayatnya</p></section>
 </main>
 <script>
 // Hanya tab KasLanggar; uang arwah dicatat di tab yang sama dengan tanda (arwah)
@@ -51,35 +56,65 @@ const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const rp=n=>(n<0?'− ':'')+'Rp '+Math.abs(n).toLocaleString('id-ID');
 const angka=v=>typeof v==='number'?v:(/^\s*[-(]/.test(v)?-1:1)*(+String(v).replace(/,\d{1,2}$/,'').replace(/\D/g,'')||0);
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 function tanggal(c){
-  const d=String(c?.v??'').match(/^Date\((\d+),(\d+),(\d+)/);
-  return d?new Date(+d[1],+d[2],+d[3]).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):String(c?.f??c?.v??'');
+  const t=String(c?.v??'').trim();let m;
+  if((m=t.match(/^Date\((\d+),(\d+),(\d+)/)))return new Date(+m[1],+m[2],+m[3]);
+  if((m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)))return new Date(+m[1],m[2]-1,+m[3]);
+  if((m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/)))return new Date(+m[3],m[2]-1,+m[1]);
+  return null;
 }
-function kartu(jenis,judul,x,nilai,sisa){
+const kunci=d=>d.getFullYear()*12+d.getMonth();
+const namaBulan=n=>`${BLN[n%12]} ${Math.floor(n/12)}`;
+function kartu(wadah,jenis,judul,x,nilai,sisa){
   const a=el('article',jenis),ikon=el('div','ikon',{masuk:'↓',keluar:'↑',awal:'★'}[jenis]),isi=el('div');
   ikon.setAttribute('aria-hidden','true');
   const nama=el('p','nama',x.uraian.replace(/\s*\(arwah\)/i,''));
   if(/\(arwah\)/i.test(x.uraian))nama.append(el('span','lencana','Arwah'));
   const bawah=el('p','sisa'),s=el('span',null,'Saldo: ');s.append(el('b',null,rp(sisa)));
-  bawah.append(el('span',null,x.tanggal),s);
+  bawah.append(el('span',null,x.tgl?`${x.tgl.getDate()} ${namaBulan(kunci(x.tgl))}`:''),s);
   isi.append(el('p','jenis',judul),nama,el('span','nilai',(jenis==='masuk'?'+ ':jenis==='keluar'?'− ':'')+rp(nilai)),bawah);
-  a.append(ikon,isi);$('daftar').append(a);
+  a.append(ikon,isi);wadah.append(a);
 }
 function tampil(tb){
   const k=tb.cols.map(c=>(c.label||'').trim().toLowerCase());
   const iT=k.indexOf('tanggal'),iU=k.indexOf('uraian'),iM=k.indexOf('masuk'),iK=k.indexOf('keluar');
   if(iU<0||iM<0||iK<0)throw Error('judul kolom');
-  const baris=tb.rows.map(r=>({tanggal:iT<0?'':tanggal(r.c[iT]),uraian:String(r.c[iU]?.v??'').trim(),masuk:angka(r.c[iM]?.v??''),keluar:Math.abs(angka(r.c[iK]?.v??''))}))
+  let baris=tb.rows.map(r=>({tgl:iT<0?null:tanggal(r.c[iT]),uraian:String(r.c[iU]?.v??'').trim(),masuk:angka(r.c[iM]?.v??''),keluar:Math.abs(angka(r.c[iK]?.v??''))}))
     .filter(x=>(x.masuk||x.keluar)&&!/^(sub)?(total|jumlah|saldo akhir)\b/i.test(x.uraian));
+  // baris tanpa tanggal ikut bulan baris sebelumnya (atau tanggal pertama yang ada)
+  const kini=kunci(new Date());
+  let bln=baris.find(x=>x.tgl)?.tgl;bln=bln?kunci(bln):kini;
+  baris.forEach(x=>{if(x.tgl)bln=kunci(x.tgl);x.bln=bln});
+  // saldo pindahan hanya dipakai sekali (saldo awal pembukuan); bulan berikutnya dihitung otomatis
   const awal=x=>/saldo (pindahan|awal)/i.test(x.uraian);
-  baris.sort((a,b)=>awal(b)-awal(a)); // saldo pindahan selalu paling awal, lainnya sesuai urutan Sheet
-  let sisa=0,masuk=0,keluar=0;
-  $('daftar').textContent='';
-  baris.forEach(x=>{
-    if(x.masuk){sisa+=x.masuk;if(!awal(x))masuk+=x.masuk;kartu(awal(x)?'awal':'masuk',awal(x)?'Saldo awal':'Uang masuk',x,x.masuk,sisa)}
-    if(x.keluar){sisa-=x.keluar;keluar+=x.keluar;kartu('keluar','Uang keluar',x,x.keluar,sisa)}
+  const pertama=baris.find(awal);
+  baris=baris.filter(x=>!awal(x)||x===pertama);
+  if(pertama)pertama.bln=Math.min(...baris.map(x=>x.bln));
+  baris.sort((a,b)=>a.bln-b.bln||(b===pertama)-(a===pertama)||(a.tgl&&b.tgl?a.tgl-b.tgl:0));
+  const aktif=Math.max(kini,...baris.map(x=>x.bln));
+  const daftarBulan=[...new Set([...baris.map(x=>x.bln),aktif])].sort((a,b)=>a-b);
+  let sisa=0;
+  $('daftar').textContent='';$('lalu').querySelectorAll('details').forEach(d=>d.remove());
+  daftarBulan.forEach((n,i)=>{
+    const isi=el('div');let masuk=0,keluar=0;
+    if(i>0)kartu(isi,'awal','Saldo pindahan',{uraian:'Sisa saldo '+namaBulan(daftarBulan[i-1])},sisa,sisa);
+    baris.filter(x=>x.bln===n).forEach(x=>{
+      if(x===pertama){sisa+=x.masuk-x.keluar;kartu(isi,'awal','Saldo awal',x,x.masuk-x.keluar,sisa);return}
+      if(x.masuk){sisa+=x.masuk;masuk+=x.masuk;kartu(isi,'masuk','Uang masuk',x,x.masuk,sisa)}
+      if(x.keluar){sisa-=x.keluar;keluar+=x.keluar;kartu(isi,'keluar','Uang keluar',x,x.keluar,sisa)}
+    });
+    if(n===aktif){
+      $('bulan').textContent=namaBulan(n);$('daftar').append(...isi.childNodes);
+      $('masuk').textContent=rp(masuk);$('keluar').textContent=rp(keluar);
+    }else{
+      const d=el('details'),r=el('summary'),ki=el('span',null,namaBulan(n)),ka=el('span',null,'Saldo akhir');
+      ka.append(el('b',null,rp(sisa)));r.append(ki,ka);d.append(r,...isi.childNodes);
+      $('lalu').querySelector('.petunjuk').after(d); // bulan terbaru di atas
+      $('lalu').hidden=false;
+    }
   });
-  $('saldo').textContent=rp(sisa);$('masuk').textContent=rp(masuk);$('keluar').textContent=rp(keluar);
+  $('saldo').textContent=rp(sisa);
   $('info').textContent=baris.length?'':'Belum ada data.';
 }
 const gagal=()=>{$('info').textContent='Data belum terbaca. Periksa internet lalu muat ulang.'};
