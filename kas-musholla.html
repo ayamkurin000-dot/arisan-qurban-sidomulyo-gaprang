@@ -90,7 +90,8 @@ function tampil(tb){
   const awal=x=>/saldo (pindahan|awal)/i.test(x.uraian);
   const pertama=baris.find(awal);
   baris=baris.filter(x=>!awal(x)||x===pertama);
-  if(pertama)pertama.bln=Math.min(...baris.map(x=>x.bln));
+  // saldo pindahan di Sheet = saldo akhir bulan sebelum transaksi pertama (November 2026)
+  if(pertama){const lain=baris.filter(x=>x!==pertama);if(lain.length)pertama.bln=Math.min(...lain.map(x=>x.bln));pertama.tgl=null}
   baris.sort((a,b)=>a.bln-b.bln||(b===pertama)-(a===pertama)||(a.tgl&&b.tgl?a.tgl-b.tgl:0));
   const aktif=Math.max(kini,...baris.map(x=>x.bln));
   const daftarBulan=[...new Set([...baris.map(x=>x.bln),aktif])].sort((a,b)=>a-b);
@@ -100,7 +101,7 @@ function tampil(tb){
     const isi=el('div');let masuk=0,keluar=0;
     if(i>0)kartu(isi,'awal','Saldo pindahan',{uraian:'Sisa saldo '+namaBulan(daftarBulan[i-1])},sisa,sisa);
     baris.filter(x=>x.bln===n).forEach(x=>{
-      if(x===pertama){sisa+=x.masuk-x.keluar;kartu(isi,'awal','Saldo awal',x,x.masuk-x.keluar,sisa);return}
+      if(x===pertama){sisa+=x.masuk-x.keluar;kartu(isi,'awal','Saldo pindahan',{uraian:'Sisa saldo '+namaBulan(n-1)},x.masuk-x.keluar,sisa);return}
       if(x.masuk){sisa+=x.masuk;masuk+=x.masuk;kartu(isi,'masuk','Uang masuk',x,x.masuk,sisa)}
       if(x.keluar){sisa-=x.keluar;keluar+=x.keluar;kartu(isi,'keluar','Uang keluar',x,x.keluar,sisa)}
     });
