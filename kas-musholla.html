@@ -2,89 +2,90 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kas Musholla &amp; Kas Arwah — Musholla Mamba’ul Huda</title>
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@600;800&display=swap">
 <style>
 *{box-sizing:border-box;margin:0}
-body{font-family:system-ui,-apple-system,Roboto,sans-serif;background:#0b1511;color:#10241a;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-main{max-width:620px;margin:auto;padding:16px}
+body{font-family:Montserrat,system-ui,-apple-system,Roboto,sans-serif;background:radial-gradient(100% 480px at 50% 0,#1d4a31,#0b1511) no-repeat #0b1511;color:#fff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:560px;margin:auto;padding:16px}
 /* header: kapsul merah, sama dengan daftar ta'jil & imam tarawih */
-.atas{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;text-align:center;padding:14px 16px 16px;background:#0b1511}
+.atas{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;text-align:center;padding:14px 16px 16px}
 .atas::before{content:"";position:absolute;z-index:-1;inset:3px 3px 9px;border-radius:32px;border:5px solid #ffc9c9;background:linear-gradient(180deg,#b82222 0%,#d93f3f 35%,#f57272 100%);box-shadow:0 0 0 1.5px #751212,inset 0 0 0 1px #751212,inset 0 3px 5px #0004,0 5px 0 1.5px #751212,0 10px 14px #0008}
 .atas h1,.atas .musholla,.atas p{color:#fff;text-shadow:0 1px 2px #5a0f0f}
 .atas h1{font:400 21px/1.2 Anton,Impact,sans-serif}
 .atas .musholla{font:400 16px/1.2 Anton,Impact,sans-serif}
 .atas p{font:600 11px/1.3 Montserrat,system-ui,sans-serif}
-.ringkas{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
-.ringkas div{background:linear-gradient(#fffbe8,#f6e7a6);border-radius:14px;padding:10px;text-align:center;font-size:12px}
-.ringkas b{display:block;font-size:20px}
-article{background:#fffdf2;border:2px solid #d9ab2c;border-radius:14px;padding:9px 12px;margin-bottom:9px;box-shadow:0 3px 0 #7a5605}
-dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}
-dt{color:#5d6f64;text-transform:capitalize}dd{text-align:right;font-weight:700;overflow-wrap:anywhere}
-#info{color:#fff;text-align:center;padding:14px}
+.saldo{margin-top:16px;padding:6px;border-radius:26px;background:linear-gradient(135deg,#fff6bd,#e0ac2b 30%,#8f6206 55%,#ffe98a 80%,#b98a10);box-shadow:0 6px 0 #5a3d00,0 16px 28px #000a}
+.saldo>div{border-radius:21px;padding:20px 14px 14px;text-align:center;background:radial-gradient(120% 90% at 50% 0,#1f7a45,#0b3d24 60%,#062716);box-shadow:inset 0 0 0 1px #ffe98a66}
+.saldo h2{font-size:13px;font-weight:800;letter-spacing:.22em;color:#f6dc87;text-transform:uppercase}
+.saldo strong{display:block;font-size:clamp(32px,11vw,46px);font-weight:800;line-height:1.25;color:#ffe98a;text-shadow:0 2px 0 #3d2a00,0 0 18px #ffd84a55;white-space:nowrap}
+.saldo small{font-size:11px;color:#bcd9c6}
+.arus{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.arus p{border-radius:14px;padding:9px 4px;background:#ffffff12;border:1px solid #ffffff22;font-size:11px}
+.arus b{display:block;font-size:16px}
+.masuk b,.masuk .nilai{color:#6fe39a}.keluar b,.keluar .nilai{color:#ff9d94}
+h3{display:flex;align-items:center;gap:10px;margin:28px 0 14px;font:400 20px Anton,Impact,sans-serif;letter-spacing:.04em;color:#f6dc87}
+h3::before,h3::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#c99a22,transparent)}
+article{display:grid;grid-template-columns:42px 1fr;gap:11px;margin-bottom:12px;padding:12px;border-radius:18px;background:linear-gradient(#fffef8,#fbf1cf);color:#10241a;border:2px solid #d9ab2c;box-shadow:0 4px 0 #7a5605,0 9px 14px #0007}
+.ikon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;box-shadow:inset 0 2px 2px #fff7,0 3px 5px #0005}
+.masuk .ikon{background:linear-gradient(#2cb860,#0c6a30)}.keluar .ikon{background:linear-gradient(#f0635a,#a81912)}.awal .ikon{background:linear-gradient(#f4cf55,#9a6d05)}
+.jenis{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6b5a22}
+.nama{font-size:15px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.lencana{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#0f5b31;color:#ffe98a;font-size:10px;vertical-align:middle}
+.nilai{display:block;font-size:21px;font-weight:800;margin-top:2px}
+article.masuk .nilai{color:#0d7a37}article.keluar .nilai{color:#c01d15}article.awal .nilai{color:#8a6100}
+.sisa{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding-top:6px;border-top:1px dashed #c99a22;font-size:11px;color:#56665c}
+.sisa b{color:#10241a}
+#info{text-align:center;padding:14px}#info:empty{display:none}
 </style></head><body><main>
 <a data-kb="KEMBALI" href="index.html">Kembali</a><script src="tombol.js"></script>
 <div class="atas"><h1>Kas Langgar &amp; Arwah</h1><div class="musholla">Musholla Mamba’ul Huda</div><p>Jl. Sido Mulyo Gaprang I, Rt.2 Rw.3, Kanigoro, Blitar</p></div>
 
-<section class="ringkas" id="ringkas"></section><p id="info" role="status"></p><div id="daftar"></div>
+<section class="saldo" aria-live="polite"><div><h2>Saldo Saat Ini</h2><strong id="saldo">…</strong><small>Uang kas yang ada sekarang</small>
+<div class="arus"><p class="masuk">▼ Total uang masuk<b id="masuk">…</b></p><p class="keluar">▲ Total uang keluar<b id="keluar">…</b></p></div></div></section>
+<h3>Riwayat Kas</h3><p id="info" role="status">Memuat data…</p><div id="daftar"></div>
 </main>
 <script>
+// Hanya tab KasLanggar; uang arwah dicatat di tab yang sama dengan tanda (arwah)
 const ID='1pjkuOSVj4l9VJXkEReENKS-xYeyKn-1sNGEQwPuEhPg';
-const $=i=>document.getElementById(i),data={};const SUMBER={KasLanggar:'Langgar'}; // arwah dicatat di tab yang sama, ditandai (arwah)
-let urut=0;
-const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
-const rp=n=>(n<0?'-':'')+'Rp '+Math.abs(n).toLocaleString('id-ID');
-const UANG=/masuk|keluar|jumlah|nominal|saldo|debet|debit|kredit|infaq|infak/i;
-function ambil(tab){return new Promise((ok,gagal)=>{
-  const f='cb'+(++urut),s=document.createElement('script'),t=setTimeout(()=>gagal(Error('waktu habis')),15000);
-  window[f]=j=>{clearTimeout(t);s.remove();j.status==='error'?gagal(Error(tab)):ok(j.table)};
-  s.onerror=()=>{clearTimeout(t);gagal(Error(tab))};
-  s.src=`https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?sheet=${tab}&headers=1&tqx=responseHandler:${f}`;
-  document.head.append(s);
-})}
-function olah(tb){
-  const label=tb.cols.map(c=>(c.label||'').trim().replace(/_/g,' '));
-  const baris=tb.rows.map(r=>label.map((k,i)=>{const c=r.c[i],v=c?.v??'';
-    const d=String(v).match(/^Date\((\d+),(\d+),(\d+)/);
-    let teks=d?new Date(+d[1],+d[2],+d[3]).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):String(c?.f??v);
-    if(typeof v==='number'&&UANG.test(k))teks=rp(v);
-    return{k,v,teks}}).filter(x=>x.k&&x.teks.trim()!=='')).filter(b=>b.length);
-  return{label,baris};
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const rp=n=>(n<0?'− ':'')+'Rp '+Math.abs(n).toLocaleString('id-ID');
+const angka=v=>typeof v==='number'?v:(/^\s*[-(]/.test(v)?-1:1)*(+String(v).replace(/,\d{1,2}$/,'').replace(/\D/g,'')||0);
+function tanggal(c){
+  const d=String(c?.v??'').match(/^Date\((\d+),(\d+),(\d+)/);
+  return d?new Date(+d[1],+d[2],+d[3]).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):String(c?.f??c?.v??'');
 }
-function ringkasan({label,baris}){
-  const isi=baris.filter(b=>!b.some(x=>/^\s*(sub)?(total|jumlah|saldo akhir)\b/i.test(x.teks)));
-  const kolom=re=>label.find(k=>re.test(k));
-  const angka=(b,k)=>{const x=b.find(y=>y.k===k);if(!x)return 0;if(typeof x.v==='number')return x.v;
-    const n=+String(x.v).replace(/[^\d]/g,'')||0;return /^\s*[-(]/.test(x.v)?-n:n};
-  const total=k=>isi.reduce((a,b)=>a+angka(b,k),0);
-  const m=kolom(/masuk|debet|debit/i),k=kolom(/keluar|kredit/i),s=kolom(/saldo/i),j=kolom(/jumlah|nominal|infaq|infak/i);
-  const hasil=[];
-  if(m)hasil.push(['Pemasukan',total(m)]);
-  if(k)hasil.push(['Pengeluaran',total(k)]);
-  if(s){const akhir=[...isi].reverse().find(b=>b.some(x=>x.k===s));if(akhir)hasil.push(['Saldo terakhir',angka(akhir,s)])}
-  else if(m&&k)hasil.push(['Saldo',total(m)-total(k)]);
-  else if(!m&&!k&&j){
-    const keluar=isi.filter(b=>b.some(x=>/jenis|kategori|tipe/i.test(x.k)&&/keluar/i.test(x.teks))).reduce((a,b)=>a+Math.abs(angka(b,j)),0);
-    if(keluar){const semua=total(j),masuk=semua-keluar;hasil.push(['Pemasukan',masuk],['Pengeluaran',keluar],['Saldo',masuk-keluar])}
-    else hasil.push(['Total',total(j)]);
-  }
-  return hasil;
+function kartu(jenis,judul,x,nilai,sisa){
+  const a=el('article',jenis),ikon=el('div','ikon',{masuk:'↓',keluar:'↑',awal:'★'}[jenis]),isi=el('div');
+  ikon.setAttribute('aria-hidden','true');
+  const nama=el('p','nama',x.uraian.replace(/\s*\(arwah\)/i,''));
+  if(/\(arwah\)/i.test(x.uraian))nama.append(el('span','lencana','Arwah'));
+  const bawah=el('p','sisa'),s=el('span',null,'Saldo: ');s.append(el('b',null,rp(sisa)));
+  bawah.append(el('span',null,x.tanggal),s);
+  isi.append(el('p','jenis',judul),nama,el('span','nilai',(jenis==='masuk'?'+ ':jenis==='keluar'?'− ':'')+rp(nilai)),bawah);
+  a.append(ikon,isi);$('daftar').append(a);
 }
-function tampil(){
-  $('daftar').textContent='';$('ringkas').textContent='';
-  const semua=Object.keys(SUMBER).map(t=>data[t]);
-  if(semua.some(d=>d?.galat)){$('info').textContent='Data belum terbaca lengkap. Periksa internet lalu muat ulang.';return}
-  if(semua.some(d=>!d)){$('info').textContent='Memuat data…';return}
-  // ringkasan pemasukan, pengeluaran, saldo
-  let masuk=0,keluar=0,saldo=0;
-  semua.forEach(d=>{
-    const r=Object.fromEntries(ringkasan(d)),m=r.Pemasukan??r.Total??0,k=r.Pengeluaran??0;
-    masuk+=m;keluar+=k;saldo+=r['Saldo terakhir']??r.Saldo??m-k;
+function tampil(tb){
+  const k=tb.cols.map(c=>(c.label||'').trim().toLowerCase());
+  const iT=k.indexOf('tanggal'),iU=k.indexOf('uraian'),iM=k.indexOf('masuk'),iK=k.indexOf('keluar');
+  if(iU<0||iM<0||iK<0)throw Error('judul kolom');
+  const baris=tb.rows.map(r=>({tanggal:iT<0?'':tanggal(r.c[iT]),uraian:String(r.c[iU]?.v??'').trim(),masuk:angka(r.c[iM]?.v??''),keluar:Math.abs(angka(r.c[iK]?.v??''))}))
+    .filter(x=>(x.masuk||x.keluar)&&!/^(sub)?(total|jumlah|saldo akhir)\b/i.test(x.uraian));
+  const awal=x=>/saldo (pindahan|awal)/i.test(x.uraian);
+  baris.sort((a,b)=>awal(b)-awal(a)); // saldo pindahan selalu paling awal, lainnya sesuai urutan Sheet
+  let sisa=0,masuk=0,keluar=0;
+  $('daftar').textContent='';
+  baris.forEach(x=>{
+    if(x.masuk){sisa+=x.masuk;if(!awal(x))masuk+=x.masuk;kartu(awal(x)?'awal':'masuk',awal(x)?'Saldo awal':'Uang masuk',x,x.masuk,sisa)}
+    if(x.keluar){sisa-=x.keluar;keluar+=x.keluar;kartu('keluar','Uang keluar',x,x.keluar,sisa)}
   });
-  [['Pemasukan',masuk],['Pengeluaran',keluar],['Saldo',saldo]].forEach(([n,v])=>{const x=el('div',n);x.append(el('b',rp(v)));$('ringkas').append(x)});
-  const baris=data.KasLanggar.baris; // urutan mengikuti Sheet
+  $('saldo').textContent=rp(sisa);$('masuk').textContent=rp(masuk);$('keluar').textContent=rp(keluar);
   $('info').textContent=baris.length?'':'Belum ada data.';
-  baris.forEach(b=>{const a=el('article'),l=el('dl');b.forEach(x=>l.append(el('dt',x.k),el('dd',x.teks)));a.append(l);$('daftar').append(a)});
 }
-Object.keys(SUMBER).forEach(tab=>ambil(tab).then(t=>data[tab]=olah(t)).catch(()=>data[tab]={galat:true}).finally(tampil));
-tampil();
+const gagal=()=>{$('info').textContent='Data belum terbaca. Periksa internet lalu muat ulang.'};
+const batas=setTimeout(gagal,15000);
+window.terima=j=>{clearTimeout(batas);try{if(j.status==='error')throw Error();tampil(j.table)}catch(e){gagal()}};
+const sk=document.createElement('script');sk.onerror=gagal;
+sk.src=`https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?sheet=KasLanggar&headers=1&tqx=responseHandler:terima`;
+document.head.append(sk);
 </script></body></html>
