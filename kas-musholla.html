@@ -38,6 +38,7 @@ article.masuk .nilai{color:#0d7a37}article.keluar .nilai{color:#c01d15}article.a
 .ringkasan{margin-top:14px;padding:11px 14px;border-radius:16px;background:#fbf1cf;color:#10241a;border:2px solid #d9ab2c;box-shadow:0 3px 0 #7a5605}
 .ringkasan>p{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;font-size:12px}.ringkasan>p b{font-size:15px}
 .ringkasan>.kecil{display:block;margin-top:2px;font-size:11px;color:#56665c;white-space:nowrap}
+.ringkasan>.akhir{align-items:baseline;margin-top:8px;padding-top:8px;border-top:1px dashed #c99a22;font-weight:800}
 summary{list-style:none;cursor:pointer;width:max-content;margin:8px 0 0 auto;padding:6px 18px;border-radius:99px;border:1px solid #e5b93c;background:linear-gradient(#22a04a,#0b5a2b);box-shadow:0 3px 0 #6b4300;color:#fff;font-size:12px;font-weight:800}
 summary::-webkit-details-marker{display:none}summary::after{content:" ▾"}details[open]>summary::after{content:" ▴"}
 details>article,details>.ringkasan,.kosong{margin-top:10px}.kosong{text-align:center;font-size:12px;color:#56665c}
@@ -111,14 +112,14 @@ function tampil(tb){
     if(n===aktif){
       $('judul').textContent=`Saldo Saat Ini (${BLN[n%12]})`;
       $('masuk').textContent=rp(masuk);$('keluar').textContent=rp(keluar);
-      if(n>mulai)kartu($('daftar'),'awal','Saldo pindahan',{uraian:'Sisa saldo '+namaBulan(n-1)},awalBulan,awalBulan);
       $('daftar').append(...isi.childNodes);
     }else{
       const k=el('section','ringkasan'),a=el('p',null,'Saldo awal '+namaBulan(n)),d=el('details');
       a.append(el('b',null,rp(awalBulan)));
       d.append(el('summary',null,'Detail'));
       if(isi.childNodes.length)d.append(...isi.childNodes);else d.append(el('p','kosong','Belum ada rincian.'));
-      k.append(a,el('p','kecil',`Pemasukan ${rp(masuk)} · Pengeluaran ${rp(keluar)}`),d);
+      const akhir=el('p','akhir',`Saldo akhir ${BLN[n%12]} / awal ${BLN[(n+1)%12]}`);akhir.append(el('b',null,rp(sisa)));
+      k.append(a,el('p','kecil',`Pemasukan ${rp(masuk)} · Pengeluaran ${rp(keluar)}`),akhir,d);
       // hanya bulan lalu yang tampil langsung, yang lebih lama dikumpulkan
       if(n===aktif-1){if(lama.children.length>1)$('lalu').append(lama);$('lalu').append(k)}else lama.append(k);
     }
