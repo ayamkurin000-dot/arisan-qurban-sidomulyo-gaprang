@@ -14,8 +14,7 @@ main{max-width:620px;margin:auto;padding:16px}
 .atas h1{font:400 21px/1.2 Anton,Impact,sans-serif}
 .atas .musholla{font:400 16px/1.2 Anton,Impact,sans-serif}
 .atas p{font:600 11px/1.3 Montserrat,system-ui,sans-serif}
-input{font:inherit;width:100%;border-radius:12px;padding:11px;border:2px solid #e5b93c;margin:14px 0 10px}
-.ringkas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.ringkas{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
 .ringkas div{background:linear-gradient(#fffbe8,#f6e7a6);border-radius:14px;padding:10px;text-align:center;font-size:12px}
 .ringkas b{display:block;font-size:20px}
 article{background:#fffdf2;border:2px solid #d9ab2c;border-radius:14px;padding:9px 12px;margin-bottom:9px;box-shadow:0 3px 0 #7a5605}
@@ -26,7 +25,6 @@ dt{color:#5d6f64;text-transform:capitalize}dd{text-align:right;font-weight:700;o
 <a data-kb="KEMBALI" href="index.html">Kembali</a><script src="tombol.js"></script>
 <div class="atas"><h1>Kas Langgar &amp; Arwah</h1><div class="musholla">Musholla Mamba’ul Huda</div><p>Jl. Sido Mulyo Gaprang I, Rt.2 Rw.3, Kanigoro, Blitar</p></div>
 
-<input id="cari" type="search" placeholder="Cari nama atau keterangan" aria-label="Cari">
 <section class="ringkas" id="ringkas"></section><p id="info" role="status"></p><div id="daftar"></div>
 </main>
 <script>
@@ -84,11 +82,9 @@ function tampil(){
   });
   [['Pemasukan',masuk],['Pengeluaran',keluar],['Saldo',saldo]].forEach(([n,v])=>{const x=el('div',n);x.append(el('b',rp(v)));$('ringkas').append(x)});
   const baris=data.KasLanggar.baris; // urutan mengikuti Sheet
-  const q=$('cari').value.trim().toLowerCase();
-  const cocok=baris.filter(b=>b.some(x=>x.teks.toLowerCase().includes(q)));
-  $('info').textContent=cocok.length?'':baris.length?'Tidak ditemukan.':'Belum ada data.';
-  cocok.forEach(b=>{const a=el('article'),l=el('dl');b.forEach(x=>l.append(el('dt',x.k),el('dd',x.teks)));a.append(l);$('daftar').append(a)});
+  $('info').textContent=baris.length?'':'Belum ada data.';
+  baris.forEach(b=>{const a=el('article'),l=el('dl');b.forEach(x=>l.append(el('dt',x.k),el('dd',x.teks)));a.append(l);$('daftar').append(a)});
 }
 Object.keys(SUMBER).forEach(tab=>ambil(tab).then(t=>data[tab]=olah(t)).catch(()=>data[tab]={galat:true}).finally(tampil));
-$('cari').oninput=tampil;tampil();
+tampil();
 </script></body></html>
