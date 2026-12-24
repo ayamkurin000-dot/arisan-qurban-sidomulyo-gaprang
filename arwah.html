@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daftar Arwah — Musholla Mamba’ul Huda</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@600;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Montserrat,system-ui,sans-serif;background:radial-gradient(100% 480px at 50% 0,#1d4a31,#0b1511) no-repeat #0b1511;color:#fff;min-height:100vh}
+main{max-width:560px;margin:auto;padding:16px}
+.atas{margin:6px 0 20px;padding:18px 14px;text-align:center;border-radius:32px;border:5px solid #ffc9c9;background:linear-gradient(#b82222,#d93f3f 35%,#f57272);box-shadow:0 0 0 1.5px #751212,0 6px 0 1.5px #751212,0 12px 18px #0008;text-shadow:0 1px 2px #5a0f0f}
+.atas h1{font:400 23px/1.2 Anton,Impact,sans-serif}.atas p{font-size:12px;margin-top:3px}
+/* tombol bingkai emas, senada dengan tombol Kembali */
+.navi{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.panah{flex:none;width:52px;height:52px;padding:5px;border-radius:50%;border:1px solid #3f2e05;background:#a67c18;box-shadow:inset 0 1px 0 #d9b24a,0 5px 0 #5c4308,0 9px 12px #0007;cursor:pointer}
+.panah i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(#e8cf8a,#a87d17 48%,#5f4506);box-shadow:0 0 0 1px #6b4e0a,0 2px 3px #0007}
+.panah svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.panah:active{transform:translateY(3px);filter:brightness(1.2)}
+button:focus-visible{outline:3px solid #6cb0ff;outline-offset:2px}
+.hitung{flex:1;max-width:220px;padding:4px;border-radius:99px;background:#a67c18;border:1px solid #3f2e05;box-shadow:inset 0 1px 0 #d9b24a,0 5px 0 #5c4308,0 9px 12px #0007}
+.hitung span{display:block;padding:9px 4px;border-radius:99px;text-align:center;font-size:13px;font-weight:800;color:#2a1d02;background:linear-gradient(#f6ebc4,#d9c486);box-shadow:inset 0 2px 4px #0005}
+.titik{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+.titik button{width:14px;height:14px;padding:0;border:0;border-radius:50%;background:#ffffff40;cursor:pointer}
+.titik button[aria-current]{width:34px;border-radius:99px;background:linear-gradient(#ffe98a,#c99a22);box-shadow:0 3px 0 #5c4308}
+.kartu{--a:#17854a;--b:#07452a;--muda:#e4f6e8;padding:6px;border-radius:26px;background:linear-gradient(135deg,#fff6bd,#e0ac2b 30%,#8f6206 55%,#ffe98a 80%,#b98a10);box-shadow:0 8px 0 #5a3d00,0 20px 30px #000b;touch-action:pan-y}
+.kepala{padding:18px 12px;text-align:center;border-radius:21px 21px 0 0;background:radial-gradient(120% 120% at 50% 0,var(--a),var(--b))}
+.kepala small{font-size:12px;color:#ffe98a;font-weight:800}
+.kepala h2{font:400 25px/1.3 Anton,Impact,sans-serif;letter-spacing:.02em;text-shadow:0 3px 0 #0006;overflow-wrap:anywhere}
+.kepala p{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:99px;background:#ffe98a;color:#2a1d02;font-size:12px;font-weight:800;box-shadow:0 3px 0 #8f6206}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fffef8;color:#10241a;border-radius:0 0 21px 21px;overflow:hidden}
+th{padding:10px 8px;text-align:left;font-size:12px;background:linear-gradient(#ffe98a,#e6b93a);box-shadow:inset 0 -3px 0 #a67c18}
+td{padding:10px 8px;border-bottom:1px solid #0001;font-size:14px;font-weight:800;vertical-align:middle;overflow-wrap:anywhere}
+tbody tr:nth-child(even){background:var(--muda)}
+th:first-child,td:first-child{width:50px;text-align:center}
+.no{display:grid;place-items:center;width:30px;height:30px;margin:auto;border-radius:50%;color:#fff;font-size:12px;background:linear-gradient(var(--a),var(--b));box-shadow:inset 0 2px 2px #fff5,0 3px 4px #0006}
+.sebutan{display:block;font-size:11px;font-weight:600;color:#6b5a22}
+.sek{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:99px;font-size:10px;background:linear-gradient(#ffb547,#f08a12);color:#3a1d00;box-shadow:0 2px 0 #a65a00}
+#info{text-align:center;font-size:11px;color:#bcd9c6;margin-top:18px}
+</style></head><body><main>
+<a data-kb="KEMBALI" href="kas-musholla.html">Kembali</a><script src="tombol.js"></script>
+<div class="atas"><h1>Daftar Arwah</h1><p>Musholla Mamba’ul Huda, Gaprang, Kanigoro, Blitar</p></div>
+<nav class="navi" aria-label="Pindah keluarga">
+<button type="button" class="panah" id="prev" aria-label="Keluarga sebelumnya"><i><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></i></button>
+<div class="hitung"><span id="hitung" aria-live="polite"></span></div>
+<button type="button" class="panah" id="next" aria-label="Keluarga berikutnya"><i><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></i></button>
+</nav>
+<div class="titik" id="titik"></div>
+<section class="kartu" id="kartu"></section>
+<p id="info"></p>
+</main>
+<script>
+// Data cadangan: dipakai selama tab "Arwah" di Google Sheet belum ada / tidak terbaca
+const AWAL=[["Bp. Heri / St. Muhsinah","Bp.","Mubanan",""],["Bp. Heri / St. Muhsinah","Ibu","Siti Abidah",""],["Bp. Heri / St. Muhsinah","Mbah","H. Ahmad Tamyiz",""],["Bp. Heri / St. Muhsinah","Mbah","Warijah",""],["Bp. Heri / St. Muhsinah","Mbah","H. Abu Bakar",""],["Bp. Heri / St. Muhsinah","Mbah","Aminatun",""],["Bp. Heri / St. Muhsinah","Mbah","Buyut Usman","sekalian"],["Bp. Heri / St. Muhsinah","Mbah","Ky. Abdul Rohman",""],["Bp. Heri / St. Muhsinah","Mbokde","Rukami","sekalian"],["Bp. Heri / St. Muhsinah","Mbokde","Rukayah","sekalian"],["Bp. Heri / St. Muhsinah","Mbakyu","Mi'ati Khusnah",""],["Bp. Heri / St. Muhsinah","Bp.","K.H. Anwar Ahmad",""],["Bp. Heri / St. Muhsinah","Bulek","Yatimah",""],["Bp. Heri / St. Muhsinah","Pakde","Dawam","sekalian"],["Bp. Heri / St. Muhsinah","Ibu","Kasmonah",""],["Bp. Heri / St. Muhsinah","Bpk.","Musarpan",""],["Bp. Heri / St. Muhsinah","Ibu","Sumilah",""],["Bp. Heri / St. Muhsinah","Ibu","Hj. Fatimah",""],["Bp. Heri / St. Muhsinah","Adik","Fendi Hermawan",""],["Bp. Heri / St. Muhsinah","Adik","Imam Juremi",""],["Bp. Moh. Najib","Bp.","Mubanan",""],["Bp. Moh. Najib","Ibu","Siti Abidah",""],["Bp. Moh. Najib","Mbah","H. Ahmad Tamyiz",""],["Bp. Moh. Najib","Mbah","Warijah",""],["Bp. Moh. Najib","Mbah","H. Abu Bakar",""],["Bp. Moh. Najib","Mbah","Aminatun",""],["Bp. Moh. Najib","Mbah","Abdul Wahab","sekalian"],["Bp. Moh. Najib","Mbah","H. Shidiq","sekalian"],["Bp. Moh. Najib","Pakde","Abu","sekalian"],["Bp. Moh. Najib","Pakde","Dawam","sekalian"],["Bp. Moh. Najib","Mbokde","Rukami","sekalian"],["Bp. Moh. Najib","Mbokde","Rukayah","sekalian"],["Bp. Moh. Najib","Mbokde","Amin","sekalian"],["Bp. Moh. Najib","Mbakyu","Mi'ati Khusnah",""],["Bp. Moh. Najib","Paklek","Kaserin",""],["Bp. Moh. Najib","Bp.","Ky. Moh. Naf'an",""],["Bp. Moh. Najib","Bp.","Imam Bukhori",""],["Bp. Moh. Najib","Bp.","H. Kaserin",""],["Bp. Moh. Najib","Bp.","H. Nur Haini",""],["Bp. Arwani Ma'ruf / Siti Khotimah","Bp.","Mubanan",""],["Bp. Arwani Ma'ruf / Siti Khotimah","Ibu","Siti Abidah",""],["Bp. Arwani Ma'ruf / Siti Khotimah","Mbah","Isbadar","sekalian"],["Bp. Arwani Ma'ruf / Siti Khotimah","Bp.","H. Khoiruddin Fatchulilah",""],["Bp. Arwani Ma'ruf / Siti Khotimah","Mbah","H. Mukti","sekalian"],["Bp. Arwani Ma'ruf / Siti Khotimah","Mbah","K.H. Ma'ruf","sekalian"],["Bp. Arwani Ma'ruf / Siti Khotimah","Mbah","H. Ahmad Kasan","sekalian"],["Bp. Arwani Ma'ruf / Siti Khotimah","Mbah","Burnawi","sekalian"],["Bp. Arwani Ma'ruf / Siti Khotimah","Mbah","H. Asin","sekalian"],["Bp. Arwani Ma'ruf / Siti Khotimah","Mbah","H. Ahmad Tamyiz","sekalian"],["Bp. Arwani Ma'ruf / Siti Khotimah","Mbah","H. Abu Bakar","sekalian"],["Bp. Arwani Ma'ruf / Siti Khotimah","Bpk.","K.H. Jalal Machali","sekalian"],["Bp. Arwani Ma'ruf / Siti Khotimah","Bp.","K.H. Zainal Mustofa","sekalian"],["Bp. Arwani Ma'ruf / Siti Khotimah","","Ilma Muslihatin",""],["Bp. Arwani Ma'ruf / Siti Khotimah","","Washington Ahmad Isnaini",""],["Bp. Arwani Ma'ruf / Siti Khotimah","","Khoiriyah",""],["Bp. Arwani Ma'ruf / Siti Khotimah","Mbokde","Rukami","sekalian"],["Bp. Arwani Ma'ruf / Siti Khotimah","","Hj. Noor Chosijah",""]];
+const ID='1pjkuOSVj4l9VJXkEReENKS-xYeyKn-1sNGEQwPuEhPg';
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const WARNA=[['#17854a','#07452a','#e4f6e8'],['#1f6fd1','#0b2f6b','#e5effd'],['#8b3fc4','#3f1466','#f2e8fb'],['#d9480f','#6e1f03','#fdece2'],['#0e8c8c','#04454a','#e0f5f5'],['#c42366','#630a30','#fce6ef']];
+let kel=[],i=0;
+function susun(baris){
+  const m=new Map();
+  baris.forEach(([k,s,n,t])=>{if(!m.has(k))m.set(k,[]);m.get(k).push([s,n,t])});
+  kel=[...m];i=Math.min(i,kel.length-1);gambar();
+}
+function gambar(){
+  const [nama,isi]=kel[i],k=$('kartu');
+  ['--a','--b','--muda'].forEach((v,j)=>k.style.setProperty(v,WARNA[i%WARNA.length][j]));
+  const h=el('div','kepala');
+  h.append(el('small',null,'Arwah keluarga'),el('h2',null,nama),el('p',null,isi.length+' nama'));
+  const t=el('table'),hd=t.createTHead().insertRow(),b=t.createTBody();
+  ['No','Nama arwah'].forEach(x=>hd.append(el('th',null,x)));
+  isi.forEach(([s,n,ket],j)=>{
+    const r=b.insertRow(),td=r.insertCell();td.append(el('span','no',j+1));
+    const c=r.insertCell();if(s)c.append(el('span','sebutan',s));c.append(n);
+    if(ket)c.append(el('span','sek',ket));
+  });
+  k.replaceChildren(h,t);
+  $('hitung').textContent=`Keluarga ${i+1} dari ${kel.length}`;
+  $('titik').replaceChildren(...kel.map(([n],j)=>{const d=el('button');d.type='button';d.setAttribute('aria-label',n);if(j===i)d.setAttribute('aria-current','true');d.onclick=()=>{i=j;gambar()};return d}));
+}
+const geser=d=>{i=(i+d+kel.length)%kel.length;gambar()};
+$('prev').onclick=()=>geser(-1);$('next').onclick=()=>geser(1);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')geser(-1);if(e.key==='ArrowRight')geser(1)});
+let x0,y0;
+$('kartu').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+$('kartu').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))geser(dx<0?1:-1)});
+susun(AWAL);
+window.terima=j=>{
+  if(j.status==='error')return;
+  const k=j.table.cols.map(c=>(c.label||'').trim().toLowerCase());
+  const ik=k.indexOf('keluarga'),is=k.indexOf('sebutan'),inm=k.indexOf('nama'),it=k.indexOf('keterangan');
+  if(ik<0||inm<0)return; // tab Arwah belum ada: Google mengirim tab lain
+  const v=(r,n)=>String(r.c[n]?.v??'').trim();
+  const baris=j.table.rows.map(r=>[v(r,ik),v(r,is),v(r,inm),v(r,it)]).filter(x=>x[0]&&x[2]);
+  if(baris.length)susun(baris);
+};
+const sk=document.createElement('script');
+sk.src=`https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?sheet=Arwah&headers=1&tqx=responseHandler:terima`;
+document.head.append(sk);
+</script></body></html>
