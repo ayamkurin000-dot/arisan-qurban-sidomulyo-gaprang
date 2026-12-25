@@ -18,10 +18,7 @@ main{max-width:560px;margin:auto;padding:16px}
 button:focus-visible{outline:3px solid #6cb0ff;outline-offset:2px}
 .hitung{flex:1;max-width:220px;padding:4px;border-radius:99px;background:#a67c18;border:1px solid #3f2e05;box-shadow:inset 0 1px 0 #d9b24a,0 5px 0 #5c4308,0 9px 12px #0007}
 .hitung span{display:block;padding:9px 4px;border-radius:99px;text-align:center;font-size:13px;font-weight:800;color:#2a1d02;background:linear-gradient(#f6ebc4,#d9c486);box-shadow:inset 0 2px 4px #0005}
-.titik{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0}
-.titik button{width:14px;height:14px;padding:0;border:0;border-radius:50%;background:#ffffff40;cursor:pointer}
-.titik button[aria-current]{width:34px;border-radius:99px;background:linear-gradient(#ffe98a,#c99a22);box-shadow:0 3px 0 #5c4308}
-.kartu{--a:#17854a;--b:#07452a;--muda:#e4f6e8;padding:6px;border-radius:26px;background:linear-gradient(135deg,#fff6bd,#e0ac2b 30%,#8f6206 55%,#ffe98a 80%,#b98a10);box-shadow:0 8px 0 #5a3d00,0 20px 30px #000b;touch-action:pan-y}
+.kartu{margin-top:14px;--a:#17854a;--b:#07452a;--muda:#e4f6e8;padding:6px;border-radius:26px;background:linear-gradient(135deg,#fff6bd,#e0ac2b 30%,#8f6206 55%,#ffe98a 80%,#b98a10);box-shadow:0 8px 0 #5a3d00,0 20px 30px #000b;touch-action:pan-y}
 .kepala{padding:18px 12px;text-align:center;border-radius:21px 21px 0 0;background:radial-gradient(120% 120% at 50% 0,var(--a),var(--b))}
 .kepala small{font-size:12px;color:#ffe98a;font-weight:800}
 .kepala h2{font:400 25px/1.3 Anton,Impact,sans-serif;letter-spacing:.02em;text-shadow:0 3px 0 #0006;overflow-wrap:anywhere}
@@ -56,7 +53,6 @@ th:first-child,td:first-child{width:50px;text-align:center}
 <button type="button" class="hitung" id="buka" aria-haspopup="dialog" title="Lihat daftar keluarga"><span id="hitung" aria-live="polite"></span></button>
 <button type="button" class="panah" id="next" aria-label="Keluarga berikutnya"><i><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></i></button>
 </nav>
-<div class="titik" id="titik"></div>
 <section class="kartu" id="kartu"></section>
 <p id="info"></p>
 <dialog id="daftar" aria-label="Daftar keluarga">
@@ -92,7 +88,6 @@ function gambar(){
   });
   k.replaceChildren(h,t);
   $('hitung').textContent=`Keluarga ${i+1} dari ${kel.length}`;
-  $('titik').replaceChildren(...kel.map(([n],j)=>{const d=el('button');d.type='button';d.setAttribute('aria-label',n);if(j===i)d.setAttribute('aria-current','true');d.onclick=()=>{i=j;gambar()};return d}));
 }
 const geser=d=>{i=(i+d+kel.length)%kel.length;gambar()};
 $('prev').onclick=()=>geser(-1);$('next').onclick=()=>geser(1);
