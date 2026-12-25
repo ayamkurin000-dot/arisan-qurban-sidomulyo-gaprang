@@ -35,17 +35,32 @@ th:first-child,td:first-child{width:50px;text-align:center}
 .sebutan{display:block;font-size:11px;font-weight:600;color:#6b5a22}
 .sek{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:99px;font-size:10px;background:linear-gradient(#ffb547,#f08a12);color:#3a1d00;box-shadow:0 2px 0 #a65a00}
 #info{text-align:center;font-size:11px;color:#bcd9c6;margin-top:18px}
+.hitung{cursor:pointer;font:inherit}.hitung span::after{content:" ▾"}
+#daftar{margin:auto;width:min(92vw,520px);height:85vh;padding:12px;border:4px solid #e0ac2b;border-radius:24px;background:#10241a;color:#fff}
+#daftar[open]{display:flex;flex-direction:column;gap:10px}#daftar::backdrop{background:#000b}
+#daftar header{display:flex;justify-content:space-between;align-items:center;color:#ffe98a}
+#tutup{width:36px;height:36px;border:0;border-radius:50%;background:#b82222;color:#fff;cursor:pointer}
+#cari{padding:11px 14px;border:0;border-radius:99px;font:inherit;font-size:16px}
+#list{flex:1;overflow-y:auto;list-style:none;margin:0;padding:0;overscroll-behavior:contain}
+#list button{display:flex;gap:10px;width:100%;margin-bottom:6px;padding:11px 12px;border:0;border-radius:14px;background:#fffef8;color:#10241a;font:inherit;font-size:14px;font-weight:800;text-align:left;cursor:pointer}
+#list b{min-width:24px;color:#8f6206}#list small{margin-left:auto;white-space:nowrap;color:#666}
+#list button[aria-current]{background:linear-gradient(#ffe98a,#e6b93a)}
 </style></head><body><main>
 <a data-kb="KEMBALI" href="kas-musholla.html">Kembali</a><script src="tombol.js"></script>
 <div class="atas"><h1>Daftar Arwah</h1><p>Musholla Mamba’ul Huda, Gaprang, Kanigoro, Blitar</p></div>
 <nav class="navi" aria-label="Pindah keluarga">
 <button type="button" class="panah" id="prev" aria-label="Keluarga sebelumnya"><i><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></i></button>
-<div class="hitung"><span id="hitung" aria-live="polite"></span></div>
+<button type="button" class="hitung" id="buka" aria-haspopup="dialog" title="Lihat daftar keluarga"><span id="hitung" aria-live="polite"></span></button>
 <button type="button" class="panah" id="next" aria-label="Keluarga berikutnya"><i><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></i></button>
 </nav>
 <div class="titik" id="titik"></div>
 <section class="kartu" id="kartu"></section>
 <p id="info"></p>
+<dialog id="daftar" aria-label="Daftar keluarga">
+<header><b id="jml"></b><button type="button" id="tutup" aria-label="Tutup">✕</button></header>
+<input id="cari" type="search" placeholder="Cari nama keluarga…" aria-label="Cari nama keluarga">
+<ol id="list"></ol>
+</dialog>
 </main>
 <script>
 // Data cadangan: dipakai selama tab "Arwah" di Google Sheet belum ada / tidak terbaca
@@ -78,10 +93,18 @@ function gambar(){
 }
 const geser=d=>{i=(i+d+kel.length)%kel.length;gambar()};
 $('prev').onclick=()=>geser(-1);$('next').onclick=()=>geser(1);
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft')geser(-1);if(e.key==='ArrowRight')geser(1)});
+addEventListener('keydown',e=>{if($('daftar').open)return;if(e.key==='ArrowLeft')geser(-1);if(e.key==='ArrowRight')geser(1)});
 let x0,y0;
 $('kartu').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
 $('kartu').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))geser(dx<0?1:-1)});
+const saring=()=>{const q=$('cari').value.trim().toLowerCase();[...$('list').children].forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(q))};
+$('buka').onclick=()=>{
+  $('jml').textContent=`${kel.length} keluarga pemilik arwah`;$('cari').value='';
+  $('list').replaceChildren(...kel.map(([n,isi],j)=>{const li=el('li'),b=el('button');b.type='button';if(j===i)b.setAttribute('aria-current','true');
+    b.append(el('b',null,j+1),n,el('small',null,isi.length+' nama'));b.onclick=()=>{i=j;gambar();$('daftar').close();scrollTo(0,0)};li.append(b);return li}));
+  $('daftar').showModal();$('list').querySelector('[aria-current]')?.scrollIntoView({block:'center'});
+};
+$('tutup').onclick=()=>$('daftar').close();$('cari').oninput=saring;
 susun(AWAL);
 window.terima=j=>{
   if(j.status==='error')return;
