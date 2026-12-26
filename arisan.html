@@ -2049,7 +2049,15 @@ muatTitip();
     [/imam\s*hambali/i, "lagu/imam.mp3"],
     [/diana\s*ma.?ruf/i, "lagu/diana.mp3"],
     [/viandry/i, "lagu/viandry.mp3"],
-    [/sahia\s*dewi/i, "lagu/chacha.mp3"]
+    [/sahia\s*dewi/i, "lagu/chacha.mp3"],
+    [/nofita\s*ningrum/i, "lagu/nofi.mp3"],
+    [/darmadji/i, "lagu/darmadji.mp3"],
+    [/heru\s*margono/i, "lagu/heru.mp3"],
+    [/\brolin\b/i, "lagu/rolin.mp3"],
+    [/chantika\s*siwi/i, "lagu/siwi.mp3"],
+    [/iis\s*zuliana/i, "lagu/zuliana.mp3"],
+    [/ulfa\s*nur\s*hasanah/i, "lagu/ulfa.mp3"],
+    [/aram\s*lasono/i, "lagu/aram.mp3"]
   ];
   const idLagu = nama => (SONGS.find(x => x[0].test(nama)) || [])[1] || null;
   const pemutar = new Audio(); /* satu pemutar untuk semua lagu */
