@@ -2106,7 +2106,7 @@ muatTitip();
     const st = document.createElement("style");
     st.textContent = ".spekon{position:relative}.spekcv{position:absolute;left:-4px;top:-3px;width:calc(100% + 8px);height:calc(100% + 6px);pointer-events:none;z-index:3;border-radius:inherit}";
     document.head.appendChild(st);
-    const BAR = 30, tinggi = new Float32Array(BAR), puncak = new Float32Array(BAR);
+    const BAR = 30, tinggi = new Float32Array(BAR), puncak = new Float32Array(BAR), laju = new Float32Array(BAR);
     let kuat = 0.35, actx = null, an = null, data = null, raf = 0, berkasAktif = null, el = null, nolFrame = 0, t0 = 0;
     /* analisis suara hanya dipasang bila halaman dibuka lewat http/https (satu asal dengan lagu);
        selain itu (atau bila gagal) spektrum tetap tampil sebagai animasi irama */
@@ -2125,6 +2125,8 @@ muatTitip();
       } catch (e) { an = false; }
     }
     function cari() {
+      const tombol = daftar.querySelector(`.rekap [data-lagu="${berkasAktif}"]`);
+      if (tombol) return tombol;
       const baris = daftar.querySelectorAll(".row .who");
       for (const w of baris) if (idLagu(w.textContent) === berkasAktif) return w;
       return null;
@@ -2163,21 +2165,27 @@ muatTitip();
       for (let i = 0; i < BAR; i++) {
         const v = nilai(i, t);
         tinggi[i] = v > tinggi[i] ? v : tinggi[i] * 0.6 + v * 0.4; /* naik seketika, turun sangat cepat */
-        puncak[i] = Math.max(tinggi[i], puncak[i] - 0.035);
-        const h = Math.max(2 * dpr, tinggi[i] * H * 0.36), x = i * lebar + x0;
+        const rekap = !!el.dataset.lagu; /* tombol rekap: model drop, tutup puncak jatuh makin cepat */
+        if (!rekap) puncak[i] = Math.max(tinggi[i], puncak[i] - 0.035);
+        else if (tinggi[i] >= puncak[i]) { puncak[i] = tinggi[i]; laju[i] = 0; }
+        else { laju[i] += 0.0016; puncak[i] = Math.max(tinggi[i], puncak[i] - laju[i]); }
+        const skala = rekap ? 0.82 : 0.36;
+        const h = Math.max(2 * dpr, tinggi[i] * H * skala), x = i * lebar + x0;
         const hue = i / (BAR - 1) * 300; /* pelangi: merah -> kuning -> hijau -> biru -> ungu */
+        c.globalAlpha = rekap ? 0.55 : 1;
         c.fillStyle = `hsl(${hue},95%,55%)`; c.shadowColor = `hsla(${hue},100%,60%,.8)`; /* warna polos per batang, tanpa gradasi */
         c.beginPath();
         if (c.roundRect) c.roundRect(x, H - h, isi, h, rad); else c.rect(x, H - h, isi, h);
         c.fill();
         c.shadowBlur = 0;
-        c.fillStyle = "rgba(255,255,255,.9)";
-        c.fillRect(x, Math.max(0, H - puncak[i] * H * 0.36 - 3 * dpr), isi, 1.5 * dpr);
+        c.globalAlpha = 1;
+        c.fillStyle = rekap ? `hsl(${hue},100%,38%)` : "rgba(255,255,255,.9)";
+        c.fillRect(x, Math.max(0, H - puncak[i] * H * skala - 3 * dpr), isi, (rekap ? 2.5 : 1.5) * dpr);
         c.shadowBlur = 5 * dpr;
       }
     }
     function mulai(b) {
-      berkasAktif = b; el = null; nolFrame = 0; t0 = performance.now(); tinggi.fill(0); puncak.fill(0);
+      berkasAktif = b; el = null; nolFrame = 0; t0 = performance.now(); tinggi.fill(0); puncak.fill(0); laju.fill(0);
       cancelAnimationFrame(raf); raf = requestAnimationFrame(gambar);
     }
     function stop() {
