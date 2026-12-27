@@ -1443,7 +1443,7 @@ function renderList() {
 function rekapKelompok() {
   const g = DATA.find(x => x.id === state.group), st = groupStats(g, state.period);
   const target = st.rows.length * TARGET;
-  const baris = (cls, label, v, mp3) => `<div class="${cls}"${g.id === 1 ? ` data-lagu="lagu/${mp3}.mp3" role="button" tabindex="0"` : ""}><span>${g.id === 1 ? "▶ " : ""}${label}</span><span class="acc"><span>Rp</span><span>${v.toLocaleString("id-ID")}</span></span></div>`;
+  const baris = (cls, label, v, mp3) => `<div class="${cls}" data-lagu="lagu/${mp3}${g.id === 1 ? "" : g.id}.mp3" role="button" tabindex="0"><span>▶ ${label}</span><span class="acc"><span>Rp</span><span>${v.toLocaleString("id-ID")}</span></span></div>`;
   return `<li class="rekap"><h2>Kelompok ${g.id} · ${state.period}H</h2>` +
     baris("bayar", "Sudah terbayar", st.total, "sudah") +
     baris("sisa", "Kurang", target - st.total, "kurang") +
@@ -2091,7 +2091,7 @@ muatTitip();
     if (p && p.catch) p.catch(e => { if (e.name !== "AbortError" && laguAktif === berkas) { laguAktif = null; spek.stop(); } });
   }
 
-  /* tombol rekap Kelompok 1: ketuk untuk putar, ketuk lagi untuk berhenti */
+  /* tombol rekap tiap kelompok: ketuk untuk putar, ketuk lagi untuk berhenti */
   const tekanRekap = e => {
     if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
     const b = e.target.closest(".rekap [data-lagu]");
