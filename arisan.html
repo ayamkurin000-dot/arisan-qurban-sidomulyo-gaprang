@@ -2026,7 +2026,7 @@ muatTitip();
     [/wika/i, "lagu/wika.mp3"],
     [/charisya/i, "lagu/charisya.mp3"],
     [/rofiq\s+ashari/i, "lagu/rofiq.mp3"],
-    [/toyani/i, "lagu/toyani.mp3"],
+    [/toyani/i, "lagu/yani.mp3"],
     [/abd(ul)?\.?\s*azi[sz](?!ah)/i, "lagu/aziz.mp3"],
     [/nur\s*azizah/i, "lagu/azizah.mp3"],
     [/etik/i, "lagu/etik.mp3"],
@@ -2057,7 +2057,15 @@ muatTitip();
     [/chantika\s*siwi/i, "lagu/siwi.mp3"],
     [/iis\s*zuliana/i, "lagu/zuliana.mp3"],
     [/ulfa\s*nur\s*hasanah/i, "lagu/ulfa.mp3"],
-    [/aram\s*lasono/i, "lagu/aram.mp3"]
+    [/aram\s*lasono/i, "lagu/aram.mp3"],
+    [/satoyan/i, "lagu/toyan.mp3"],
+    [/heri\s*cahyono/i, "lagu/heric.mp3"],
+    [/qaliya\s*milana/i, "lagu/qaliya.mp3"],
+    [/rahma\s*nur/i, "lagu/ifa.mp3"],
+    [/ali\s*nurdin/i, "lagu/ali.mp3"],
+    [/faisal\s*septiyan/i, "lagu/faisal.mp3"],
+    [/dini\s*nanda/i, "lagu/dini.mp3"],
+    [/musritah/i, "lagu/musritah.mp3"]
   ];
   const idLagu = nama => (SONGS.find(x => x[0].test(nama)) || [])[1] || null;
   const pemutar = new Audio(); /* satu pemutar untuk semua lagu */
