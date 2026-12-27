@@ -330,6 +330,9 @@ button,input{font:inherit;color:inherit}
 .rekap h2{margin:0;padding:8px 14px;background:var(--hero);color:var(--hero-ink);font-size:14px;text-align:center}
 .rekap div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px}
 .rekap .acc{width:124px}
+.rekap [data-lagu].spekon .spekcv{left:0;top:0;width:100%;height:100%;z-index:0}
+.rekap [data-lagu].spekon{background:#000!important;color:#fff!important;isolation:isolate;min-height:64px}
+.rekap [data-lagu].spekon>span{position:relative;z-index:1;text-shadow:0 0 3px #000,0 1px 2px #000}
 .rekap [data-lagu]{cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);border-bottom:1px solid var(--line)}
 .rekap [data-lagu]:active{transform:translateY(2px);box-shadow:none}
 .rekap .bayar{background:var(--lunas-bg);color:var(--lunas)}
@@ -2106,7 +2109,7 @@ muatTitip();
     const st = document.createElement("style");
     st.textContent = ".spekon{position:relative}.spekcv{position:absolute;left:-4px;top:-3px;width:calc(100% + 8px);height:calc(100% + 6px);pointer-events:none;z-index:3;border-radius:inherit}";
     document.head.appendChild(st);
-    const BAR = 30, tinggi = new Float32Array(BAR), puncak = new Float32Array(BAR), laju = new Float32Array(BAR);
+    const BAR = 30, tinggi = new Float32Array(BAR), puncak = new Float32Array(BAR);
     let kuat = 0.35, actx = null, an = null, data = null, raf = 0, berkasAktif = null, el = null, nolFrame = 0, t0 = 0;
     /* analisis suara hanya dipasang bila halaman dibuka lewat http/https (satu asal dengan lagu);
        selain itu (atau bila gagal) spektrum tetap tampil sebagai animasi irama */
@@ -2160,32 +2163,50 @@ muatTitip();
       }
       const c = cv.getContext("2d");
       c.clearRect(0, 0, W, H);
+      if (el.dataset.lagu) { muncrat(c, W, H, dpr, t); return; } /* tombol rekap: air muncrat */
       const lebar = W / BAR, isi = lebar * 0.68, x0 = (lebar - isi) / 2, rad = Math.min(isi / 2, 3 * dpr);
       c.shadowBlur = 5 * dpr;
       for (let i = 0; i < BAR; i++) {
         const v = nilai(i, t);
         tinggi[i] = v > tinggi[i] ? v : tinggi[i] * 0.6 + v * 0.4; /* naik seketika, turun sangat cepat */
-        const rekap = !!el.dataset.lagu; /* tombol rekap: model drop, tutup puncak jatuh makin cepat */
-        if (!rekap) puncak[i] = Math.max(tinggi[i], puncak[i] - 0.035);
-        else if (tinggi[i] >= puncak[i]) { puncak[i] = tinggi[i]; laju[i] = 0; }
-        else { laju[i] += 0.0016; puncak[i] = Math.max(tinggi[i], puncak[i] - laju[i]); }
-        const skala = rekap ? 0.82 : 0.36;
-        const h = Math.max(2 * dpr, tinggi[i] * H * skala), x = i * lebar + x0;
+        puncak[i] = Math.max(tinggi[i], puncak[i] - 0.035);
+        const h = Math.max(2 * dpr, tinggi[i] * H * 0.36), x = i * lebar + x0;
         const hue = i / (BAR - 1) * 300; /* pelangi: merah -> kuning -> hijau -> biru -> ungu */
-        c.globalAlpha = rekap ? 0.55 : 1;
         c.fillStyle = `hsl(${hue},95%,55%)`; c.shadowColor = `hsla(${hue},100%,60%,.8)`; /* warna polos per batang, tanpa gradasi */
         c.beginPath();
         if (c.roundRect) c.roundRect(x, H - h, isi, h, rad); else c.rect(x, H - h, isi, h);
         c.fill();
         c.shadowBlur = 0;
-        c.globalAlpha = 1;
-        c.fillStyle = rekap ? `hsl(${hue},100%,38%)` : "rgba(255,255,255,.9)";
-        c.fillRect(x, Math.max(0, H - puncak[i] * H * skala - 3 * dpr), isi, (rekap ? 2.5 : 1.5) * dpr);
+        c.fillStyle = "rgba(255,255,255,.9)";
+        c.fillRect(x, Math.max(0, H - puncak[i] * H * 0.36 - 3 * dpr), isi, 1.5 * dpr);
         c.shadowBlur = 5 * dpr;
       }
     }
+    let tetes = [];
+    /* air muncrat: tiap pancuran menyemburkan tetesan setinggi level suaranya, lalu jatuh kena gravitasi */
+    function muncrat(c, W, H, dpr, t) {
+      c.fillStyle = "#000"; c.fillRect(0, 0, W, H);
+      const lebar = W / BAR, g = H * 0.006;
+      for (let i = 0; i < BAR; i++) {
+        const v = nilai(i, t), x = (i + 0.5) * lebar;
+        if (v > 0.12) for (let n = 0; n < (v > 0.55 ? 3 : 1); n++) {
+          tetes.push({ x, y: H, vx: (Math.random() - 0.5) * lebar * 0.12,
+            vy: -Math.sqrt(2 * g * H * v * 0.9) * (0.75 + Math.random() * 0.25), r: (0.7 + Math.random() * 1.4) * dpr });
+        }
+        /* genangan di dasar ikut bergelombang */
+        c.fillStyle = "rgba(0,150,255,.7)";
+        c.fillRect(i * lebar, H - (2 + v * 5) * dpr, lebar + 1, (2 + v * 5) * dpr);
+      }
+      tetes = tetes.filter(p => { p.vy += g; p.x += p.vx; p.y += p.vy; return p.y < H; }).slice(-700);
+      for (const p of tetes) {
+        c.fillStyle = p.vy < 0 ? "#7fe3ff" : "#2f9bff";
+        c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill();
+      }
+    }
     function mulai(b) {
-      berkasAktif = b; el = null; nolFrame = 0; t0 = performance.now(); tinggi.fill(0); puncak.fill(0); laju.fill(0);
+      tetes = [];
+
+      berkasAktif = b; el = null; nolFrame = 0; t0 = performance.now(); tinggi.fill(0); puncak.fill(0);
       cancelAnimationFrame(raf); raf = requestAnimationFrame(gambar);
     }
     function stop() {
