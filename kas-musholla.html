@@ -150,7 +150,7 @@ function cetakLaporan(){
   if(!d.rows.length)baris(b,[['-'],['-'],['Tidak ada transaksi'],[0,'angka'],[0,'angka'],[d.akhir,'angka']]);
   t.append(h,b);
   const ttd=el('div','ttd'),hari=new Date();
-  ['Ketua Takmir','Bendahara'].forEach((j,i)=>{const p=el('p');p.append(i?`Gaprang, ${hari.getDate()} ${namaBulan(kunci(hari))}`:'Mengetahui,',el('br'),j,el('br'),el('br'),el('br'),el('br'),el('b',null,i?'Abdul Azis':'Ky. Saifudin Zuhri'));ttd.append(p)});
+  ['Ketua Takmir','Bendahara'].forEach((j,i)=>{const p=el('p');p.append(i?`Gaprang, ${hari.getDate()} ${namaBulan(kunci(hari))}`:'Mengetahui,',el('br'),j,el('br'),el('br'),el('br'),el('br'),el('b',null,i?'( Abdul Azis )':'( Ky. Saifudin Zuhri )'));ttd.append(p)});
   w.append(ring,t,ttd);
   window.print();
 }
