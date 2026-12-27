@@ -71,7 +71,11 @@ body::before,body::after{display:none!important}
 #cetak thead th{text-align:center;background:#ddd;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #cetak .angka{white-space:nowrap;width:1%;min-width:2.6cm}
 #cetak .akun{display:flex;justify-content:space-between;gap:10px}
-#cetak td:nth-child(2){white-space:nowrap}
+#cetak .rinci th,#cetak .rinci td{padding:4px 5px}
+#cetak .rinci td:nth-child(-n+2),#cetak .rinci th:nth-child(-n+2){text-align:center;width:1%;white-space:nowrap}
+#cetak .rinci th:nth-child(3){width:auto}
+#cetak .rinci .angka{min-width:2.3cm}
+#cetak .rinci .akun{gap:5px}
 #cetak table{font-size:10.5pt}
 #cetak tr{break-inside:avoid}
 #cetak .ttd{display:flex;justify-content:space-around;margin-top:24px;text-align:center;break-inside:avoid}
@@ -134,9 +138,9 @@ function cetakLaporan(){
   const w=$('cetak');w.replaceChildren(el('h1',null,'Musholla Mamba’ul Huda'),el('h2',null,`Laporan Kas Langgar & Arwah — ${namaBulan(d.n)}`));
   const baris=(t,sel,tag)=>{const tr=el('tr');sel.forEach(([v,c])=>{const s=el(tag||'td',c);s.append(c==='angka'&&typeof v==='number'?uang(v):String(v));tr.append(s)});t.append(tr)};
   const ring=el('table');
-  [['Uang awal bulan',d.awal],['Ditambah uang masuk',d.masuk],['Dikurangi uang keluar',d.keluar],['SISA UANG KAS',d.akhir]]
+  [['Uang awal bulan',d.awal],['Uang masuk',d.masuk],['Uang keluar',d.keluar],['SISA UANG KAS',d.akhir]]
     .forEach(([l,v],i)=>baris(ring,[[l],[v,'angka']],i===3?'th':'td'));
-  const t=el('table'),h=el('thead'),b=el('tbody');
+  const t=el('table','rinci'),h=el('thead'),b=el('tbody');
   baris(h,['No','Tanggal','Keterangan','Uang Masuk','Uang Keluar','Sisa'].map(x=>[x]),'th');
   d.rows.forEach((x,i)=>baris(b,[[i+1],[x.tgl?tglPendek(x.tgl):'-'],[x.uraian],
     [x.masuk||0,'angka'],[x.keluar||0,'angka'],[x.sisa,'angka']]));
