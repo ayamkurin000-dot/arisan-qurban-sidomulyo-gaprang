@@ -2111,12 +2111,12 @@ muatTitip();
     const kulit = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" stitchTiles="stitch"/><feDiffuseLighting surfaceScale="2.2" diffuseConstant="1.15" lighting-color="#d3ecdc"><feDistantLight azimuth="225" elevation="60"/></feDiffuseLighting></filter><rect width="100%" height="100%" filter="url(#f)"/></svg>');
     st.textContent = `.lirp{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));margin:auto;max-width:720px;height:78vh;z-index:9000;display:flex;flex-direction:column;background:#cfe8d8 url("${kulit}");color:#0b2415;border:2px solid #3f7d5a;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden}
 .lirp[hidden]{display:none}
-.lirh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-bottom:1px solid #3f7d5a;font-weight:700}
-.lirh button{min-width:44px;min-height:44px;border:0;border-radius:10px;background:#14472b;color:#fff;font:700 15px sans-serif;padding:0 14px;cursor:pointer}
+.lirh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 8px 16px;background:#14472b;color:#ffe9a8;border-bottom:3px solid #c9a227;font:700 17px/1.35 sans-serif;flex:none}
+.lirh button{min-width:44px;min-height:44px;border:0;border-radius:10px;flex:none;background:#b3261e;color:#fff;font:700 14px sans-serif;padding:0 14px;cursor:pointer}
 .liri{flex:1;overflow-y:auto;position:relative;min-height:0;padding:16vh 14px;text-align:center}
-.liri p{margin:0;padding:8px 6px;border-radius:10px;font:600 21px/1.7 Georgia,"Amiri","Noto Naskh Arabic",serif;min-height:1.7em;unicode-bidi:plaintext}
-.liri p.on{background:#fffbe0;font-weight:700;font-size:25px;box-shadow:0 0 0 2px #c9a227}
-.lirs{height:84px;flex:none;margin:8px;border-radius:12px;background:#000}`;
+.liri p{margin:0;padding:5px 6px;border-radius:8px;color:#12351f;font:600 13px/1.55 Georgia,"Amiri","Noto Naskh Arabic",serif;min-height:1.7em;unicode-bidi:plaintext}
+.liri p.on{background:#14472b;color:#fff;font-weight:700;font-size:14px;box-shadow:0 0 0 2px #c9a227}
+.lirs{height:120px;flex:none;margin:8px;border-radius:10px;background:#000;border:2px solid #c9a227;box-shadow:0 0 0 3px #14472b}`;
     document.head.appendChild(st);
     const p = document.createElement("div");
     p.className = "lirp"; p.hidden = true; p.setAttribute("role", "region"); p.setAttribute("aria-label", "Lirik lagu");
@@ -2153,15 +2153,16 @@ muatTitip();
     }
     async function muat(berkas) {
       const dasar = berkas.replace(/^lagu\//, "lirik/").replace(/\.mp3$/i, "");
-      let data = urai(await ambil(dasar + ".lrc")), jadwal = data.length > 0;
+      const lrc = await ambil(dasar + ".lrc");
+      let data = urai(lrc), jadwal = data.length > 0, nama = (lrc.match(/\[ti:([^\]]*)\]/i) || [])[1] || "";
       if (!jadwal) data = (await ambil(dasar + ".txt")).trim().split(/\r?\n/).filter(Boolean).map(x => ({ x }));
+      data = data.filter(b => { const m = b.x.match(/^\s*judul\s*:\s*(.+)/i); if (m) nama = m[1]; return !m; });
       if (laguAktif !== berkas || !data.length) return;
       baris = data; berjadwal = jadwal; aktif = -1; sentuh = 0;
       isi.replaceChildren(...baris.map(b => { const e = document.createElement("p"); e.textContent = b.x; return e; }));
       const tombol = daftar.querySelector(`.rekap [data-lagu="${berkas}"]`);
       const kartu = [...daftar.querySelectorAll(".row .who")].find(w => idLagu(w.textContent) === berkas);
-      judul.textContent = (tombol || kartu || { textContent: "Lirik" }).textContent.replace("▶", "").trim();
-      if (tombol) kotak.dataset.lagu = berkas; else delete kotak.dataset.lagu;
+      judul.textContent = nama.trim() || (tombol || kartu || { textContent: "Lirik" }).textContent.replace("▶", "").trim();
       p.hidden = false; isi.scrollTop = 0; spek.pindah(); jalan();
     }
     return { muat, tutup, kotak, ada: () => !p.hidden };
@@ -2234,8 +2235,8 @@ muatTitip();
       c.shadowBlur = 5 * dpr;
       for (let i = 0; i < BAR; i++) {
         const v = nilai(i, t);
-        tinggi[i] = v > tinggi[i] ? v : tinggi[i] * 0.6 + v * 0.4; /* naik seketika, turun sangat cepat */
-        puncak[i] = Math.max(tinggi[i], puncak[i] - 0.035);
+        tinggi[i] = v > tinggi[i] ? v : tinggi[i] * (el === lir.kotak ? 0.3 : 0.6) + v * (el === lir.kotak ? 0.7 : 0.4); /* naik seketika, turun sangat cepat */
+        puncak[i] = Math.max(tinggi[i], puncak[i] - (el === lir.kotak ? 0.07 : 0.035));
         const h = Math.max(2 * dpr, tinggi[i] * H * (el === lir.kotak ? 0.92 : 0.36)), x = i * lebar + x0;
         const hue = i / (BAR - 1) * 300; /* pelangi: merah -> kuning -> hijau -> biru -> ungu */
         c.fillStyle = `hsl(${hue},95%,55%)`; c.shadowColor = `hsla(${hue},100%,60%,.8)`; /* warna polos per batang, tanpa gradasi */
