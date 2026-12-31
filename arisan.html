@@ -2075,10 +2075,10 @@ muatTitip();
   const idLagu = nama => (SONGS.find(x => x[0].test(nama)) || [])[1] || null;
   const pemutar = new Audio(); /* satu pemutar untuk semua lagu */
   let laguAktif = null;
-  pemutar.addEventListener("ended", () => { laguAktif = null; spek.stop(); });
+  pemutar.addEventListener("ended", () => { laguAktif = null; spek.stop(); lir.tutup(); });
   pemutar.addEventListener("pause", () => spek.stop());
-  pemutar.addEventListener("error", () => { if (pemutar.getAttribute("src")) { laguAktif = null; spek.stop(); } });
-  function henti() { pemutar.pause(); laguAktif = null; spek.stop(); }
+  pemutar.addEventListener("error", () => { if (pemutar.getAttribute("src")) { laguAktif = null; spek.stop(); lir.tutup(); } });
+  function henti() { pemutar.pause(); laguAktif = null; spek.stop(); lir.tutup(); }
   function lagu(berkas) {
     const sama = laguAktif === berkas;
     henti();
@@ -2086,6 +2086,7 @@ muatTitip();
     laguAktif = berkas;
     spek.pasang();
     pemutar.src = berkas;
+    lir.muat(berkas);
     const p = pemutar.play();
     if (p && p.then) p.then(() => { if (laguAktif === berkas) spek.mulai(berkas); });
     if (p && p.catch) p.catch(e => { if (e.name !== "AbortError" && laguAktif === berkas) { laguAktif = null; spek.stop(); } });
@@ -2101,6 +2102,70 @@ muatTitip();
   };
   document.addEventListener("click", tekanRekap);
   document.addEventListener("keydown", tekanRekap);
+
+  /* ===== LIRIK BERJALAN =====
+     Berkas lirik: folder "lirik", nama sama dengan MP3 (lagu/arwani.mp3 -> lirik/arwani.lrc atau .txt).
+     .lrc = tepat per baris; .txt = digulung mengikuti durasi lagu. Tanpa berkas, tampilan tetap seperti biasa. */
+  const lir = (() => {
+    const st = document.createElement("style");
+    const kulit = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" stitchTiles="stitch"/><feDiffuseLighting surfaceScale="2.2" diffuseConstant="1.15" lighting-color="#d3ecdc"><feDistantLight azimuth="225" elevation="60"/></feDiffuseLighting></filter><rect width="100%" height="100%" filter="url(#f)"/></svg>');
+    st.textContent = `.lirp{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));margin:auto;max-width:720px;height:78vh;z-index:9000;display:flex;flex-direction:column;background:#cfe8d8 url("${kulit}");color:#0b2415;border:2px solid #3f7d5a;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden}
+.lirp[hidden]{display:none}
+.lirh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-bottom:1px solid #3f7d5a;font-weight:700}
+.lirh button{min-width:44px;min-height:44px;border:0;border-radius:10px;background:#14472b;color:#fff;font:700 15px sans-serif;padding:0 14px;cursor:pointer}
+.liri{flex:1;overflow-y:auto;position:relative;min-height:0;padding:16vh 14px;text-align:center}
+.liri p{margin:0;padding:8px 6px;border-radius:10px;font:600 21px/1.7 Georgia,"Amiri","Noto Naskh Arabic",serif;min-height:1.7em;unicode-bidi:plaintext}
+.liri p.on{background:#fffbe0;font-weight:700;font-size:25px;box-shadow:0 0 0 2px #c9a227}
+.lirs{height:84px;flex:none;margin:8px;border-radius:12px;background:#000}`;
+    document.head.appendChild(st);
+    const p = document.createElement("div");
+    p.className = "lirp"; p.hidden = true; p.setAttribute("role", "region"); p.setAttribute("aria-label", "Lirik lagu");
+    p.innerHTML = '<div class="lirh"><span></span><button type="button">■ Tutup</button></div><div class="liri"></div><div class="lirs"></div>';
+    document.body.appendChild(p);
+    const judul = p.querySelector("span"), isi = p.querySelector(".liri"), kotak = p.querySelector(".lirs");
+    let baris = [], aktif = -1, raf = 0, sentuh = 0, berjadwal = false;
+    ["touchstart", "touchmove", "wheel", "pointerdown"].forEach(n => isi.addEventListener(n, () => { sentuh = Date.now(); }, { passive: true }));
+    p.querySelector("button").addEventListener("click", () => henti());
+    function urai(teks) {
+      const hasil = [];
+      for (const l of teks.split(/\r?\n/)) {
+        const w = [...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+        const x = l.replace(/\[[^\]]*\]/g, "").trim();
+        w.forEach(m => hasil.push({ t: +m[1] * 60 + +m[2], x }));
+      }
+      return hasil.sort((a, b) => a.t - b.t);
+    }
+    function jalan() {
+      raf = requestAnimationFrame(jalan);
+      const t = pemutar.currentTime, d = pemutar.duration;
+      let i = -1;
+      if (berjadwal) { while (i + 1 < baris.length && baris[i + 1].t <= t) i++; }
+      else if (d > 0 && isFinite(d)) i = Math.min(baris.length - 1, Math.floor(t / d * baris.length));
+      if (i < 0 || Date.now() - sentuh < 3000) return;
+      const el = isi.children[i];
+      if (i !== aktif) { if (isi.children[aktif]) isi.children[aktif].classList.remove("on"); el.classList.add("on"); aktif = i; }
+      const tuju = el.offsetTop - (isi.clientHeight - el.offsetHeight) / 2, beda = tuju - isi.scrollTop;
+      if (Math.abs(beda) > 1) isi.scrollTop += Math.sign(beda) * Math.max(1, Math.abs(beda) * 0.1);
+    }
+    function tutup() { cancelAnimationFrame(raf); p.hidden = true; baris = []; aktif = -1; }
+    async function ambil(url) {
+      try { const r = await fetch(url, { cache: "no-cache" }); return r.ok ? await r.text() : ""; } catch (e) { return ""; }
+    }
+    async function muat(berkas) {
+      const dasar = berkas.replace(/^lagu\//, "lirik/").replace(/\.mp3$/i, "");
+      let data = urai(await ambil(dasar + ".lrc")), jadwal = data.length > 0;
+      if (!jadwal) data = (await ambil(dasar + ".txt")).trim().split(/\r?\n/).filter(Boolean).map(x => ({ x }));
+      if (laguAktif !== berkas || !data.length) return;
+      baris = data; berjadwal = jadwal; aktif = -1; sentuh = 0;
+      isi.replaceChildren(...baris.map(b => { const e = document.createElement("p"); e.textContent = b.x; return e; }));
+      const tombol = daftar.querySelector(`.rekap [data-lagu="${berkas}"]`);
+      const kartu = [...daftar.querySelectorAll(".row .who")].find(w => idLagu(w.textContent) === berkas);
+      judul.textContent = (tombol || kartu || { textContent: "Lirik" }).textContent.replace("▶", "").trim();
+      if (tombol) kotak.dataset.lagu = berkas; else delete kotak.dataset.lagu;
+      p.hidden = false; isi.scrollTop = 0; spek.pindah(); jalan();
+    }
+    return { muat, tutup, kotak, ada: () => !p.hidden };
+  })();
 
   /* ===== SPEKTRUM di bingkai nama kartu yang lagunya sedang berjalan ===== */
   const spek = (() => {
@@ -2128,6 +2193,7 @@ muatTitip();
       } catch (e) { an = false; }
     }
     function cari() {
+      if (lir.ada()) return lir.kotak;
       const tombol = daftar.querySelector(`.rekap [data-lagu="${berkasAktif}"]`);
       if (tombol) return tombol;
       const baris = daftar.querySelectorAll(".row .who");
@@ -2170,7 +2236,7 @@ muatTitip();
         const v = nilai(i, t);
         tinggi[i] = v > tinggi[i] ? v : tinggi[i] * 0.6 + v * 0.4; /* naik seketika, turun sangat cepat */
         puncak[i] = Math.max(tinggi[i], puncak[i] - 0.035);
-        const h = Math.max(2 * dpr, tinggi[i] * H * 0.36), x = i * lebar + x0;
+        const h = Math.max(2 * dpr, tinggi[i] * H * (el === lir.kotak ? 0.92 : 0.36)), x = i * lebar + x0;
         const hue = i / (BAR - 1) * 300; /* pelangi: merah -> kuning -> hijau -> biru -> ungu */
         c.fillStyle = `hsl(${hue},95%,55%)`; c.shadowColor = `hsla(${hue},100%,60%,.8)`; /* warna polos per batang, tanpa gradasi */
         c.beginPath();
@@ -2178,7 +2244,7 @@ muatTitip();
         c.fill();
         c.shadowBlur = 0;
         c.fillStyle = "rgba(255,255,255,.9)";
-        c.fillRect(x, Math.max(0, H - puncak[i] * H * 0.36 - 3 * dpr), isi, 1.5 * dpr);
+        c.fillRect(x, Math.max(0, H - puncak[i] * H * (el === lir.kotak ? 0.92 : 0.36) - 3 * dpr), isi, 1.5 * dpr);
         c.shadowBlur = 5 * dpr;
       }
     }
@@ -2207,6 +2273,10 @@ muatTitip();
       }
       c.stroke(); c.shadowBlur = 0;
     }
+    function pindah() {
+      if (cv.parentNode) cv.parentNode.classList.remove("spekon");
+      cv.remove(); el = null;
+    }
     function mulai(b) {
       
       berkasAktif = b; el = null; nolFrame = 0; t0 = performance.now(); tinggi.fill(0); puncak.fill(0);
@@ -2217,7 +2287,7 @@ muatTitip();
       const p = cv.parentNode; cv.remove(); if (p) p.classList.remove("spekon"); el = null;
     }
     document.addEventListener("visibilitychange", () => { if (!document.hidden && actx && actx.state !== "running" && laguAktif) actx.resume(); });
-    return { pasang, mulai, stop };
+    return { pasang, mulai, stop, pindah };
   })();
 
   /* ===== tombol MODE SUARA (kanan, sejajar tombol KAS) ===== */
