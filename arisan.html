@@ -2117,6 +2117,16 @@ muatTitip();
 .liri p{margin:0;padding:5px 6px;border-radius:8px;color:#12351f;font:600 13px/1.55 Georgia,"Amiri","Noto Naskh Arabic",serif;min-height:1.7em;unicode-bidi:plaintext}
 .liri p.on{background:#14472b;color:#fff;font-weight:700;font-size:14px;box-shadow:0 0 0 2px #c9a227}
 .lirs{height:120px;flex:none;margin:8px;border-radius:10px;background:#000;border:2px solid #c9a227;box-shadow:0 0 0 3px #14472b}`;
+    st.textContent += `.lirp{border:1px solid #2ff3e0;border-radius:4px;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);padding:5px;background:#04181c;box-shadow:none}
+.lirh{background:linear-gradient(90deg,#04181c,#0b3b42);color:#7ffcee;border:0;padding-left:22px;font-family:"Trebuchet MS",sans-serif;letter-spacing:.06em;text-shadow:0 0 8px #2ff3e0;position:relative}
+.lirh::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,transparent,#2ff3e0,#b36bff,transparent);background-size:50% 100%;animation:lirg 2.4s linear infinite}
+@keyframes lirg{from{background-position:-100% 0}to{background-position:100% 0}}
+.lirh button{background:transparent;color:#ff8fa3;border:1px solid #ff5c7a;border-radius:3px;box-shadow:0 0 8px #ff5c7a88,inset 0 0 8px #ff5c7a55}
+.liri{margin:5px 0 0;background:#cfe8d8 url("${kulit}");border:1px solid #2ff3e0;box-shadow:inset 0 0 18px #0b8f8566;font-family:"Trebuchet MS",sans-serif}
+.liri p{font-family:"Trebuchet MS","Amiri","Noto Naskh Arabic",sans-serif}
+.liri p.on{background:linear-gradient(90deg,#04181c,#0b4a52,#04181c);color:#e9fffc;border-radius:2px;box-shadow:0 0 0 1px #2ff3e0,0 0 14px #2ff3e0;text-shadow:0 0 6px #2ff3e0}
+.lirs{margin:8px 0 0;border:1px solid #2ff3e0;border-radius:2px;box-shadow:0 0 12px #2ff3e088}
+@media (prefers-reduced-motion:reduce){.lirh::after{animation:none}}`;
     document.head.appendChild(st);
     const p = document.createElement("div");
     p.className = "lirp"; p.hidden = true; p.setAttribute("role", "region"); p.setAttribute("aria-label", "Lirik lagu");
