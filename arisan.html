@@ -2133,10 +2133,10 @@ muatTitip();
     const p = document.createElement("div");
     p.className = "lirp"; p.hidden = true; p.setAttribute("role", "region"); p.setAttribute("aria-label", "Pemutar dan lirik lagu");
     const tb = (a, t, label, c = "") => `<button type="button" data-a="${a}" class="${c}" aria-label="${label}">${t}</button>`;
-    p.innerHTML = '<div class="lcd"><div class="lirh">' + tb("mini", "⌄", "Ciutkan spektrum", "c") + tb("warna", "🎨", "Ganti warna latar teks", "c") + '<b></b>' + tb("laju", "1×", "Kecepatan putar", "c") +
+    p.innerHTML = '<div class="lcd"><div class="lirh">' + tb("mini", '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M1 9h2v6H1zM4 4h2v11H4zM7 1h2v14H7zM10 6h2v9h-2zM13 10h2v5h-2z"/></svg>', "Tampilkan atau sembunyikan spektrum", "c") + tb("warna", "🎨", "Ganti warna latar teks", "c") + '<b></b>' +
       '<button type="button" class="c" data-a="layar" aria-pressed="false" aria-label="Layar tetap menyala"><i class="led"></i>Layar</button><button type="button" class="c" data-a="teks" aria-pressed="true"><i class="led"></i>Lirik</button></div><div class="liri"></div><div class="lirs"></div></div>' + "<div class=\"deck\"><button type=\"button\" class=\"mb\" data-a=\"ulang\" aria-label=\"Ulangi lagu\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 2l3 3-3 3\"/><path d=\"M4 11V9a4 4 0 0 1 4-4h12\"/><path d=\"M7 22l-3-3 3-3\"/><path d=\"M20 13v2a4 4 0 0 1-4 4H4\"/><path d=\"M10.5 10.5l1.5-1v5.5\" stroke-width=\"1.8\"/></svg></button><button type=\"button\" class=\"mb\" data-a=\"henti\" aria-label=\"Berhenti dan tutup\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"1.8\"/></svg></button><div class=\"pill\"><button type=\"button\" class=\"tb\" data-a=\"mundur\" aria-label=\"Mundur 10 detik\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"4.5\" y=\"5\" width=\"2.6\" height=\"14\" rx=\"1\"/><path d=\"M20 5.2v13.6a.6.6 0 0 1-.95.5L9 12.5a.6.6 0 0 1 0-1l10.05-6.8a.6.6 0 0 1 .95.5z\"/></svg></button><span class=\"bump\"><button type=\"button\" class=\"bigp\" data-a=\"main\" aria-label=\"Putar atau jeda\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/></svg></button></span><button type=\"button\" class=\"tb\" data-a=\"maju\" aria-label=\"Maju 10 detik\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"16.9\" y=\"5\" width=\"2.6\" height=\"14\" rx=\"1\"/><path d=\"M4 5.2v13.6a.6.6 0 0 0 .95.5L15 12.5a.6.6 0 0 0 0-1L4.95 4.7A.6.6 0 0 0 4 5.2z\"/></svg></button></div><div class=\"vg\"><div id=\"mq\" aria-label=\"Mannixs-21\"><span>Mannixs-21</span></div><div class=\"vr\"><button type=\"button\" class=\"mb\" data-a=\"bisu\" aria-label=\"Bisukan\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 9h4l5-4v14l-5-4H3z\"/><path d=\"M15 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></button><input type=\"range\" id=\"avl\" min=\"0\" max=\"100\" value=\"100\" aria-label=\"Volume\"></div></div></div>";
     document.body.appendChild(p);
-    const judul = p.querySelector("b"), isi = p.querySelector(".liri"), kotak = p.querySelector(".lirs"), pp = p.querySelector('[data-a="main"]'), laju = p.querySelector('[data-a="laju"]');
+    const judul = p.querySelector("b"), isi = p.querySelector(".liri"), kotak = p.querySelector(".lirs"), pp = p.querySelector('[data-a="main"]');
     let baris = [], aktif = -1, raf = 0, sentuh = 0, berjadwal = false, warna = 0;
     function geser() {
       const teks = document.createElement("span"); teks.textContent = judul.textContent;
@@ -2173,9 +2173,8 @@ muatTitip();
       else if (a === "mundur" || a === "maju") pemutar.currentTime = Math.max(0, pemutar.currentTime + (a === "maju" ? 10 : -10));
       else if (a === "ulang") { pemutar.loop = !pemutar.loop; b.setAttribute("aria-pressed", pemutar.loop); }
       else if (a === "bisu") { pemutar.muted = !pemutar.muted; b.innerHTML = pemutar.muted ? "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 9h4l5-4v14l-5-4H3z\"/><path d=\"M15 9l6 6M21 9l-6 6\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>" : "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 9h4l5-4v14l-5-4H3z\"/><path d=\"M15 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>"; }
-      else if (a === "laju") { const n = pemutar.playbackRate === 1 ? 1.25 : pemutar.playbackRate > 1 ? 0.75 : 1; pemutar.playbackRate = n; b.textContent = n + "×"; }
       else if (a === "teks") { isi.hidden = !isi.hidden; b.setAttribute("aria-pressed", !isi.hidden); }
-      else if (a === "mini") { kotak.hidden = !kotak.hidden; b.textContent = kotak.hidden ? "⌃" : "⌄"; }
+      else if (a === "mini") { kotak.hidden = !kotak.hidden; b.style.opacity = kotak.hidden ? .4 : 1; }
       else if (a === "warna") { warna = (warna + 1) % WARNA.length; isi.style.setProperty("--lbg", WARNA[warna][0]); isi.style.setProperty("--lfg", WARNA[warna][1]); }
     });
     function urai(teks) {
@@ -2199,7 +2198,7 @@ muatTitip();
       const tuju = el.offsetTop - (isi.clientHeight - el.offsetHeight) / 2, beda = tuju - isi.scrollTop;
       if (Math.abs(beda) > 1) isi.scrollTop += Math.sign(beda) * Math.max(1, Math.abs(beda) * 0.1);
     }
-    function tutup() { lepas(); cancelAnimationFrame(raf); p.hidden = true; baris = []; aktif = -1; pemutar.loop = false; pemutar.playbackRate = 1; laju.textContent = "1×"; p.querySelector('[data-a="ulang"]').setAttribute("aria-pressed", "false"); }
+    function tutup() { lepas(); cancelAnimationFrame(raf); p.hidden = true; baris = []; aktif = -1; pemutar.loop = false; pemutar.playbackRate = 1; p.querySelector('[data-a="ulang"]').setAttribute("aria-pressed", "false"); }
     async function ambil(url) {
       try { const r = await fetch(url, { cache: "no-cache" }); return r.ok ? await r.text() : ""; } catch (e) { return ""; }
     }
