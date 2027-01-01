@@ -2113,7 +2113,7 @@ muatTitip();
 .lirp[hidden],.lirp [hidden]{display:none}
 .lcd{border-radius:10px;padding:5px 8px 6px;background:#070708 repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);box-shadow:inset 0 2px 6px #000,0 1px 0 rgba(255,255,255,.12)}
 .lirh{display:flex;align-items:center;gap:5px}
-.lirp .c{flex:none;min-height:28px;min-width:28px;border:1px solid #55393b;border-radius:6px;background:linear-gradient(#241a1b,#140d0e);color:#ff9d9d;font:700 11px/1.1 inherit;font-family:inherit;padding:3px 6px;cursor:pointer}
+.lirp .c{flex:none;min-height:28px;min-width:28px;border:1px solid #55393b;border-radius:6px;background:linear-gradient(#241a1b,#140d0e);color:#ff9d9d;font:700 10px/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:3px 6px;cursor:pointer}
 .lirh b{flex:1;min-width:0;font-size:12px;color:#ff8f8f;text-shadow:0 0 6px rgba(255,80,80,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .led{display:inline-block;width:7px;height:7px;border-radius:50%;background:#111;margin-right:5px}
 [aria-pressed=true] .led{background:#3dff6e;box-shadow:0 0 6px 2px rgba(61,255,110,.85)}
@@ -2128,10 +2128,17 @@ muatTitip();
     p.className = "lirp"; p.hidden = true; p.setAttribute("role", "region"); p.setAttribute("aria-label", "Pemutar dan lirik lagu");
     const tb = (a, t, label, c = "") => `<button type="button" data-a="${a}" class="${c}" aria-label="${label}">${t}</button>`;
     p.innerHTML = '<div class="lcd"><div class="lirh">' + tb("mini", "⌄", "Ciutkan spektrum", "c") + tb("warna", "🎨", "Ganti warna latar teks", "c") + '<b></b>' + tb("laju", "1×", "Kecepatan putar", "c") +
-      '<button type="button" class="c" data-a="teks" aria-pressed="true"><i class="led"></i>Lirik</button></div><div class="liri"></div><div class="lirs"></div></div>' + "<div class=\"deck\"><button type=\"button\" class=\"mb\" data-a=\"ulang\" aria-label=\"Ulangi lagu\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 2l3 3-3 3\"/><path d=\"M4 11V9a4 4 0 0 1 4-4h12\"/><path d=\"M7 22l-3-3 3-3\"/><path d=\"M20 13v2a4 4 0 0 1-4 4H4\"/><path d=\"M10.5 10.5l1.5-1v5.5\" stroke-width=\"1.8\"/></svg></button><button type=\"button\" class=\"mb\" data-a=\"henti\" aria-label=\"Berhenti dan tutup\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"1.8\"/></svg></button><div class=\"pill\"><button type=\"button\" class=\"tb\" data-a=\"mundur\" aria-label=\"Mundur 10 detik\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"4.5\" y=\"5\" width=\"2.6\" height=\"14\" rx=\"1\"/><path d=\"M20 5.2v13.6a.6.6 0 0 1-.95.5L9 12.5a.6.6 0 0 1 0-1l10.05-6.8a.6.6 0 0 1 .95.5z\"/></svg></button><span class=\"bump\"><button type=\"button\" class=\"bigp\" data-a=\"main\" aria-label=\"Putar atau jeda\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/></svg></button></span><button type=\"button\" class=\"tb\" data-a=\"maju\" aria-label=\"Maju 10 detik\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"16.9\" y=\"5\" width=\"2.6\" height=\"14\" rx=\"1\"/><path d=\"M4 5.2v13.6a.6.6 0 0 0 .95.5L15 12.5a.6.6 0 0 0 0-1L4.95 4.7A.6.6 0 0 0 4 5.2z\"/></svg></button></div><div class=\"vg\"><div id=\"mq\" aria-label=\"Mannixs-21\"><span>Mannixs-21</span></div><div class=\"vr\"><button type=\"button\" class=\"mb\" data-a=\"bisu\" aria-label=\"Bisukan\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 9h4l5-4v14l-5-4H3z\"/><path d=\"M15 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></button><input type=\"range\" id=\"avl\" min=\"0\" max=\"100\" value=\"100\" aria-label=\"Volume\"></div></div></div>";
+      '<button type="button" class="c" data-a="layar" aria-pressed="false" aria-label="Layar tetap menyala"><i class="led"></i>Layar</button><button type="button" class="c" data-a="teks" aria-pressed="true"><i class="led"></i>Lirik</button></div><div class="liri"></div><div class="lirs"></div></div>' + "<div class=\"deck\"><button type=\"button\" class=\"mb\" data-a=\"ulang\" aria-label=\"Ulangi lagu\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 2l3 3-3 3\"/><path d=\"M4 11V9a4 4 0 0 1 4-4h12\"/><path d=\"M7 22l-3-3 3-3\"/><path d=\"M20 13v2a4 4 0 0 1-4 4H4\"/><path d=\"M10.5 10.5l1.5-1v5.5\" stroke-width=\"1.8\"/></svg></button><button type=\"button\" class=\"mb\" data-a=\"henti\" aria-label=\"Berhenti dan tutup\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"1.8\"/></svg></button><div class=\"pill\"><button type=\"button\" class=\"tb\" data-a=\"mundur\" aria-label=\"Mundur 10 detik\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"4.5\" y=\"5\" width=\"2.6\" height=\"14\" rx=\"1\"/><path d=\"M20 5.2v13.6a.6.6 0 0 1-.95.5L9 12.5a.6.6 0 0 1 0-1l10.05-6.8a.6.6 0 0 1 .95.5z\"/></svg></button><span class=\"bump\"><button type=\"button\" class=\"bigp\" data-a=\"main\" aria-label=\"Putar atau jeda\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/></svg></button></span><button type=\"button\" class=\"tb\" data-a=\"maju\" aria-label=\"Maju 10 detik\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"16.9\" y=\"5\" width=\"2.6\" height=\"14\" rx=\"1\"/><path d=\"M4 5.2v13.6a.6.6 0 0 0 .95.5L15 12.5a.6.6 0 0 0 0-1L4.95 4.7A.6.6 0 0 0 4 5.2z\"/></svg></button></div><div class=\"vg\"><div id=\"mq\" aria-label=\"Mannixs-21\"><span>Mannixs-21</span></div><div class=\"vr\"><button type=\"button\" class=\"mb\" data-a=\"bisu\" aria-label=\"Bisukan\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 9h4l5-4v14l-5-4H3z\"/><path d=\"M15 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg></button><input type=\"range\" id=\"avl\" min=\"0\" max=\"100\" value=\"100\" aria-label=\"Volume\"></div></div></div>";
     document.body.appendChild(p);
     const judul = p.querySelector("b"), isi = p.querySelector(".liri"), kotak = p.querySelector(".lirs"), pp = p.querySelector('[data-a="main"]'), laju = p.querySelector('[data-a="laju"]');
     let baris = [], aktif = -1, raf = 0, sentuh = 0, berjadwal = false, warna = 0;
+    let nyala = false, kunci = null;
+    async function jaga() {
+      if (!nyala || p.hidden || document.hidden || (kunci && !kunci.released)) return;
+      try { kunci = await navigator.wakeLock.request("screen"); if (!nyala || p.hidden) lepas(); } catch (e) { }
+    }
+    function lepas() { if (kunci) kunci.release().catch(() => { }); kunci = null; }
+    document.addEventListener("visibilitychange", jaga);
     const WARNA = [["#0f3d22", "#f3e6c4"], ["#cfe8d8", "#0b2415"], ["#0b1d3a", "#d6ecff"], ["#070707", "#3dff6e"]];
     ["touchstart", "touchmove", "wheel", "pointerdown"].forEach(n => isi.addEventListener(n, () => { sentuh = Date.now(); }, { passive: true }));
     p.querySelector("input").addEventListener("input", e => { pemutar.volume = e.target.value / 100; e.target.style.setProperty("--v", e.target.value + "%"); });
@@ -2140,7 +2147,11 @@ muatTitip();
     p.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
       const a = b.dataset.a;
-      if (a === "henti") henti();
+      if (a === "layar") {
+        if (!navigator.wakeLock) { b.textContent = "Tak didukung"; return; }
+        nyala = !nyala; b.setAttribute("aria-pressed", nyala); if (nyala) jaga(); else lepas();
+      }
+      else if (a === "henti") henti();
       else if (a === "main") { if (pemutar.paused) pemutar.play(); else pemutar.pause(); }
       else if (a === "mundur" || a === "maju") pemutar.currentTime = Math.max(0, pemutar.currentTime + (a === "maju" ? 10 : -10));
       else if (a === "ulang") { pemutar.loop = !pemutar.loop; b.setAttribute("aria-pressed", pemutar.loop); }
@@ -2171,7 +2182,7 @@ muatTitip();
       const tuju = el.offsetTop - (isi.clientHeight - el.offsetHeight) / 2, beda = tuju - isi.scrollTop;
       if (Math.abs(beda) > 1) isi.scrollTop += Math.sign(beda) * Math.max(1, Math.abs(beda) * 0.1);
     }
-    function tutup() { cancelAnimationFrame(raf); p.hidden = true; baris = []; aktif = -1; pemutar.loop = false; pemutar.playbackRate = 1; laju.textContent = "1×"; p.querySelector('[data-a="ulang"]').setAttribute("aria-pressed", "false"); }
+    function tutup() { lepas(); cancelAnimationFrame(raf); p.hidden = true; baris = []; aktif = -1; pemutar.loop = false; pemutar.playbackRate = 1; laju.textContent = "1×"; p.querySelector('[data-a="ulang"]').setAttribute("aria-pressed", "false"); }
     async function ambil(url) {
       try { const r = await fetch(url, { cache: "no-cache" }); return r.ok ? await r.text() : ""; } catch (e) { return ""; }
     }
@@ -2188,7 +2199,7 @@ muatTitip();
       const tombol = daftar.querySelector(`.rekap [data-lagu="${berkas}"]`);
       const kartu = [...daftar.querySelectorAll(".row .who")].find(w => idLagu(w.textContent) === berkas);
       judul.textContent = nama.trim() || (tombol || kartu || { textContent: "Lirik" }).textContent.replace("▶", "").trim();
-      p.hidden = false; isi.scrollTop = 0; spek.pindah(); jalan();
+      p.hidden = false; isi.scrollTop = 0; spek.pindah(); jalan(); jaga();
     }
     return { muat, tutup, kotak, ada: () => !p.hidden };
   })();
