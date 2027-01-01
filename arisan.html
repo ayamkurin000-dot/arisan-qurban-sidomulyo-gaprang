@@ -2154,7 +2154,8 @@ muatTitip();
       }
     }
     addEventListener("resize", () => { if (!p.hidden) geser(); });
-    let nyala = false, kunci = null;
+    let nyala = !!navigator.wakeLock, kunci = null;
+    p.querySelector('[data-a="layar"]').setAttribute("aria-pressed", nyala);
     async function jaga() {
       if (!nyala || p.hidden || document.hidden || (kunci && !kunci.released)) return;
       try { kunci = await navigator.wakeLock.request("screen"); if (!nyala || p.hidden) lepas(); } catch (e) { }
