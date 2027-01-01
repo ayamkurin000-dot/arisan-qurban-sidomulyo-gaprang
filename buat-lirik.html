@@ -3,13 +3,14 @@
 <h2>Pembuat lirik berjadwal</h2>
 <p>1. Pilih MP3. 2. Tempel lirik, satu kalimat per baris. 3. Putar lagu, lalu ketuk “Tandai” tepat saat tiap baris mulai dinyanyikan. 4. Unduh dan unggah ke folder <b>lirik</b>.</p>
 <input type="file" id="f" accept="audio/*"><audio id="a" controls></audio><textarea id="t" rows="10" placeholder="Tempel lirik di sini"></textarea>
-<div id="n"></div><button id="m">Tandai</button><button id="u">Ulang dari awal</button><button id="d">Unduh .lrc</button>
+<div id="n"></div><button id="m">Tandai</button><button id="z">Batalkan tandai terakhir</button><button id="u">Ulang dari awal</button><button id="d">Unduh .lrc</button>
 <script>
 let h=[],nama="lirik";const $=i=>document.getElementById(i),brs=()=>$("t").value.split("\n").map(x=>x.trim()).filter(x=>x&&!/^judul\s*:/i.test(x));
-const info=()=>$("n").textContent=brs()[h.length]||(h.length?"Selesai, silakan unduh.":"");
+const info=()=>{const b=brs()[h.length];$("n").textContent=b?"Ketuk saat terdengar: "+b:(h.length?"Selesai, silakan unduh.":"")};
 $("f").onchange=e=>{const f=e.target.files[0];if(!f)return;nama=f.name.replace(/\.[^.]+$/,"");$("a").src=URL.createObjectURL(f);h=[];info()};
 $("t").oninput=info;
-$("m").onclick=()=>{const b=brs()[h.length];if(!b)return;const t=$("a").currentTime;h.push("["+String(Math.floor(t/60)).padStart(2,"0")+":"+(t%60).toFixed(2).padStart(5,"0")+"]"+b);info()};
+$("m").onclick=()=>{const b=brs()[h.length];if(!b)return;const t=Math.max(0,$("a").currentTime-0.25);h.push("["+String(Math.floor(t/60)).padStart(2,"0")+":"+(t%60).toFixed(2).padStart(5,"0")+"]"+b);info()};
+$("z").onclick=()=>{const x=h.pop();if(x){const m=x.match(/\[(\d+):([\d.]+)\]/);$("a").currentTime=Math.max(0,m[1]*60+ +m[2]-3)}info()};
 $("u").onclick=()=>{h=[];$("a").currentTime=0;info()};
 $("d").onclick=()=>{if(!h.length)return;const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([[...$("t").value.split("\n").filter(x=>/^\s*judul\s*:/i.test(x)).map(x=>"[ti:"+x.split(":").slice(1).join(":").trim()+"]"),...h].join("\n")]));l.download=nama+".lrc";l.click()};
 </script></html>
