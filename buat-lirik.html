@@ -2,48 +2,60 @@
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{display:grid;grid-template-columns:1fr 340px;grid-template-rows:100%;gap:14px;padding:14px;background:#d3ecdc;font:16px sans-serif}
-textarea{width:100%;height:100%;resize:none;padding:14px;font:18px/1.7 sans-serif;border:2px solid #3f7d5a;border-radius:10px}
-textarea::selection{background:#14472b;color:#fff}
-aside{display:flex;flex-direction:column;gap:12px;min-height:0}
-audio{width:100%}
-button{padding:16px;font-size:18px;font-weight:700;border:0;border-radius:10px;background:#1f5c38;color:#fff;cursor:pointer}
-#m{flex:1;font-size:32px}
+main{min-height:0;display:flex}
+textarea,#v{width:100%;height:100%;padding:12px;font:18px/1.6 sans-serif;border:2px solid #3f7d5a;border-radius:10px;background:#fff}
+textarea{resize:none}#v{overflow-y:auto;position:relative}[hidden]{display:none!important}
+.b{display:flex;gap:12px;padding:6px 10px;margin-bottom:4px;border-radius:8px;border:3px solid transparent;cursor:pointer}
+.b time{flex:none;width:74px;font:700 15px/28px monospace}
+.b.sudah{background:#9fd8b2}.b.kini{background:#ffe27a;border-color:#b3261e;font-weight:700}
+aside{display:flex;flex-direction:column;gap:10px;min-height:0}audio{width:100%}
+button{padding:13px;font-size:17px;font-weight:700;border:0;border-radius:10px;background:#1f5c38;color:#fff;cursor:pointer}
+#m{flex:1;min-height:90px;font-size:32px}#j{background:#b3261e}
 </style>
-<textarea id="t" aria-label="Teks lirik" spellcheck="false"></textarea>
+<main><textarea id="t" aria-label="Teks lirik" spellcheck="false"></textarea><div id="v" hidden></div></main>
 <aside><label>MP3 <input type="file" id="f" accept="audio/*"></label><label>LRC <input type="file" id="l" accept=".lrc"></label><audio id="a" controls></audio>
-<button id="m">Tandai</button><button id="z">Batalkan tandai terakhir</button><button id="u">Ulang dari awal</button><button id="d">Unduh .lrc</button></aside>
+<button id="m">Tandai</button><button id="j">▶ Lanjutkan</button><button id="z">Batalkan tandai terakhir</button><button id="e">Edit teks</button><button id="u">Ulang dari awal</button><button id="d">Unduh .lrc</button></aside>
 <script>
-let nama="lirik",L=[],W=[],R=[];const $=i=>document.getElementById(i),T=$("t"),A=$("a");
-const judul=x=>/^\s*judul\s*:/i.test(x),isi=x=>x.trim()&&!judul(x);
-// L = baris lirik, W = waktu tiap baris (null = belum ditandai)
-function baris(){let p=0;const r=[];for(const x of T.value.split("\n")){if(isi(x))r.push({x:x.trim(),a:p,b:p+x.length});p+=x.length+1}return r}
-function sesuaikan(){const n=baris().map(b=>b.x),w=n.map(()=>null);
+// L = baris lirik, W = waktu tiap baris (null = belum), k = baris yang akan ditandai
+let L=[],W=[],R=[],k=0,nama="lirik";
+const $=i=>document.getElementById(i),T=$("t"),V=$("v"),A=$("a");
+const judul=x=>/^\s*judul\s*:/i.test(x);
+const jam=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+(t%60).toFixed(2).padStart(5,"0");
+const kosong=dari=>{const i=W.indexOf(null,dari);return i>=0?i:W.indexOf(null)<0?L.length:W.indexOf(null)};
+function simpan(){try{localStorage.setItem("buatlirik",JSON.stringify({teks:T.value,L,W,nama}))}catch(e){}}
+function sesuaikan(){const n=T.value.split("\n").map(x=>x.trim()).filter(x=>x&&!judul(x)),w=n.map(()=>null);
 if(n.length===L.length)n.forEach((x,i)=>w[i]=W[i]);
 else{let d=0,e=0;while(d<n.length&&n[d]===L[d])w[d]=W[d],d++;
 while(e<n.length-d&&e<L.length-d&&n[n.length-1-e]===L[L.length-1-e])w[n.length-1-e]=W[L.length-1-e],e++;
 for(let i=d;i<n.length-e;i++){const j=L.indexOf(n[i],d);if(j>=0&&j<L.length-e)w[i]=W[j]}}
-L=n;W=w;R=[]}
-const berikut=()=>W.indexOf(null);
-function sorot(){const b=baris()[berikut()];T.readOnly=true;if(!b){T.setSelectionRange(0,0);return}
-T.focus();T.setSelectionRange(b.a,b.b);
-const n=T.value.slice(0,b.a).split("\n").length-1;T.scrollTop=Math.max(0,n*parseFloat(getComputedStyle(T).lineHeight)-T.clientHeight/2)}
-function tandai(){const i=berikut();if(i<0)return;W[i]=Math.max(0,A.currentTime-.25);R.push(i);sorot()}
-T.oninput=sesuaikan;
-T.onmousedown=()=>{T.readOnly=false};
-const stempel=t=>"["+String(Math.floor(t/60)).padStart(2,"0")+":"+(t%60).toFixed(2).padStart(5,"0")+"]";
-$("f").onchange=e=>{const f=e.target.files[0];if(!f)return;nama=f.name.replace(/\.[^.]+$/,"");A.src=URL.createObjectURL(f);sorot()};
-$("l").onchange=async e=>{const f=e.target.files[0];if(!f)return;const teks=[];L=[];W=[];R=[];
-for(const x of (await f.text()).split(/\r?\n/)){const j=x.match(/^\[ti:(.*)\]$/i),m=x.match(/^\[(\d+):([\d.]+)\](.*)$/);
-if(j)teks.push("Judul: "+j[1]);else if(m){const y=m[3].trim();if(y){teks.push(y);L.push(y);W.push(m[1]*60+ +m[2])}}
-else if(x.trim()){teks.push(x.trim());L.push(x.trim());W.push(null)}}
-T.value=teks.join("\n");e.target.value="";sorot()};
+L=n;W=w;R=[];k=kosong(0);simpan()}
+function tampil(){V.replaceChildren(...L.map((x,i)=>{const d=document.createElement("div"),w=document.createElement("time"),s=document.createElement("span");
+d.className="b"+(W[i]!=null?" sudah":"")+(i===k?" kini":"");w.textContent=W[i]==null?"--:--":jam(W[i]);s.textContent=x;d.append(w,s);
+d.onclick=()=>{k=i;if(W[i]!=null)putar(W[i]-2);tampil()};return d}));
+const c=V.children[Math.min(k,L.length-1)];if(c)V.scrollTop=c.offsetTop-V.clientHeight/2+c.offsetHeight/2}
+function mode(edit){if(!edit&&!T.hidden)sesuaikan();T.hidden=!edit;V.hidden=edit;$("e").textContent=edit?"Selesai edit":"Edit teks";if(!edit)tampil()}
+function putar(t){A.currentTime=Math.max(0,t);if(A.src)A.play().catch(()=>{})}
+// waktu baris bertanda terdekat sebelum baris i
+const sebelum=i=>{while(--i>=0)if(W[i]!=null)return W[i];return 0};
+function tandai(){if(!T.hidden)mode(false);if(k>=L.length)return;const lama=W[k];R.push([k,lama]);W[k]=Math.max(0,A.currentTime-.25);k=lama!=null?k+1:kosong(k+1);simpan();tampil()}
 $("m").onclick=tandai;
-$("z").onclick=()=>{const i=R.length?R.pop():(berikut()<0?W.length:berikut())-1;if(i>=0&&W[i]!=null){A.currentTime=Math.max(0,W[i]-3);W[i]=null}sorot()};
-$("u").onclick=()=>{if(!confirm("Hapus semua tanda?"))return;W=W.map(()=>null);R=[];A.currentTime=0;sorot()};
-$("d").onclick=()=>{const sisa=W.filter(t=>t==null).length;if(sisa===W.length||(sisa&&!confirm(sisa+" baris belum ditandai dan tidak ikut diunduh. Lanjut?")))return;
+$("j").onclick=()=>{mode(false);k=kosong(0);putar(sebelum(k)-3);tampil()};
+$("z").onclick=()=>{const x=R.pop();if(!x)return;mode(false);k=x[0];W[k]=x[1];putar(sebelum(k));simpan();tampil()};
+$("e").onclick=()=>mode(T.hidden);
+$("u").onclick=()=>{if(!confirm("Hapus semua tanda?"))return;mode(false);W=W.map(()=>null);R=[];k=0;A.currentTime=0;simpan();tampil()};
+T.oninput=simpan;
+$("f").onchange=e=>{const f=e.target.files[0];if(!f)return;nama=f.name.replace(/\.[^.]+$/,"");A.src=URL.createObjectURL(f);if(T.value.trim())mode(false)};
+$("l").onchange=async e=>{const f=e.target.files[0];if(!f)return;const teks=[];L=[];W=[];R=[];nama=f.name.replace(/\.[^.]+$/,"");
+for(const x of (await f.text()).split(/\r?\n/)){const j=x.match(/^\[ti:(.*)\]$/i),m=x.match(/^\[(\d+):([\d.]+)\](.*)$/);
+if(j){teks.push("Judul: "+j[1]);continue}const y=(m?m[3]:x).trim();if(y){teks.push(y);L.push(y);W.push(m?m[1]*60+ +m[2]:null)}}
+T.value=teks.join("\n");e.target.value="";k=kosong(0);T.hidden=true;mode(false);simpan()};
+$("d").onclick=()=>{if(!T.hidden)mode(false);const sisa=W.filter(t=>t==null).length;if(sisa===W.length||(sisa&&!confirm(sisa+" baris belum ditandai dan tidak ikut diunduh. Lanjut?")))return;
 const ti=T.value.split("\n").filter(judul).map(x=>"[ti:"+x.slice(x.indexOf(":")+1).trim()+"]");
-const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([[...ti,...L.flatMap((x,i)=>W[i]==null?[]:[stempel(W[i])+x])].join("\n")]));a.download=nama+".lrc";a.click()};
-// tombol spasi = Tandai (kecuali saat sedang mengetik)
-addEventListener("keydown",e=>{if(e.code==="Space"&&(e.target!==T||T.readOnly)){e.preventDefault();if(!e.repeat)tandai()}});
-addEventListener("keyup",e=>{if(e.code==="Space"&&(e.target!==T||T.readOnly))e.preventDefault()});
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([[...ti,...L.flatMap((x,i)=>W[i]==null?[]:["["+jam(W[i])+"]"+x])].join("\n")]));a.download=nama+".lrc";a.click()};
+// tombol spasi = Tandai (kecuali saat mengetik)
+const ketik=e=>e.target===T;
+addEventListener("keydown",e=>{if(e.code==="Space"&&!ketik(e)){e.preventDefault();if(!e.repeat)tandai()}});
+addEventListener("keyup",e=>{if(e.code==="Space"&&!ketik(e))e.preventDefault()});
+// lanjutkan pekerjaan terakhir yang tersimpan di peramban
+try{const s=JSON.parse(localStorage.getItem("buatlirik"));if(s&&s.teks){T.value=s.teks;L=s.L;W=s.W;nama=s.nama;k=kosong(0);if(L.length){T.hidden=true;mode(false)}}}catch(e){}
 </script></html>
